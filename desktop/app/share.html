@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>相册 · Shwann/小帅子</title>
+    <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="/mark.svg"/>
+<link rel="stylesheet" href="/studio.css"/>
+<link rel="stylesheet" href="/experience.css"><script src="/locale.js"></script>
+</head>
+  <body>
+    <main class="share-page"><button type="button" class="language-single" data-toggle-language>EN</button>
+      <p class="eyebrow">Shwann/小帅子</p>
+      <h1 id="title">相册</h1>
+      <p class="history-note" id="note"></p>
+      <div id="stage"></div>
+    </main>
+    <script>
+      const code = location.pathname.split("/").filter(Boolean).pop() || "";
+      const title = document.getElementById("title");
+      const note = document.getElementById("note");
+      const stage = document.getElementById("stage");
+
+      function media(item) {
+        const node = document.createElement(item.kind === "video" ? "video" : item.kind === "audio" ? "audio" : "img");
+        node.src = item.url;
+        if (item.kind === "video" || item.kind === "audio") {
+          node.controls = true;
+          node.playsInline = true;
+        } else node.alt = item.name || "";
+        return node;
+      }
+
+      fetch(`/api/share?code=${encodeURIComponent(code)}`)
+        .then(async (response) => {
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload.message || "这个短码打不开");
+          title.textContent = payload.album.name;
+          note.textContent = `${payload.album.owner} · 只能看`;
+          stage.className = `space-${payload.album.template || "grid"}`;
+          if (!payload.items.length) {
+            stage.textContent = "这个相册还是空的。";
+            return;
+          }
+          payload.items.forEach((item) => {
+            const frame = document.createElement("div");
+            frame.className = "frame";
+            frame.append(media(item));
+            stage.append(frame);
+          });
+        })
+        .catch((error) => {
+          title.textContent = "打不开";
+          note.textContent = error.message;
+        });
+    </script>
+  </body>
+</html>

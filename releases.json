@@ -1,0 +1,20 @@
+{
+  "windows": {
+    "name": "Shwann-2.3-Setup-x64.exe",
+    "size": 198613504,
+    "sha256": "2b2df29691aa5e3f0cf29000d401ad9ba3930bbffcd5e917c63989c3a6bdd6ae",
+    "mime": "application/octet-stream"
+  },
+  "mac": {
+    "name": "Shwann-2.3-macOS-Universal.dmg",
+    "size": 444143,
+    "sha256": "0147da60150dd2113fc4692daf7b086c75aca6b584ff58293e54242c9bb9e133",
+    "mime": "application/x-apple-diskimage"
+  },
+  "android": {
+    "name": "Shwann-2.3-Android.apk",
+    "size": 157177,
+    "sha256": "112936fd00cd7719e0bb0ee55cb65b1f433cc89080ab3bb035268ac7861200c6",
+    "mime": "application/vnd.android.package-archive"
+  }
+}

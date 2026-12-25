@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#25223f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shwann">
+<meta name="referrer" content="no-referrer"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="touch.png"><link rel="icon" href="mark.svg">
+<title>Shwann / 小帅子</title><link rel="stylesheet" href="mobile.css"></head>
+<body>
+<header><img src="mark.svg" width="38" height="38" alt=""><b>Shwann<small>小帅子　/　2.3</small></b><button id="theme" aria-label="Theme">☾</button><button id="language">EN</button><button id="help" aria-label="Help">?</button></header>
+<main>
+<section id="start">
+<div class="hero"><small>SHWANN　 /　 MOBILE</small><h1 data-t="hero">把喜欢的，留在手边。</h1>
+<p data-t="desc">抖音、小红书、快手 · 无需 API Key</p></div>
+<form id="links" class="card float"><textarea id="share" rows="3" required maxlength="12000" data-ph="placeholder" placeholder="粘贴分享文案，支持多个链接"></textarea>
+<div class="row"><button type="reset" class="plain" data-t="clear">清空</button><button type="submit" class="primary" id="parse" data-t="parse">解析链接 ↗</button></div></form>
+<div id="results"></div>
+<div id="welcome" class="card"><div class="row"><b data-t="quick">从这里开始</b><button class="plain" id="tips" data-t="tour">新手指引</button></div><p data-t="intro">粘贴链接预览作品，或用下方工具处理手机里的照片。</p></div>
+<h2 data-t="tools">本机工具</h2><div id="toolset"><button data-tab="edit"><i>✧</i><span data-t="convert">图片转换</span></button><button id="add"><i>＋</i><span data-t="import">导入素材</span></button><button data-tab="library"><i>☆</i><span data-t="library">素材库</span></button></div>
+</section>
+<section id="edit" hidden><h1 data-t="convert">图片转换</h1><p data-t="privacy">图片仅在本机处理。</p>
+<div class="card"><label class="picker" for="source" data-t="select">选择照片</label><input type="file" accept="image/*" id="source" hidden>
+<canvas id="preview" hidden></canvas><p id="meta"></p><div class="two"><label><span data-t="format">导出格式</span><select id="format"><option>JPEG</option><option>PNG</option><option>WebP</option></select></label><label><span data-t="width">最长边</span><select id="pixels"><option>2560</option><option selected>1600</option><option>1080</option><option>720</option><option>480</option></select></label></div>
+<label><span data-t="quality">画质</span> <output id="qval">86%</output><input id="quality" type="range" value="86" min="25" max="100"></label>
+<div class="row"><button id="rotate" data-t="rotate">旋转 90°</button><button id="flip" data-t="flip">水平翻转</button></div>
+<div class="row"><button id="keep" data-t="save">放进素材库</button><button id="export" class="primary" data-t="export">导出图片</button></div></div></section>
+<section id="library" hidden><div class="row"><h1 data-t="library">素材库</h1><button class="primary" id="add2" data-t="import">导入素材</button></div>
+<p data-t="local">仅保存在此设备。卸载或清理网站数据前，请先导出原件。</p>
+<input id="files" type="file" multiple hidden accept="image/*,video/*,audio/*">
+<div class="row"><input type="search" id="query" data-ph="search" placeholder="搜索素材名称"><button id="fav" aria-label="Favorites">☆</button></div>
+<div id="grid"></div></section>
+<section id="more" hidden><h1 data-t="install">安装与使用</h1><div class="card" id="getapk"><b>Android</b><p data-t="android"></p><a class="primary" href="Shwann.apk" download="Shwann-2.3-Android.apk" data-t="apk">下载 APK</a></div>
+<div class="card"><b>iPhone / iPad</b><p data-t="apple"></p></div>
+<div class="card"><b data-t="usage">新手指引</b><p data-t="guide"></p><p data-t="local"></p></div><div class="card"><b data-t="remove">卸载</b><p data-t="uninstall"></p></div></section>
+</main>
+<footer><button data-tab="start"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3Z"/></svg><span data-t="home">工作台</span></button>
+<button data-tab="edit"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4Z M4 17l5-5 4 4 3-3 4 4"/><circle cx="15" cy="9" r="1.4"/></svg><span data-t="image">图片</span></button>
+<button data-tab="library"><svg viewBox="0 0 24 24"><path d="M3 4h7l2 3h9v13H3Z"/></svg><span data-t="library">素材库</span></button>
+<button data-tab="more"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v6m0-10v.4"/></svg><span data-t="more">帮助</span></button></footer>
+<dialog id="detail"><button id="dismiss" aria-label="Close">×</button><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="parser.js"></script><script src="mobile.js"></script></body></html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Shwann/小帅子</title>
+    <link rel="stylesheet" href="./styles.css" />
+  <link rel="icon" href="/mark.svg"/>
+<link rel="stylesheet" href="/studio.css"/>
+<link rel="stylesheet" href="/experience.css"><script src="/locale.js"></script>
+</head>
+  <body class="shell2">
+    <div id="gate" class="gate"><button type="button" class="language-single" data-toggle-language>EN</button>
+      <div class="studio">
+      <aside class="poster">
+        <b>Shwann/小帅子　 2.3</b>
+        <strong>每一帧，<br>都值得收藏。</strong>
+
+        <small>影像　 ·　 声音　 ·　 私人相册</small>
+      </aside>
+      <form class="panel auth-card" id="auth-form">
+        <p class="eyebrow" id="auth-kicker">Shwann/小帅子</p>
+        <h2 id="auth-title" data-i18n="loginTitle">登录</h2>
+        <div id="methods">
+          <button type="button" id="by-pass" aria-pressed="true">账号密码</button>
+          <button type="button" id="by-key" aria-pressed="false">一次性登录码</button>
+        </div>
+        <label class="field" id="key-field" hidden>登录码
+          <input id="login-key" autocomplete="one-time-code" placeholder="XXXX - XXXX - XXXX" maxlength="18" disabled required />
+          <small>在本机已登录的浏览器里点击「登录码」，两分钟内有效。</small>
+        </label>
+        <div id="password-fields">
+        <label class="field">
+          <span data-i18n="nameLabel">名字</span>
+          <input id="auth-name" name="name" autocomplete="username" required />
+        </label>
+        <label class="field">
+          <span data-i18n="passwordLabel">密码</span>
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" required />
+        </label>
+        </div>
+        <label class="auth-remember">
+          <input id="auth-remember" name="remember" type="checkbox" />
+          <span data-i18n="rememberLogin">记住登录（14 天内免登录）</span>
+        </label>
+        <p class="status bad" id="auth-status" role="status"></p>
+        <div class="actions">
+          <button class="go" type="submit" id="auth-submit" data-i18n="loginSubmit">登录</button>
+          <button class="ghost" type="button" id="auth-switch" data-i18n="toRegister">没有账号，去注册</button>
+        </div>
+      </form>
+      </div>
+    </div>
+    <dialog id="key-dialog">
+      <h2>一次性登录码</h2>
+      <p>仅供本人在本机另一个浏览器登录，请勿转发。</p>
+      <output id="ticket"></output>
+      <p id="ticket-time"></p>
+      <button type="button" class="go" id="copy-key">复制登录码</button>
+      <button type="button" class="ghost" id="close-key">关闭并撤销</button>
+    </dialog>
+    <dialog id="welcome-dialog" class="v2"></dialog><dialog id="phone-dialog" class="v2"></dialog>
+    <dialog id="viewer" class="v2"></dialog><dialog id="finder" class="v2"></dialog>
+    <div id="notice" role="status" hidden></div>
+    <div class="page" id="app" hidden>
+      <aside class="rail" id="rail"></aside>
+      <nav class="kinds" id="kinds" aria-label="媒体类型" data-i18n-aria="kinds"></nav>
+      <div class="main-column">
+      <header class="top cover">
+        <div id="page-name">工作台</div>
+        <button type="button" id="quickfind" class="command"></button>
+        <button type="button" id="open-phone" class="flat" title="安装到手机" aria-label="手机安装"></button>
+        <button type="button" id="open-guide" class="flat" title="新手指引" aria-label="新手指引"></button>
+        <button type="button" id="tone" class="flat" aria-label="切换主题"></button>
+        <div class="cover-shortcuts" id="cover-shortcuts">
+          <button type="button" class="rainbow rainbow-red" data-jump="link" data-i18n="coverLink">链接</button>
+          <button type="button" class="rainbow rainbow-orange" data-jump="image" data-i18n="coverImage">图片</button>
+          <button type="button" class="rainbow rainbow-yellow" data-jump="video" data-i18n="coverVideo">视频</button>
+          <button type="button" class="rainbow rainbow-green" data-jump="audio" data-i18n="coverAudio">音频</button>
+          <button type="button" class="rainbow rainbow-blue" id="open-space" data-jump="space" data-i18n="spaceOpen">相册</button>
+          <button type="button" class="rainbow rainbow-indigo" id="open-couple" data-jump="couple" data-i18n="coupleOpen">情侣</button>
+          <button type="button" class="rainbow rainbow-violet" data-jump="history" data-i18n="coverHistory">记录</button>
+        </div>
+        <img class="cover-fish" src="./dayu.png?v=2" alt="大肥鱼" />
+        <div class="brand">
+
+          <div>
+            <h1>Shwann/小帅子</h1>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="cover-collage" id="open-collage" data-i18n="collageOpen">拼一下</button>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" id="lang-zh" class="active">中文</button>
+            <button type="button" id="lang-en">EN</button>
+          </div>
+          <div class="quota" id="quota" role="status" data-i18n="quota">请先登录</div>
+          <div class="session" id="session" hidden>
+            <span id="who"></span>
+            <button type="button" class="ghost" id="make-key">登录码</button>
+            <a id="admin-link" href="/admin" hidden data-i18n="adminLink">后台</a>
+            <button type="button" class="ghost" id="logout" data-i18n="logout">退出</button>
+          </div>
+        </div>
+      </header>
+
+      <aside id="invite-tour" hidden><span class="spark">✧</span><b>收藏灵感，从这里开始</b><button id="start-tour">立即体验</button><button id="skip-tour" aria-label="关闭指引">×</button></aside>
+      <div id="new-panel" class="v2"></div>
+      <p class="banner" id="banner" hidden></p>
+      <section class="panel space" id="space" hidden>
+        <div class="space-bar">
+          <h2 id="space-title">相册</h2>
+          <button type="button" class="ghost" id="space-back">返回工具</button>
+        </div>
+        <div id="space-home">
+          <form id="space-create" class="space-create">
+            <input id="space-name" maxlength="40" placeholder="相册名字，比如旅行" required />
+            <div class="template-pick" id="visibility-pick"></div>
+            <div class="template-pick" id="template-pick"></div>
+            <button class="go" type="submit">建相册</button>
+          </form>
+          <p class="history-note" id="space-note">公开的相册，登录的人都能看。私密的只有自己和管理员能看。单条不超过 80MB。模板只改变看法，随时可换。</p>
+          <div id="space-albums"></div>
+        </div>
+        <div id="space-room" hidden>
+          <div class="space-bar">
+            <button type="button" class="ghost" id="room-back">全部相册</button>
+            <h2 id="room-title"></h2>
+            <button type="button" class="ghost" id="room-delete">删除相册</button>
+          </div>
+          <div class="template-pick" id="room-visibility"></div>
+          <div class="template-pick" id="room-templates"></div>
+          <div class="room-share" id="room-share" hidden></div>
+          <label class="drop space-upload">
+            <input id="space-file" type="file" accept="image/*,video/*" multiple />
+            <span class="drop-title">把照片或视频拖到这里，或点击选择</span>
+          </label>
+          <p class="status" id="space-status" role="status"></p>
+          <div class="room-compare" id="room-compare" hidden></div>
+          <div id="space-stage"></div>
+        </div>
+      </section>
+      <section class="panel collage" id="collage" hidden>
+        <div class="space-bar">
+          <h2 id="collage-title">拼一下</h2>
+          <button type="button" class="ghost" id="collage-back">返回工具</button>
+        </div>
+        <p class="history-note" id="collage-note">从自己的相册里选最多 9 张，拖动可以换顺序。同一批可以做成图片，或接成短片。</p>
+        <div class="collage-tools">
+          <button type="button" class="ghost" id="collage-recent">用最近 9 张</button>
+          <div class="template-pick" id="collage-layouts"></div>
+          <label class="collage-gap"><span id="collage-gap-label">间距 8</span><input id="collage-gap" type="range" min="0" max="24" value="8" /></label>
+          <label class="collage-save"><span id="collage-save-label">放进相册</span><select id="collage-album"></select></label>
+        </div>
+        <div class="template-pick" id="collage-albums"></div>
+        <p class="history-note" id="collage-empty" hidden>自己的相册里还没有照片。先去相册放几张。</p>
+        <div class="collage-board">
+          <div class="collage-sources" id="collage-sources"></div>
+          <div>
+            <div class="collage-preview nine" id="collage-preview"></div>
+            <div class="collage-tray" id="collage-tray"></div>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="go" id="collage-grid">做成图片</button>
+          <button type="button" class="ghost" id="collage-reel">做成短片</button>
+        </div>
+        <section class="memory-card" aria-labelledby="memory-title">
+          <div><p class="eyebrow">MEMORY STUDIO</p><h3 id="memory-title">回忆成片</h3></div>
+          <p id="memory-note">选 3～9 张照片，排好顺序，把一句话做成 9:16 竖屏短片。</p>
+          <div class="memory-fields">
+            <label class="field"><span id="memory-caption-label">写一句话</span><input id="memory-caption" maxlength="36" placeholder="把今天收藏起来" /></label>
+            <label class="field"><span id="memory-theme-label">短片模板</span><select id="memory-theme"><option value="film">夜色胶片</option><option value="letter">粉色来信</option></select></label>
+          </div>
+          <button type="button" class="go" id="collage-memory">生成竖屏预览</button>
+        </section>
+        <p class="status" id="collage-status" role="status"></p>
+        <div class="collage-result" id="collage-result"></div>
+      </section>
+      <div id="mode-hint"></div><div class="workspace" id="workspace">
+      <div class="tool-scroll">
+        <div class="tool-row" id="tools"></div>
+        <input class="tool-slider" id="tool-slider" type="range" min="0" max="0" value="0" hidden data-i18n-aria="toolSlider" aria-label="左右滑动查看工具" />
+      </div>
+
+      <section class="bench">
+        <section class="panel couple-board" id="couple-board" hidden>
+          <form id="couple-form" class="couple-form">
+            <label class="field"><span data-i18n="coupleMine">我的名字</span><input id="couple-a" maxlength="12" required /></label>
+            <label class="field"><span data-i18n="coupleTheirs">TA 的名字</span><input id="couple-b" maxlength="12" required /></label>
+            <label class="field"><span data-i18n="coupleSince">在一起的日子</span><input id="couple-since" type="date" required /></label>
+            <label class="field"><span data-i18n="coupleBirthMine">我的生日</span><input id="couple-birth-a" type="date" /></label>
+            <label class="field"><span data-i18n="coupleBirthTheirs">TA 的生日</span><input id="couple-birth-b" type="date" /></label>
+            <label class="field"><span data-i18n="couplePlan">下一件要一起做的事</span><input id="couple-plan" maxlength="40" /></label>
+            <label class="field"><span data-i18n="couplePlanDate">哪一天</span><input id="couple-plan-date" type="date" /></label>
+            <button class="go" type="submit" data-i18n="coupleSave">记下</button>
+          </form>
+          <p class="history-note" id="couple-hint" data-i18n="coupleHint">记在这个账号里。另一半登录自己的账号时，要各自填一次。</p>
+          <p class="status" id="couple-note" role="status"></p>
+          <div class="couple-stats" id="couple-stats"></div>
+        </section>
+        <form class="panel" id="work">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow" id="tool-kicker">链接</p>
+              <div class="title-line">
+                <h2 id="tool-title">分享链接解析</h2>
+                <button type="button" class="ghost" id="clear-link" data-i18n="clearLink">清空</button>
+              </div>
+            </div>
+            <p class="tool-desc" id="tool-desc"></p>
+          </div>
+
+          <label class="paste" id="paste">
+            <div class="clip-offer" id="clip-offer" hidden>
+              <span id="clip-offer-text">剪贴板里有分享文案</span>
+              <button type="button" class="go" id="clip-go">解析</button>
+              <button type="button" class="ghost" id="clip-skip">忽略</button>
+            </div>
+            <span data-i18n="pasteLabel">粘贴分享文案或链接</span>
+            <textarea id="link-text" data-i18n-placeholder="pastePlaceholder" placeholder="例如：7.68 复制打开抖音，看看…… https://v.douyin.com/……"></textarea>
+          </label>
+
+          <label class="drop" id="drop" hidden>
+            <input id="file" type="file" />
+            <span class="drop-mark" aria-hidden="true"></span>
+            <span class="drop-title" id="drop-title" data-i18n="dropTitle">把文件拖到这里，或点击选择</span>
+            <span class="drop-meta" id="drop-meta" data-i18n="dropMeta">也可以直接粘贴截图</span>
+            <button type="button" class="ghost" id="clear-file" data-i18n="clearFile" hidden>清除</button>
+          </label>
+          <p class="drop-busy" id="drop-busy" hidden></p>
+          <label class="drop" id="drop-b" hidden>
+            <input id="file-b" type="file" accept="image/*" />
+            <span class="drop-mark" aria-hidden="true"></span>
+            <span class="drop-title" id="drop-b-title">再放一张在旁边</span>
+            <span class="drop-meta" id="drop-b-meta">第二张</span>
+          </label>
+          <div class="source-picks" id="source-picks" hidden>
+            <button type="button" class="ghost" id="pick-album" data-i18n="pickAlbum">从相册选</button>
+            <button type="button" class="ghost" id="pick-history" data-i18n="pickHistory">从生成记录选</button>
+          </div>
+          <div class="source-sheet" id="source-sheet" hidden>
+            <div class="source-sheet-bar">
+              <strong id="source-sheet-title">从相册选</strong>
+              <button type="button" class="ghost" id="source-sheet-close" data-i18n="sourceClose">关闭</button>
+            </div>
+            <div id="source-sheet-body"></div>
+          </div>
+          <div class="local-preview" id="local-preview" hidden></div>
+
+          <div class="fields" id="fields"></div>
+
+          <div class="actions">
+            <button class="go" id="go" type="submit" data-i18n="start">解析链接</button>
+            <button class="ghost" id="cancel" type="button" hidden data-i18n="cancel">取消</button>
+            <p class="status" id="status" role="status"></p>
+          </div>
+        </form>
+
+        <aside class="panel result" id="result" aria-live="polite">
+          <div class="wait" id="wait" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="wait-track">
+              <div class="wait-fill" id="wait-fill"></div>
+              <div class="wait-pet" id="wait-pet" aria-hidden="true">
+                <svg viewBox="0 0 64 48">
+                  <ellipse cx="30" cy="42" rx="12" ry="2.4" fill="rgba(61,126,166,0.22)" />
+                  <ellipse cx="26" cy="28" rx="15" ry="11" fill="#3d7ea6" />
+                  <circle cx="42" cy="18" r="9" fill="#5aa0c4" />
+                  <circle cx="45" cy="16" r="1.5" fill="#1a3344" />
+                  <path d="M50 18h8l-3.2 3.2H50z" fill="#e2b15a" />
+                  <ellipse class="pet-foot" cx="18" cy="37" rx="4.2" ry="1.7" fill="#e2b15a" />
+                  <ellipse class="pet-foot delay" cx="30" cy="37" rx="4.2" ry="1.7" fill="#e2b15a" />
+                </svg>
+              </div>
+            </div>
+            <p id="wait-label">小动物正在把文件送去处理…</p>
+          </div>
+          <div class="empty" id="empty">
+            <p class="empty-mark" data-i18n="emptyMark">待处理</p>
+            <h2 data-i18n="emptyTitle">结果会出现在这里</h2>
+            <p data-i18n="emptyBody">图片可预览，视频和音频可直接播放，文字可以复制。成品保留约两小时，请及时下载。</p>
+          </div>
+          <div id="output" hidden></div>
+        </aside>
+      </section>
+      </div>
+
+      <section class="panel history-panel" id="history-panel">
+        <h2 data-i18n="historyTitle">生成记录</h2>
+        <p class="history-note" data-i18n="historyNote">只保存你自己的结果，别人看不到。每个账号保留最近 30 条。</p>
+        <input type="search" id="history-search" class="vinput" placeholder="搜索文件名、工具或识别出的文字"><div id="history"></div>
+      </section>
+
+      <footer class="note">
+        <p data-i18n="footer">
+默认直接读取公开分享页，媒体链接可能过期，请及时保存有权使用的内容。部分工具会将文件发送至 CleverUtils，请勿提交私密素材。</p>
+        <details>
+          <summary data-i18n="mcpSummary">同一套能力也可以接到 Cursor 的 MCP</summary>
+          <p data-i18n="mcpBody">在 Cursor 的 MCP 设置里加入下面这段。聊天里就可以直接说「把这张图去背景」或「把这段音频转成文字」。本项目已写入 <code>.cursor/mcp.json</code>。</p>
+          <pre>{
+  "mcpServers": {
+    "cleverutils": {
+      "url": "https://cleverutils.com/mcp"
+    }
+  }
+}</pre>
+        </details>
+      </footer>
+      </div>
+    </div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

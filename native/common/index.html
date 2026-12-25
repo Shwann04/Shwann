@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f6fc"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shwann">
+<meta name="mobile-web-app-capable" content="yes"><meta name="referrer" content="no-referrer">
+<title>Shwann 小帅子 · 2.3.1 独立版</title>
+<meta name="description" content="在手机上解析公开分享链接，处理照片、整理本机素材。适用于 Windows、Mac、安卓、iPhone 和 iPad。">
+<link rel="apple-touch-icon" href="touch.png"><link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="mobile.css"><link rel="stylesheet" href="cloud.css"><link rel="stylesheet" href="studio.css"></head>
+<body>
+<header><button type="button" id="logo" data-tab="start"><img src="mark.svg" width="43" height="43" alt=""><b>Shwann<small>小帅子　/　2.3.1</small></b></button>
+<div id="actions"><button id="theme" aria-label="深色模式" data-icon="moon"></button><button id="language">EN</button><button class="primary" id="install" hidden data-icon="install"><span data-t="get">安装应用</span></button></div></header>
+<main>
+<section id="start">
+<div class="hero"><small id="version"><span></span>SHWANN　 /　 STUDIO 2.3.1</small>
+<h1 data-t="hero">把喜欢的，留在手边。</h1>
+<p id="heroCaption">从一条分享链接开始，收藏你的灵感。</p>
+</div>
+<form id="links" class="card float">
+<div class="row formtitle"><b data-icon="link"><span data-t="link">链接解析</span></b><button id="paste" type="button" data-icon="clipboard"><span data-t="paste">粘贴</span></button></div>
+<textarea id="share" rows="2" required maxlength="12000" data-ph="placeholder" aria-label="公开作品链接" placeholder="粘贴分享文案或链接，支持批量解析"></textarea>
+<div class="submitrow"><div class="brands"><span><i>♪</i><span data-t="dy">抖音</span></span><span><i>小红书</i><span data-t="red">小红书</span></span><span><i data-icon="ks"></i><span data-t="ks">快手</span></span></div>
+<button type="reset" class="plain" data-t="clear" id="clear" hidden>清空</button><button type="submit" class="primary" id="parse" data-t="parse">解析链接</button></div>
+</form>
+<div id="results" aria-live="polite"></div>
+<div class="row section-head"><h2 data-t="tools">常用工具</h2><button class="plain" id="tips" data-icon="help"><span data-t="tour">新手指引</span></button></div>
+<div id="quickStudio"></div>
+<div id="toolset" hidden>
+<button data-tab="edit"><i data-icon="image"></i><b data-t="convert">图片转换</b><small data-t="resize">修改尺寸和格式</small></button>
+<button id="add"><i data-icon="import"></i><b data-t="import">导入素材</b><small data-t="addSub">照片、视频和音频</small></button>
+<button data-tab="library"><i data-icon="folder"></i><b data-t="library">素材库</b><small data-t="libSub">查看收藏和本地文件</small></button>
+</div>
+<section id="get" class="invite"><div class="pair"><img src="install.png" alt="安装二维码" width="96" height="96" id="qr"><div><b data-t="pair">电脑和手机共用一个网址</b><p data-t="pairText">扫码打开，或将安装链接分享给朋友。</p></div></div><button id="send" data-icon="share"><span data-t="send">分享应用</span></button></section>
+<p id="privacy" data-t="notice">仅处理有权保存的公开作品。你的本机素材不会上传。</p>
+</section>
+<section id="studio" hidden><div class="desk-head"><h1 id="deskName"></h1><button id="deskBack" type="button"></button></div><div id="deskBody"></div></section>
+<section id="edit" hidden><h1 data-t="convert">图片转换</h1><p data-t="privacy">图片仅在本机处理。</p>
+<div class="card"><label class="picker" for="source" data-t="select">选择照片</label><input type="file" accept="image/*" id="source" hidden>
+<canvas id="preview" hidden></canvas><p id="meta"></p><div class="two"><label><span data-t="format">导出格式</span><select id="format"><option>JPEG</option><option>PNG</option><option>WebP</option></select></label><label><span data-t="width">最长边</span><select id="pixels"><option>2560</option><option selected>1600</option><option>1080</option><option>720</option><option>480</option></select></label></div>
+<label><span data-t="quality">画质</span> <output id="qval">86%</output><input id="quality" type="range" value="86" min="25" max="100"></label>
+<div class="row"><button id="rotate" data-t="rotate">旋转 90°</button><button id="flip" data-t="flip">水平翻转</button></div>
+<details id="fineTune"><summary data-t="advanced">裁剪、调色与增强</summary>
+<div class="two"><label>X<input id="cropX" type="number" value="0" min="0"></label><label>Y<input id="cropY" type="number" value="0" min="0"></label>
+<label><span data-t="cropWidth">裁剪宽度</span><input id="cropW" type="number" min="1"></label><label><span data-t="cropHeight">裁剪高度</span><input id="cropH" type="number" min="1"></label></div>
+<label><span data-t="filters">效果</span><select id="filterMode"><option value="natural" data-t="natural">原色</option><option value="gray" data-t="gray">灰度</option><option value="pop" data-t="pop">鲜明</option><option value="knockout" data-t="solid">去除左上角同色背景 · PNG</option></select></label>
+<label><span data-t="light">亮度</span><input id="light" type="range" min="30" max="170" value="100"></label>
+<label><span data-t="contrast">对比度</span><input id="contrast" type="range" min="40" max="170" value="100"></label>
+<label><input type="checkbox" id="vFlip"><span data-t="vflip">垂直翻转</span></label>
+<label><input type="checkbox" id="upscale"><span data-t="scaleUp">允许放大至 2 倍（受最长边限制）</span></label>
+<button type="button" id="resetPhoto" data-t="resetPhoto">重置编辑</button></details>
+<div class="row"><button id="keep" data-t="save">放进素材库</button><button id="export" class="primary" data-t="export">导出图片</button></div></div></section>
+<section id="library" hidden><div class="row"><h1 data-t="library">素材库</h1><button class="primary" id="add2" data-t="import">导入素材</button></div>
+<p data-t="local">仅保存在此设备。卸载或清理网站数据前，请先导出原件。</p>
+<input id="files" type="file" multiple hidden accept="image/*,video/*,audio/*">
+<div class="row"><input type="search" id="query" data-ph="search" placeholder="搜索素材名称"><button id="fav" aria-label="Favorites">☆</button></div>
+<div id="grid"></div></section>
+
+<section id="more" hidden>
+<h1 data-t="install">安装与使用</h1>
+<div class="card"><div class="row"><b id="deviceName">安装应用</b><button id="helpInstall" hidden class="primary" data-t="get">安装应用</button></div><p id="deviceText"></p></div>
+<div class="card"><b data-t="usage">新手指引</b><p data-t="guide"></p><p data-t="local"></p></div>
+<div class="card"><b data-t="nativePrivacy"></b><p data-t="nativeTerms"></p></div>
+<div class="card"><b data-t="privacyTitle">数据与网络</b><p data-t="details"></p></div>
+<div class="card"><b data-t="remove">卸载</b><p data-t="uninstall"></p></div>
+</section></main>
+<footer><button data-tab="start" data-icon="home"><span data-t="home">工作台</span></button>
+<button data-tab="studio"><i id="studioNav"></i><span id="studioLabel">创作</span></button>
+<button data-tab="library" data-icon="folder"><span data-t="library">素材库</span></button>
+<button data-tab="profile"><i id="profileNav"></i><span id="profileLabel">我的</span></button>
+<button data-tab="more" data-icon="help"><span data-t="more">帮助</span></button></footer>
+<dialog id="detail"><button type="button" id="dismiss" aria-label="关闭">×</button><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="links.js"></script><script src="parser.js"></script><script src="mobile.js"></script><script src="library.js"></script><script src="cut.js"></script><script src="pocket.js"></script><script src="studio.js"></script></body></html>

@@ -1,0 +1,96 @@
+# Shwann 小帅子
+
+**把喜欢的，留在手边。** 用手机或电脑整理素材、剪辑短片、制作 GIF，也可以从公开分享链接预览作品。
+
+[下载正式版本](https://github.com/Shwann04/Shwann/releases/latest) · [打开创作工坊](https://shwann.neighborlyhatch10.chatgpt.site/app#studio) · [产品介绍书](client/Shwann-2.3.pdf) · [部署说明](docs/deployment.md) · [MIT 许可](LICENSE)
+
+![Shwann 小帅子 2.3，从一条链接到你的素材库](client/Shwann-2.3-wide.webp)
+
+## 先用一段视频做个 GIF
+
+1. 打开[制作 GIF](https://shwann.neighborlyhatch10.chatgpt.site/app#gif)，从设备选择一段视频。
+2. 选好起止时间，截取不超过 10 秒的片段。需要字幕时，在相应位置暂停并添加文字。
+3. 点击 **生成动图**，预览后把结果保存到设备。导出期间请保持页面在前台。
+
+这几个步骤都在本机完成，无需邀请码。首次加载网页需要联网。音视频格式和导出速度取决于设备与浏览器。
+
+> **官网打不开？** 如果看到 HTTP 403 或拦截页，页面可能还没加载到输入邀请码的步骤。可按下方的[本地运行](#本地运行)说明启动工作台，或生成离线 HTML 处理本机素材。
+
+## 工作台能做什么
+
+| 想做的事 | 使用方式 |
+| --- | --- |
+| 整理照片和视频 | 导入文件，建立相册，在素材库里查看和收藏作品。 |
+| 处理图片 | 调整尺寸、转换格式，或把多张图拼成网格、横排或长图。 |
+| 剪辑视频和提取音频 | 截取片段、添加字幕、制作 GIF。浏览器能够解码时可提取 WAV 音频。 |
+| 制作回忆短片 | 选择照片，调整顺序，预览后导出短片。 |
+| 预览公开作品 | 粘贴抖音、快手或小红书的分享文案。平台限制访问时可打开原链接，或导入已经保存的文件。 |
+
+**素材保存在当前设备。** 网页版使用浏览器的 IndexedDB。更换设备、清除站点数据或卸载应用前，请先导出重要作品。云端解析会把提交的分享链接发送给服务端，请只处理自己拥有或获准使用的内容。
+
+## 选择你的设备
+
+打开 [GitHub Releases](https://github.com/Shwann04/Shwann/releases)，在 **Assets** 下选择对应安装包。GitHub 公开下载不需要官网邀请码。下载后可对照同一版本的 `SHA256SUMS.txt` 核验文件。
+
+| 平台 | 版本 | 安装与使用 |
+| --- | --- | --- |
+| Windows 10 / 11 x64 | 2.3.0 | 运行 EXE，选择安装目录。首次启动时设置本地管理员密码。 |
+| Android 10 及以上 | 2.3.1 | 在系统浏览器下载 APK，用系统安装器打开。可独立运行。 |
+| macOS 11 及以上 | 2.3.0 测试版 | 打开通用 DMG，把 Shwann 拖入「应用程序」。支持 Apple 芯片和 Intel 架构。 |
+| iPhone / iPad | 网页版 2.3.1 | 用 Safari 打开[工作台](https://shwann.neighborlyhatch10.chatgpt.site/app)，选择「分享 → 添加到主屏幕」。 |
+| HarmonyOS | 网页版 2.3.1 | 用系统浏览器打开创作工坊，按浏览器菜单提示添加到桌面。 |
+
+[官网的云端解析和下载](https://shwann.neighborlyhatch10.chatgpt.site/#downloads)按站点设置验证邀请码。使用云端解析无需自行配置第三方 API Key。小红书等平台可能限制云端请求，解析结果取决于原平台的访问条件。
+
+Windows 安装包尚未做发布者签名。macOS 测试版未经 Apple 公证，尚未在 Mac 真机验证启动。下载后可对照[版本清单](releases.json)核对 SHA-256。遇到系统拦截时可使用网页版。
+
+## 本地运行
+
+仓库包含网页工作台、管理界面、Cloudflare Worker 以及 Windows、Android、macOS 客户端源码。以下步骤运行网页版，桌面和手机端请参阅[客户端构建说明](docs/native.md)。
+
+使用 **Node.js 24**，在仓库根目录运行以下命令。基础构建和预览使用 Node.js 内置模块，无需安装 npm 依赖。
+
+```sh
+node scripts/build.mjs
+node scripts/validate-artifact.mjs
+node scripts/dev.mjs
+```
+
+打开 [本地首页](http://127.0.0.1:18222/) 或 [本地创作工坊](http://127.0.0.1:18222/app#studio)。按 `Ctrl+C` 停止服务。修改前端或 Worker 后重新构建并重启预览。
+
+- **构建输入**　脚本会读取 `.openai/hosting.json` 和 `release-files/` 中的 APK，并校验安装包大小和 SHA-256。如果提示 `Android manifest mismatch`，请核对 APK 和 `releases.json` 是否来自同一版本。
+- **本地预览**　服务端使用临时 SQLite 数据库，重启后重置。可直接体验本地创作，线上邀请码不适用于本地预览。
+- **离线工具**　构建完成后执行 `node scripts/offline-phone.mjs`，生成可单独打开的 `dist/phone.html`。离线页适合处理本机文件，链接解析需要联网。
+
+### 运行测试
+
+先完成构建，再在仓库根目录逐条执行。测试使用本地样例和模拟存储，不需要真实邀请码。
+
+```sh
+node scripts/test.mjs
+node scripts/install-test.mjs
+node scripts/home-test.mjs
+node scripts/android-test.mjs
+node scripts/security-test.mjs
+```
+
+这些测试覆盖链接解析、下载、设备识别、首页、安卓网络异常和访问控制。真实平台的可用性需要另行验证。
+
+### 代码导航
+
+| 目录 | 内容 |
+| --- | --- |
+| [client/](client/) | 首页、工作台、创作工具、素材库、管理界面和离线缓存 |
+| [worker/](worker/) | 请求路由、公开链接解析、安装包分发和权限校验 |
+| [drizzle/](drizzle/) | D1 数据库迁移 |
+| [scripts/](scripts/) | 构建、本地预览、离线打包和自动化测试 |
+| [desktop/](desktop/) | Windows 本地工作台与 Python 服务 |
+| [native/](native/) | Android、macOS 原生入口、Windows 桌面程序及安装向导 |
+
+自行部署前请阅读[部署与维护说明](docs/deployment.md)，配置自己的数据库、对象存储和访问凭据。
+
+## 反馈与许可
+
+提交 Issue 时请附上设备型号、系统和浏览器版本、复现步骤、预期结果及实际表现。请先遮住邀请码、登录信息、私人素材和分享链接中的令牌。
+
+Shwann 自有源码采用 [MIT License](LICENSE)，版权归 [Shwann04](https://github.com/Shwann04) 所有。第三方组件按[各自的许可证](THIRD_PARTY_NOTICES.md)分发。软件许可不授予第三方作品的使用权。

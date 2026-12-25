@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>代码心动</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Noto+Sans+SC:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="/mark.svg"/>
+<link rel="stylesheet" href="/studio.css"/>
+<link rel="stylesheet" href="/experience.css"><script src="/locale.js"></script>
+</head>
+  <body class="motion-studio">
+    <div id="gate" class="gate"><button type="button" class="language-single" data-toggle-language>EN</button>
+      <img class="gate-fish" src="/dayu.png?v=2" alt="大肥鱼" />
+      <form class="panel auth-card" id="auth-form">
+        <p class="eyebrow">代码心动</p>
+        <h2 id="auth-title">登录</h2>
+        <label class="field">
+          <span>名字</span>
+          <input id="auth-name" name="name" autocomplete="username" required />
+        </label>
+        <label class="field">
+          <span>密码</span>
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" required />
+        </label>
+        <p class="auth-hint">用自己的账号登录，在手机或电脑上体验内置动画。</p>
+        <label class="auth-remember">
+          <input id="auth-remember" name="remember" type="checkbox" />
+          <span id="remember-text">记住登录（14 天内免登录）</span>
+        </label>
+        <p class="status bad" id="auth-status" role="status"></p>
+        <div class="actions">
+          <button class="go" type="submit" id="auth-submit">登录</button>
+          <button class="ghost" type="button" id="auth-switch">没有账号，去注册</button>
+        </div>
+      </form>
+    </div>
+    <div class="code-page" id="app" hidden>
+      <header class="code-top">
+        <a class="ghost" href="/">返回</a>
+        <h1>代码心动</h1><button type="button" class="language-single" data-toggle-language>EN</button>
+        <span class="code-who" id="code-who"></span>
+        <button class="ghost" type="button" id="code-logout">退出</button>
+      </header>
+      <section class="motion-intro">
+        <p class="motion-eyebrow">MOTION STUDIO / 动态作品集</p>
+        <h2>把心动写成动画</h2>
+        <p class="note" id="code-policy">登录后即可运行内置作品；自写 Python 仅在本机可信模式开放。</p>
+      </section>
+      <div class="code-layout">
+        <div class="code-examples" id="code-examples"></div>
+        <div class="code-editor">
+          <div class="code-strip" id="code-strip">
+            <textarea class="code-text" id="code-text" spellcheck="false" aria-label="Python 代码" placeholder="在这里写 Python，或把 .py 文件拖进来。可以 import pygame，也可以用 stage。print 的字会出现在画面下面。"></textarea>
+            <button class="code-resize" id="code-resize" type="button" aria-label="拖动调节代码框高度" title="拖动调节高度"></button>
+            <p class="code-drop">松开后放入代码</p>
+          </div>
+          <div class="code-actions">
+            <button class="go" type="button" id="code-run">播放作品</button>
+            <button class="ghost" type="button" id="code-reset">还原例子</button>
+            <button class="ghost" type="button" id="code-save" hidden>下载视频</button>
+            <p class="status" id="code-status" role="status"></p>
+          </div>
+        </div>
+        <div class="code-view" id="code-view">
+          <div class="frame-picks" id="frame-picks"></div>
+          <div class="pic-frame frame-prism" id="pic-frame">
+            <div class="code-phone">
+              <div id="code-idle" class="motion-idle" aria-hidden="true"><i></i><i></i><i></i><span>✦</span></div>
+              <video id="code-film" muted loop playsinline controls hidden></video>
+              <img id="code-gif" alt="运行出来的动画" hidden />
+            </div>
+            <p class="frame-label" id="frame-label">金框</p>
+          </div>
+          <pre id="code-out"></pre>
+        </div>
+      </div>
+    </div>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let english = localStorage.getItem("wanwan-lang") === "en";
+      document.addEventListener("shwann-language",e=>{english=e.detail==="en";paintChrome();paintFrames();paintExamples();});
+
+      const STARTER = `from stage import Stage
+
+# 画面是竖屏。改下面的字和爱心，再点运行。
+stage = Stage("#2a1024", "#120814")
+for frame in range(24):
+    stage.sky("#2a1024", "#120814")
+    stage.text(270, 180, "你好", "#fff4f6", 72, center=True)
+    stage.heart(270, 520, 12, "#e24b4b")
+    stage.next()
+`;
+      const FRAMES = [
+        { id: "prism", name: "棱镜", name_en: "Prism" },
+        { id: "gold", name: "金框", name_en: "Gold" },
+        { id: "wood", name: "原木", name_en: "Wood" },
+        { id: "polaroid", name: "拍立得", name_en: "Polaroid" },
+        { id: "film", name: "胶片", name_en: "Film" },
+        { id: "ink", name: "水墨", name_en: "Ink" },
+        { id: "rose", name: "玫瑰", name_en: "Rose" },
+      ];
+      let frameId = localStorage.getItem("wanwan-code-frame") || "prism";
+      if (!FRAMES.some((item) => item.id === frameId)) frameId = "prism";
+      let mode = "login";
+      let examples = [];
+      let currentId = "";
+      let filmUrl = "";
+      let canRunCustom = false;
+      let running = false;
+
+      function paintFrames() {
+        const host = $("frame-picks");
+        const frame = $("pic-frame");
+        if (!host || !frame) return;
+        const current = FRAMES.find((item) => item.id === frameId) || FRAMES[0];
+        frame.className = `pic-frame frame-${current.id}`;
+        $("frame-label").textContent = english ? current.name_en : current.name;
+        host.replaceChildren();
+        FRAMES.forEach((item) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "tool";
+          button.classList.toggle("active", item.id === current.id);
+          button.textContent = english ? item.name_en : item.name;
+          button.addEventListener("click", () => {
+            frameId = item.id;
+            localStorage.setItem("wanwan-code-frame", frameId);
+            paintFrames();
+          });
+          host.append(button);
+        });
+      }
+
+      function say(text, bad) {
+        const node = $("code-status");
+        node.textContent = text || "";
+        node.classList.toggle("bad", Boolean(bad));
+      }
+
+      async function api(url, options) {
+        const response = await fetch(url, options);
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.message || "没有完成");
+        return payload;
+      }
+
+      function paintChrome() {
+        $("code-reset").textContent = currentId === "mine" ? "清空重写" : "还原例子";
+        const own = currentId === "mine";
+        $("code-text").readOnly = !own;
+        $("code-run").textContent = own ? "运行 Python" : "播放作品";
+        $("code-run").disabled = running || (own && !canRunCustom) || !currentId;
+        $("code-run").title = own && !canRunCustom ? "需要本机可信模式" : "";
+      }
+
+      function paintExamples() {
+        const host = $("code-examples");
+        host.replaceChildren();
+        const own = document.createElement("button");
+        own.type = "button";
+        own.className = "tool code-own";
+        own.classList.toggle("active", currentId === "mine");
+        own.textContent = english ? "Write my own" : "自己写";
+        own.title = english ? "Edit your Python draft" : "编辑自己的 Python 草稿";
+        own.addEventListener("click", () => openMine(false));
+        host.append(own);
+        examples.forEach((item) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "tool";
+          button.classList.toggle("active", item.id === currentId);
+          const label = document.createElement("span");
+          label.textContent = english ? item.title_en : item.title;
+          const hint = document.createElement("small");
+          hint.textContent = english ? item.hint_en : item.hint;
+          button.append(label, hint);
+          button.title = english ? item.hint_en : item.hint;
+          button.addEventListener("click", () => pick(item.id));
+          host.append(button);
+        });
+        paintChrome();
+      }
+
+      function openMine(fresh) {
+        clearPreview();
+        currentId = "mine";
+        const saved = fresh ? "" : sessionStorage.getItem("wanwan-code-mine") || "";
+        $("code-text").value = saved || STARTER;
+        if (!saved) sessionStorage.setItem("wanwan-code-mine", $("code-text").value);
+        say(canRunCustom ? "" : "草稿可以编辑。运行自写代码需要本机可信管理员模式。");
+        paintExamples();
+        $("code-text").focus();
+      }
+
+      function pick(id) {
+        const item = examples.find((row) => row.id === id) || examples[0];
+        if (!item) return;
+        if (currentId !== item.id) clearPreview();
+        currentId = item.id;
+        $("code-text").value = item.source;
+        document.querySelector(".motion-studio").style.setProperty("--scene-accent", item.accent || "#cc9aff");
+        say("");
+        paintExamples();
+      }
+
+      function clearPreview() {
+        const film = $("code-film");
+        film.pause();
+        film.removeAttribute("src");
+        film.hidden = true;
+        if (filmUrl) URL.revokeObjectURL(filmUrl);
+        filmUrl = "";
+        $("code-gif").hidden = true;
+        $("code-save").hidden = true;
+        $("code-idle").hidden = false;
+        $("code-out").textContent = "";
+      }
+
+      function showApp(name) {
+        $("gate").hidden = true;
+        $("app").hidden = false;
+        $("code-who").textContent = name || "";
+        paintFrames();
+      }
+
+      async function loadExamples() {
+        const payload = await api("/api/code/examples");
+        canRunCustom = payload.can_run_custom === true;
+        if (canRunCustom) $("code-policy").textContent = "本机可信模式已启用：可以用 stage、pygame 创作，或拖入 .py 文件编辑。";
+        examples = payload.examples || [];
+        if (currentId && currentId !== "mine" && !examples.some((item) => item.id === currentId)) currentId = "";
+        if (!currentId && examples[0]) pick(examples[0].id);
+        else if (!currentId) openMine(false);
+        else paintExamples();
+      }
+
+      async function boot() {
+        try {
+          const payload = await api("/api/me");
+          if (!payload.user) return;
+          showApp(payload.user.name);
+          await loadExamples();
+        } catch (error) {
+          $("gate").hidden = false;
+        }
+      }
+
+      $("auth-switch").addEventListener("click", () => {
+        mode = mode === "login" ? "register" : "login";
+        $("auth-title").textContent = mode === "login" ? "登录" : "注册";
+        $("auth-submit").textContent = mode === "login" ? "登录" : "注册";
+        $("auth-switch").textContent = mode === "login" ? "没有账号，去注册" : "已有账号，去登录";
+        $("auth-status").textContent = "";
+      });
+
+      $("auth-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        $("auth-status").textContent = "";
+        try {
+          const payload = await api(mode === "login" ? "/api/login" : "/api/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: $("auth-name").value.trim(),
+              password: $("auth-password").value,
+              remember: $("auth-remember").checked,
+            }),
+          });
+          showApp(payload.user.name);
+          await loadExamples();
+        } catch (error) {
+          $("auth-status").textContent = error.message;
+        }
+      });
+
+      $("code-logout").addEventListener("click", async () => {
+        await fetch("/api/logout", { method: "POST" }).catch(() => {});
+        location.reload();
+      });
+
+      $("code-text").addEventListener("input", () => {
+        if (currentId === "mine") sessionStorage.setItem("wanwan-code-mine", $("code-text").value);
+      });
+
+      function loadCodeFile(file) {
+        const name = file.name || "文件";
+        const named = /\.(py|pyw|txt|text|md)$/i.test(name);
+        const textType = !file.type || file.type.startsWith("text") || /json|xml|javascript|python/.test(file.type);
+        if (!named && !textType) {
+          say("请拖入 .py 或文本文件", true);
+          return;
+        }
+        if (file.size > 80000) {
+          say("文件太大了", true);
+          return;
+        }
+        file.text().then((text) => {
+          if (text.includes("\0")) {
+            say("这个文件不是代码", true);
+            return;
+          }
+          if (text.length > 12000) {
+            say("代码太长了，最多 12000 字", true);
+            return;
+          }
+          currentId = "mine";
+          $("code-text").value = text;
+          sessionStorage.setItem("wanwan-code-mine", text);
+          paintExamples();
+          say("已放入 " + name);
+        }).catch(() => say("这个文件没有读出来", true));
+      }
+
+      const codeBox = $("code-text");
+      const codeResize = $("code-resize");
+      const codeHeightKey = "wanwan-code-height";
+      function codeHeightLimit() {
+        return Math.max(220, Math.round(window.innerHeight * 0.72));
+      }
+      function applyCodeHeight(height) {
+        const next = Math.min(Math.max(Math.round(height), 96), codeHeightLimit());
+        codeBox.style.height = next + "px";
+        return next;
+      }
+      const savedCodeHeight = Number(localStorage.getItem(codeHeightKey));
+      if (savedCodeHeight >= 96) applyCodeHeight(savedCodeHeight);
+      codeResize.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        const pointerId = event.pointerId;
+        const startY = event.clientY;
+        const startHeight = codeBox.getBoundingClientRect().height;
+        const move = (ev) => {
+          if (ev.pointerId !== pointerId) return;
+          applyCodeHeight(startHeight + ev.clientY - startY);
+        };
+        const end = (ev) => {
+          if (ev.pointerId !== pointerId) return;
+          window.removeEventListener("pointermove", move);
+          window.removeEventListener("pointerup", end);
+          window.removeEventListener("pointercancel", end);
+          localStorage.setItem(codeHeightKey, String(applyCodeHeight(codeBox.getBoundingClientRect().height)));
+        };
+        window.addEventListener("pointermove", move);
+        window.addEventListener("pointerup", end);
+        window.addEventListener("pointercancel", end);
+      });
+      codeResize.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+        event.preventDefault();
+        const delta = event.key === "ArrowDown" ? 28 : -28;
+        localStorage.setItem(codeHeightKey, String(applyCodeHeight(codeBox.getBoundingClientRect().height + delta)));
+      });
+
+      const strip = $("code-strip");
+      ["dragenter", "dragover"].forEach((name) => {
+        strip.addEventListener(name, (event) => {
+          event.preventDefault();
+          if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+          strip.classList.add("dragover");
+        });
+      });
+      strip.addEventListener("dragleave", (event) => {
+        if (!strip.contains(event.relatedTarget)) strip.classList.remove("dragover");
+      });
+      strip.addEventListener("drop", (event) => {
+        event.preventDefault();
+        strip.classList.remove("dragover");
+        const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+        if (file) loadCodeFile(file);
+      });
+
+      $("code-reset").addEventListener("click", () => {
+        if (currentId === "mine") {
+          sessionStorage.removeItem("wanwan-code-mine");
+          openMine(true);
+          return;
+        }
+        if (currentId) pick(currentId);
+      });
+
+      $("code-save").addEventListener("click", () => {
+        if (!filmUrl) return;
+        const link = document.createElement("a");
+        link.href = filmUrl;
+        link.download = "代码心动.mp4";
+        link.click();
+      });
+
+      $("code-run").addEventListener("click", async () => {
+        if (running || !currentId || (currentId === "mine" && !canRunCustom)) return;
+        const selected = currentId;
+        running = true;
+        paintChrome();
+        $("code-view").setAttribute("aria-busy", "true");
+        say("正在生成画面…");
+        $("code-view").scrollIntoView({ block: "nearest" });
+        try {
+          const payload = await api("/api/code/run", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(selected === "mine" ? { source: $("code-text").value } : { example_id: selected }),
+          });
+          if (selected !== currentId) return;
+          const image = $("code-gif");
+          const film = $("code-film");
+          $("code-idle").hidden = Boolean(payload.mp4 || payload.gif);
+          if (filmUrl) URL.revokeObjectURL(filmUrl);
+          filmUrl = "";
+          if (payload.mp4) {
+            const bytes = Uint8Array.from(atob(payload.mp4), (char) => char.charCodeAt(0));
+            filmUrl = URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
+            film.src = filmUrl;
+            film.hidden = false;
+            film.play().catch(() => {});
+            image.hidden = true;
+            $("code-save").hidden = false;
+          } else if (payload.gif) {
+            film.removeAttribute("src");
+            film.hidden = true;
+            image.src = "data:image/gif;base64," + payload.gif;
+            image.hidden = false;
+            $("code-save").hidden = true;
+          } else {
+            film.hidden = true;
+            image.hidden = true;
+            $("code-save").hidden = true;
+          }
+          $("code-out").textContent = payload.text || "";
+          say(payload.mp4 ? "竖屏成片好了，可以下载发抖音" : payload.gif ? "动画出来了" : "文字出来了");
+          $("code-view").scrollIntoView({ block: "nearest" });
+        } catch (error) {
+          if (selected === currentId) say(error.message, true);
+        } finally {
+          running = false;
+          $("code-view").removeAttribute("aria-busy");
+          paintChrome();
+        }
+      });
+
+      boot();
+    </script>
+  </body>
+</html>

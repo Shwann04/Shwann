@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<title>Shwann · 站主管理</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/admin.css"></head>
+<body><header><a href="/#top" class="brand"><img src="/mark.svg" alt="" width="40" height="40">Shwann <small>2.3</small></a><a href="/app">返回工作台</a><button id="exit" hidden>退出管理</button></header>
+<main>
+<section id="login"><small>SHWANN　/　2.3</small><h1>站主安全中心</h1>
+<p>在这里查看流量、管理邀请和暂停云端服务。好友邀请码无法进入后台。</p>
+<form id="signin" method="post"><label for="secret">管理密钥</label><input id="secret" type="password" autocomplete="off" required spellcheck="false" maxlength="90" placeholder="输入站主专用密钥"><button class="primary">进入安全中心</button></form>
+<p class="fine">密钥仅在当前页面内存中使用。连续 15 分钟没有操作会自动退出。</p></section>
+<div id="board" hidden>
+<div class="line title"><div><small>SHWANN　/　SECURITY</small><h1>站主安全中心</h1></div><button id="refresh">刷新数据</button></div>
+<p id="at"></p><div id="warning" role="status" hidden></div>
+<section class="switches">
+<article><div class="line"><b>云端服务</b><span id="live"></span></div><p>暂停后，网页解析和安装包下载停止。本机工具和已安装的应用仍可用。</p><button id="pause"></button></article>
+<article><div class="line"><b>邀请码</b><span id="mode"></span></div><p id="devices"></p><div class="buttons"><button id="rotate" class="primary">更换邀请码</button><button id="modeButton"></button></div></article>
+</section>
+<div class="share" id="newCode" hidden><b>新邀请码仅本次显示</b><p>请立即保存并更新好友邀请文件。所有旧授权已失效。</p><code id="invite"></code><button id="copy">复制邀请</button><button id="hide">已保存，隐藏</button></div>
+<div class="line sub"><h2>访问概览</h2><select id="period" aria-label="统计时段"><option value="24">最近 24 小时</option><option value="168">最近 7 天</option></select></div>
+<div id="totals"></div>
+<section class="reports"><article><b>访问趋势</b><div class="chart" id="chart"></div><div class="line fine" id="axis"></div></article>
+<article><b>安装包请求</b><div id="platforms"></div><p class="fine">按完整下载请求计数，不含断点续传和文件信息请求。</p></article></section>
+<article><div class="line"><h2>异常与管理记录</h2><button id="clean">清理过期记录</button></div><div id="events"></div><p class="fine">按小时汇总，显示每组最近一次时间。只保留近 7 天的数据。页面打开时每 45 秒检查一次。</p></article>
+</div><div id="message" role="alert" hidden></div>
+</main><script src="/admin.js"></script></body></html>

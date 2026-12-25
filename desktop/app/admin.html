@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>后台 · Shwann/小帅子</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <style>
+      .admin { width: min(1100px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 48px; }
+      .admin h1 { margin: 0; font-family: var(--serif); font-weight: 400; }
+      .admin-head, .tabs, .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+      .admin-head { justify-content: space-between; margin-bottom: 18px; }
+      .tabs { margin-bottom: 16px; }
+      #users, #logs { overflow-x: auto; }
+      #output { margin: 8px 0 0; max-height: 62vh; overflow: auto; white-space: pre-wrap; word-break: break-word; font-family: Consolas, ui-monospace, monospace; font-size: 12px; line-height: 1.5; background: #10202a; color: #d7e7f0; border-radius: 10px; padding: 12px; }
+      table { width: 100%; min-width: 920px; border-collapse: collapse; font-size: 14px; }
+      th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
+      th.when, td.when { width: 11.5em; min-width: 11.5em; white-space: nowrap !important; font-variant-numeric: tabular-nums; }
+      td input, td select { width: 100%; min-width: 96px; background: #f7fbfd; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+      td.row { flex-wrap: nowrap; }
+      .panel + .panel { margin-top: 12px; }
+      .back { color: var(--gold); }
+      .code-switches { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; }
+      .code-switches label { display: flex; flex-direction: row; align-items: center; gap: 6px; font-size: 14px; }
+    </style>
+  <link rel="icon" href="/mark.svg"/>
+<link rel="stylesheet" href="/studio.css"/>
+<link rel="stylesheet" href="/experience.css"><script src="/locale.js"></script>
+</head>
+  <body class="admin-page">
+    <div class="admin">
+      <div class="admin-head">
+        <div>
+          <p class="eyebrow">Shwann/小帅子</p>
+          <h1>管理中心</h1>
+        </div>
+        <button type="button" class="language-single" data-toggle-language>EN</button><a class="back" href="/">返回前台</a>
+      </div>
+      <section id="metrics"></section><div class="tabs">
+        <button class="tool active" type="button" data-tab="users">用户</button>
+        <button class="tool" type="button" data-tab="logs">日志</button>
+        <button class="tool" type="button" data-tab="output">输出</button>
+        <button class="tool" type="button" data-tab="display">前台展示</button>
+      </div>
+      <p class="status bad" id="message"></p>
+      <section class="panel" id="tab-users">
+        <h2>账号</h2>
+        <form id="create-user" class="row">
+          <input id="new-name" placeholder="名字" required />
+          <input id="new-password" type="password" autocomplete="new-password" placeholder="密码" required />
+          <select id="new-role">
+            <option value="user">普通用户</option>
+            <option value="admin">管理员</option>
+          </select>
+          <button class="go" type="submit">添加</button>
+        </form>
+        <div id="users"></div>
+      </section>
+      <section class="panel" id="tab-logs" hidden>
+        <h2>操作日志</h2>
+        <form class="row" id="search-form">
+          <input type="search" id="search-log" placeholder="用户名、动作或日期" aria-label="搜索操作日志" maxlength="80">
+          <button class="go">查询</button>
+          <button type="button" id="latest" class="ghost">最新记录</button>
+          <label><input id="live" type="checkbox"> 每 10 秒刷新</label>
+        </form>
+        <p id="log-status" role="status"></p>
+        <div id="logs"></div>
+        <div class="row"><button class="ghost" id="newer">上一页</button><button class="ghost" id="older">下一页</button></div>
+      </section>
+      <section class="panel" id="tab-output" hidden>
+        <div class="row">
+          <h2>输出日志</h2>
+          <button class="ghost" type="button" id="reload-output">刷新</button>
+        </div>
+        <p class="history-note">程序报错和每次请求都会写进 data/server.log。后台打不开时，直接打开这个文件即可。</p>
+        <pre id="output">正在读取…</pre>
+      </section>
+      <section class="panel" id="tab-display" hidden>
+        <h2>前台展示</h2>
+        <form id="display-form" class="fields">
+          <label class="field wide">公告<input id="announcement" placeholder="留空则不显示" /></label>
+          <label class="field">每人每天次数<input id="daily-quota" type="number" min="1" /></label>
+          <label class="field"><input id="show-link" type="checkbox" /> 显示链接</label>
+          <label class="field"><input id="show-image" type="checkbox" /> 显示图片</label>
+          <label class="field"><input id="show-video" type="checkbox" /> 显示视频</label>
+          <label class="field"><input id="show-audio" type="checkbox" /> 显示音频</label>
+          <label class="field"><input id="show-couple" type="checkbox" /> 显示情侣</label>
+          <label class="field"><input id="show-code" type="checkbox" /> 显示代码心动</label>
+          <p class="help" style="grid-column: 1 / -1; margin: 0;">代码心动里的例子。勾上的才会出现在左侧，自己写一直都在。</p>
+          <div class="code-switches" id="code-switches"></div>
+          <button class="go" type="submit">保存前台</button>
+        </form>
+      </section>
+    </div>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const message = $("message");
+
+      function showError(text) {
+        message.textContent = text || "";
+      }
+
+      function formatWhen(value) {
+        if (!value) return "还没有";
+        const [date, time] = String(value).split(" ");
+        return time ? `${date}\u00a0${time}` : String(value);
+      }
+
+      async function api(url, options) {
+        const response = await fetch(url, options);
+        const payload = await response.json();
+        if (response.status === 401 || response.status === 403) {
+          location.href = "/";
+          throw new Error(payload.message || "没有权限");
+        }
+        if (!response.ok) throw new Error(payload.message || "操作失败");
+        return payload;
+      }
+
+      async function loadUsers() {
+        const payload = await api("/api/admin/users");
+        const table = document.createElement("table");
+        table.innerHTML = "<thead><tr><th>名字</th><th>角色</th><th>今日</th><th>单独额度</th><th>状态</th><th class=\"when\">最近登录</th><th>新密码</th><th></th></tr></thead>";
+        const body = document.createElement("tbody");
+        payload.users.forEach((user) => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td></td>
+            <td><select data-role><option value="user">普通用户</option><option value="admin">管理员</option></select></td>
+            <td>${user.used} / ${user.daily}</td>
+            <td><input data-limit type="number" min="0" placeholder="跟随全局" /></td>
+            <td><label><input data-disabled type="checkbox" /> 停用</label></td>
+            <td class="when"></td>
+            <td><input type="password" autocomplete="new-password" data-password placeholder="不改就留空" /></td>
+            <td class="row"><button class="go" type="button" data-save>保存</button><button class="ghost" type="button" data-delete>删除</button></td>`;
+          row.children[0].textContent = user.name;
+          row.querySelector(".when").textContent = formatWhen(user.last_login);
+          row.querySelector("[data-role]").value = user.role;
+          row.querySelector("[data-disabled]").checked = user.disabled;
+          if (user.daily_limit != null) row.querySelector("[data-limit]").value = user.daily_limit;
+          row.querySelector("[data-save]").addEventListener("click", async () => {
+            await api("/api/admin/users/update", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                id: user.id,
+                role: row.querySelector("[data-role]").value,
+                disabled: row.querySelector("[data-disabled]").checked,
+                daily_limit: row.querySelector("[data-limit]").value,
+                password: row.querySelector("[data-password]").value,
+              }),
+            });
+            showError("");
+            loadUsers();
+          });
+          row.querySelector("[data-delete]").addEventListener("click", async () => {
+            if (!confirm(window.languageUI.lang==='en'?`Remove ${user.name}?`:`删除 ${user.name}？`)) return;
+            await api("/api/admin/users/delete", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ id: user.id }),
+            });
+            loadUsers();
+          });
+          body.append(row);
+        });
+        table.append(body);
+        $("users").replaceChildren(table);
+      }
+
+      let pages = [""], query = "", nextId, seq = 0;
+      async function loadLogs() {
+        const request = ++seq;
+        const payload = await api("/api/admin/logs?" + new URLSearchParams({q:query,before:pages.at(-1)}));
+        if (request !== seq) return;
+        nextId = payload.logs.at(-1)?.id;
+        $("older").disabled = !payload.more;
+        $("newer").disabled = pages.length === 1;
+        $("log-status").textContent = "第 " + pages.length + " 页 · " + payload.logs.length + " 条 · 更新于 " + new Date().toLocaleTimeString();
+        const table = document.createElement("table");
+        table.innerHTML = "<thead><tr><th>时间</th><th>谁</th><th>动作</th><th>详情</th></tr></thead>";
+        const body = document.createElement("tbody");
+        payload.logs.forEach((item) => {
+          const row = document.createElement("tr");
+          [item.created_at, item.user_name, item.action, item.detail].forEach((value) => {
+            const cell = document.createElement("td");
+            cell.dataset.raw = "";
+            cell.textContent = value || "";
+            row.append(cell);
+          });
+          body.append(row);
+        });
+        table.append(body);
+        $("logs").replaceChildren(table);
+      }
+
+      const refresh = () => loadLogs().catch(error => showError(error.message));
+      $("search-form").onsubmit = event => {
+        event.preventDefault();
+        query = $("search-log").value.trim();
+        pages = [""];
+        refresh();
+      };
+      $("latest").onclick = () => { $("search-log").value = query = ""; pages = [""]; refresh(); };
+      $("older").onclick = () => { $("older").disabled = true; pages.push(nextId); $("live").checked = false; refresh(); };
+      $("newer").onclick = () => { $("newer").disabled = true; pages.pop(); refresh(); };
+      $("live").onchange = () => { if ($("live").checked) { pages = [""]; refresh(); } };
+      setInterval(() => { if (!document.hidden && !$("tab-logs").hidden && $("live").checked) refresh(); }, 10000);
+      async function loadOutput() {
+        const payload = await api("/api/admin/output");
+        $("output").textContent = payload.text || "还没有输出";
+        $("output").scrollTop = $("output").scrollHeight;
+      }
+
+      async function loadSettings() {
+        const payload = await api("/api/admin/settings");
+        const settings = payload.settings;
+        $("announcement").value = settings.announcement || "";
+        $("daily-quota").value = settings.daily_quota;
+        $("show-image").checked = settings.show_image;
+        $("show-video").checked = settings.show_video;
+        $("show-audio").checked = settings.show_audio;
+        $("show-link").checked = settings.show_link;
+        $("show-couple").checked = settings.show_couple;
+        $("show-code").checked = settings.show_code !== false;
+        paintCodes(payload.codes || []);
+      }
+
+      function paintCodes(codes) {
+        const host = $("code-switches");
+        host.replaceChildren();
+        codes.forEach((item) => {
+          const label = document.createElement("label");
+          const input = document.createElement("input");
+          input.type = "checkbox";
+          input.dataset.codeId = item.id;
+          input.checked = item.shown !== false;
+          label.append(input, document.createTextNode(item.title));
+          host.append(label);
+        });
+      }
+
+      document.querySelectorAll("[data-tab]").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll("[data-tab]").forEach((item) => item.classList.toggle("active", item === button));
+          ["users", "logs", "output", "display"].forEach((name) => {
+            $(`tab-${name}`).hidden = name !== button.dataset.tab;
+          });
+          if (button.dataset.tab === "logs") refresh();
+          if (button.dataset.tab === "output") loadOutput().catch((error) => showError(error.message));
+        });
+      });
+
+      $("reload-output").addEventListener("click", () => {
+        loadOutput().catch((error) => showError(error.message));
+      });
+
+      $("create-user").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        try {
+          await api("/api/admin/users", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: $("new-name").value.trim(),
+              password: $("new-password").value,
+              role: $("new-role").value,
+            }),
+          });
+          $("new-name").value = "";
+          $("new-password").value = "";
+          showError("");
+          loadUsers();
+        } catch (error) {
+          showError(error.message);
+        }
+      });
+
+      $("display-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        try {
+          await api("/api/admin/settings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              settings: {
+                announcement: $("announcement").value.trim(),
+                daily_quota: Number($("daily-quota").value),
+                show_image: $("show-image").checked,
+                show_video: $("show-video").checked,
+                show_audio: $("show-audio").checked,
+                show_link: $("show-link").checked,
+                show_couple: $("show-couple").checked,
+                show_code: $("show-code").checked,
+                code_shown: [...document.querySelectorAll("#code-switches input")].filter((input) => input.checked).map((input) => input.dataset.codeId),
+              },
+            }),
+          });
+          showError("前台已保存。刷新前台页面即可看到。");
+        } catch (error) {
+          showError(error.message);
+        }
+      });
+
+      async function metrics() {
+        const m=await api("/api/v2/health");
+        $("metrics").replaceChildren(...[["系统版本",m.version],["有效登录账号",m.active],["素材总数",m.assets],["等待 / 运行中",(m.counts.queued||0)+" / "+(m.counts.running||0)],["磁盘可用",(m.free/1073741824).toFixed(1)+" GB"],["本机组件",m.tools.ffmpeg && m.tools.ffprobe ? "FFmpeg 正常":"检查安装"]].map(([title,value])=>{
+          const block=document.createElement("div"), num=document.createElement("strong");
+          num.textContent=value;block.append(title,num);return block;
+        }));
+      }
+      metrics().catch(e=>showError(e.message));
+      setInterval(()=>{if(!document.hidden)metrics().catch(()=>{});},15000);
+      Promise.all([loadUsers(), loadSettings()]).catch((error) => showError(error.message));
+    </script>
+  </body>
+</html>

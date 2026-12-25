@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>首次设置 · Shwann/小帅子</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    main { max-width: 470px; margin: 8vh auto; padding: 28px; }
+    form, label { display: grid; gap: .6rem; }
+    form { gap: 1.1rem; }
+    input { width: 100%; padding: .8rem; font-size: 16px; }
+    nav { display: flex; flex-wrap: wrap; gap: .6rem; }
+    [hidden] { display: none !important; }
+  </style>
+<link rel="icon" href="/mark.svg"/>
+<link rel="stylesheet" href="/studio.css"/>
+<link rel="stylesheet" href="/experience.css"><script src="/locale.js"></script>
+</head>
+<body class="first">
+  <main class="panel"><button type="button" class="language-single" data-toggle-language>EN</button><div class="setup-banner"><img src="/mark.svg" alt="" width="44"> SHWANN　 /　 2.3</div>
+    <h1>欢迎使用 Shwann / 小帅子</h1>
+    <p>给「管理员」设置一个至少 8 位的密码。设好后，可以开始使用或进入后台。</p>
+    <form id="setup">
+      <label>管理员密码<input name="password" type="password" required minlength="8" maxlength="64" autocomplete="new-password"></label>
+      <label>再输入一次<input name="confirm" type="password" required minlength="8" maxlength="64" autocomplete="new-password"></label>
+      <button class="go" type="submit">保存并登录</button>
+    </form>
+    <p id="message" role="status" aria-live="polite"></p>
+    <nav id="next" hidden><a class="ghost" href="/">开始使用</a><a class="ghost" href="/admin">进入后台</a></nav>
+  </main>
+  <script>
+    const form = document.getElementById("setup");
+    const message = document.getElementById("message");
+    const token = location.hash.slice(1);
+    if (!token) {
+      form.hidden = true;
+      message.textContent = "请退出并重新启动 Shwann，打开首次设置页面。";
+    }
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const { password, confirm } = Object.fromEntries(new FormData(form));
+      if (password !== confirm) {
+        message.textContent = "两次输入的密码不一致。";
+        return;
+      }
+      const button = form.querySelector("button");
+      button.disabled = true;
+      try {
+        const response = await fetch("/api/setup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token, password }),
+        });
+        if (!response.ok) throw new Error((await response.json()).message);
+        history.replaceState(null, "", "/setup");
+        form.reset();
+        form.hidden = true;
+        document.getElementById("next").hidden = false;
+        message.textContent = "设置完成，已登录。";
+      } catch (error) {
+        message.textContent = error.message || "设置未完成，请重试。";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
