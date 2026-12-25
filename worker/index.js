@@ -280,7 +280,9 @@ export default {
     }
     if(!['GET','HEAD'].includes(req.method))return json({error:'method'},405);
     // Older workspaces loaded the QR relative to /app/ instead of the site root.
-    const key=PUBLIC_PATHS.get(path)||ASSET_PATHS[path]||path;
+    // An older landing page can outlive its hashed resources in the browser.
+    const legacy=path.match(/^\/assets\/[a-f0-9]{14}\/(folder\.webp|folder-legacy\.jpg|home\.css|home\.js)$/);
+    const key=PUBLIC_PATHS.get(path)||ASSET_PATHS[path]||(legacy?'/'+legacy[1]:path);
     if((key==='/home.html'||key==='/index.html')&&req.method==='GET'&&env?.DB){
       const visit=Promise.resolve().then(()=>countSQL(env.DB,'views',Date.now()).run()).catch(()=>{});
       if(ctx?.waitUntil)ctx.waitUntil(visit);else await visit;
@@ -289,13 +291,15 @@ export default {
     const [mime,data,b64]=FILES[key];
     const headers={...sec,'Content-Type':mime,'Cache-Control':key.startsWith('/admin')?'private, no-store':'no-cache',
       'Content-Security-Policy':"default-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://v5-dy-ov-experiment.zjcdn.com https://*.douyinvod.com https://*.douyinpic.com https://*.kwimgs.com https://*.yximgs.com; object-src 'none'; base-uri 'none'; frame-src 'none'; frame-ancestors 'none'; form-action 'self'"};
-    if(path.startsWith('/assets/'))headers['Cache-Control']='public, max-age=31536000, immutable';
+    if(ASSET_PATHS[path])headers['Cache-Control']='public, max-age=31536000, immutable';
     if(key.startsWith('/Shwann-')){
       headers['Content-Disposition']='inline; filename="'+key.slice(1)+'"';
       headers['Cache-Control']='public, max-age=3600';
       if(mime==='application/pdf')headers['Content-Security-Policy']="frame-ancestors 'none'; base-uri 'none'";
     }
     if(key==='/sw.js')headers['Service-Worker-Allowed']='/';
-    return new Response(req.method==='HEAD'?null:b64?decodeAsset(data):data,{headers});
+    // Embed the cover in the HTML response, keeping one copy in the Worker bundle.
+    const value=key==='/home.html'?data.replace('{{COVER_24}}',()=>FILES['/Shwann-2.4-cover.webp'][1]):data;
+    return new Response(req.method==='HEAD'?null:b64?decodeAsset(value):value,{headers});
   }
 };

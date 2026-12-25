@@ -2,13 +2,15 @@
 
 **把喜欢的，留在手边。** 手机和电脑都能整理影视素材、阅读电子书、创作图文卡片。
 
-[下载正式版本](https://github.com/Shwann04/Shwann/releases/latest) · [打开创作工坊](https://shwann.neighborlyhatch10.chatgpt.site/app#studio) · [2.3 版产品介绍书](client/Shwann-2.3.pdf) · [部署说明](docs/deployment.md) · [MIT 许可](LICENSE)
+[产品官网](https://shwann.neighborlyhatch10.chatgpt.site/) · [下载正式版本](https://github.com/Shwann04/Shwann/releases/latest) · [打开创作工坊](https://shwann.neighborlyhatch10.chatgpt.site/app#studio) · [部署说明](docs/deployment.md) · [MIT 许可](LICENSE)
 
-![Shwann 小帅子 2.3，从一条链接到你的素材库](client/Shwann-2.3-wide.webp)
+[![Shwann 小帅子 2.4 · 把喜欢的，留在手边。紫色文件夹里装着书、日落视频、海浪照片和创作笔。](client/Shwann-2.4-wide.jpg)](docs/media/Shwann-2.4-wide.png)
+
+**2.4 高清素材**　[横版封面](docs/media/Shwann-2.4-wide.png) · [竖版海报](docs/media/Shwann-2.4-poster.png) · [透明插画](docs/media/Shwann-2.4-cover.png)
 
 ## 2.4 的五个入口
 
-- **影视** 保留创作工坊和公开作品解析。抖音图集优先保存已预览的版本，不主动改用单独的下载图。不会擦除画面里已有的作者署名。
+- **[影视](https://shwann.neighborlyhatch10.chatgpt.site/app#start)** 保留创作工坊和公开作品解析。抖音图集优先保存已预览的版本，不主动改用单独的下载图。不会擦除画面里已有的作者署名。
 - **[书籍](https://shwann.neighborlyhatch10.chatgpt.site/app#books)** 在本机导入 20 MB 以内的 TXT 或未加密 EPUB 正文。可加书签、搜索正文、切换夜读和续读。有匹配本机语音的浏览器可朗读。相同书名及作者的新版本若完整保留原章节，可追加新章。
 - **[创意](https://shwann.neighborlyhatch10.chatgpt.site/app#create)** 写一段感想，选照片或风景配色，导出 900 × 1125 PNG。
 - **[收藏](https://shwann.neighborlyhatch10.chatgpt.site/app#saved)** 找回阅读位置和作品，继续编辑或导出。原素材库仍可独立使用。
@@ -91,6 +93,7 @@ node scripts/security-test.mjs
 | 目录 | 内容 |
 | --- | --- |
 | [client/](client/) | 首页、工作台、创作工具、素材库、管理界面和离线缓存 |
+| [docs/media/](docs/media/) | 2.4 高清宣传图与透明插画。往期资料见 [2.3 版产品介绍书](client/Shwann-2.3.pdf) |
 | [worker/](worker/) | 请求路由、公开链接解析、安装包分发和权限校验 |
 | [drizzle/](drizzle/) | D1 数据库迁移 |
 | [scripts/](scripts/) | 构建、本地预览、离线打包和自动化测试 |

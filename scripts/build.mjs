@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
-const types={webp:'image/webp',pdf:'application/pdf',html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',png:'image/png',svg:'image/svg+xml',webmanifest:'application/manifest+json'};
+const types={jpg:'image/jpeg',webp:'image/webp',pdf:'application/pdf',html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',png:'image/png',svg:'image/svg+xml',webmanifest:'application/manifest+json'};
 const files={};
 const packages=JSON.parse(fs.readFileSync('releases.json','utf8').replace(/^\uFEFF/,''));
 for(const [os,ext] of Object.entries({windows:'exe',android:'apk',mac:'dmg'})){
@@ -12,12 +12,15 @@ const apk=fs.readFileSync('release-files/'+packages.android.name);
 if(apk.length!==packages.android.size||createHash('sha256').update(apk).digest('hex')!==packages.android.sha256)throw Error('Android manifest mismatch');
 const releaseSource=fs.readFileSync('worker/releases.js','utf8').replace("/* PRIVATE_APK */''",()=>JSON.stringify(apk.toString('base64')));
 const addPackages=s=>s.replace('/* RELEASES */{}',()=>JSON.stringify(packages));
-for(const name of ['home.html','home.js','home.css','hub.js','hub.css','android.css','folder.webp','Shwann-2.3-wide.webp','Shwann-2.3-poster.webp','Shwann-2.3.pdf','index.html','admin.html','admin.js','admin.css','gate.js','gate.css','coast.svg','mark.svg','mobile.css','cloud.css','links.js','mobile.js','library.js','cut.js','pocket.js','studio.js','studio.css','icon192.png','icon512.png','touch.png','install.png','manifest.webmanifest','sw.js']){
+for(const name of ['home.html','home.js','home.css','hub.js','hub.css','android.css','folder.webp','folder-legacy.jpg','Shwann-2.4-cover.webp','Shwann-2.4-wide.jpg','Shwann-2.4-poster.webp','Shwann-2.3-wide.webp','Shwann-2.3-poster.webp','Shwann-2.3.pdf','index.html','admin.html','admin.js','admin.css','gate.js','gate.css','coast.svg','mark.svg','mobile.css','cloud.css','links.js','mobile.js','library.js','cut.js','pocket.js','studio.js','studio.css','icon192.png','icon512.png','touch.png','install.png','manifest.webmanifest','sw.js']){
  const suffix=name.split('.').at(-1);
- const data=fs.readFileSync('client/'+name),binary=['png','webp','pdf'].includes(suffix);
+ const data=fs.readFileSync('client/'+name),binary=['png','jpg','webp','pdf'].includes(suffix);
  files['/'+name]=[types[suffix],binary?data.toString('base64'):data.toString('utf8').replace(/^\uFEFF/,'').replace(/\r\n/g,'\n'),binary];
 }
-files['/home.html'][1]=files['/home.html'][1].replace('{{APK_KB}}',Math.round(packages.android.size/1024));
+files['/home.html'][1]=files['/home.html'][1]
+ .replace('{{APK_KB}}',Math.round(packages.android.size/1024))
+ .replace('{{MAC_KB}}',Math.round(packages.mac.size/1024))
+ .replace('{{WINDOWS_MB}}',(packages.windows.size/1048576).toFixed(1));
 files['/mobile.js'][1]=addPackages(files['/mobile.js'][1].replace('/* DOWNLOAD UI */',()=>fs.readFileSync('client/release-ui.js','utf8')));
 // Share exactly the same device detection with the installed web app.
 const platform=files['/mobile.js'][1].match(/function detectPlatform\(nav\)\{[\s\S]+?\n\}/)?.[0];
@@ -30,12 +33,12 @@ const hash=createHash('sha256').update(JSON.stringify(files)).digest('hex').slic
 // Old PWA clients fetch fresh HTML but cache scripts by pathname. Give each
 // release its own asset paths, retaining the original paths for existing pages.
 const aliases={};
-for(const name of ['home.js','home.css','hub.js','hub.css','folder.webp','gate.js','gate.css','mobile.js','cloud.css','mobile.css','library.js','cut.js','pocket.js','studio.js','studio.css','links.js']){
+for(const name of ['home.js','home.css','hub.js','hub.css','folder-legacy.jpg','gate.js','gate.css','mobile.js','cloud.css','mobile.css','library.js','cut.js','pocket.js','studio.js','studio.css','links.js']){
  const path='/'+name,versioned='/assets/'+hash+path;
  aliases[versioned]=path;
  for(const html of ['/index.html','/home.html'])files[html][1]=files[html][1].replaceAll('"'+path+'"','"'+versioned+'"');
 }
-files['/sw.js'][1]=files['/sw.js'][1].replace('REVISION',hash).replace('/*LIST*/[]',JSON.stringify(['/','/app',...Object.keys(aliases),...Object.keys(files).filter(n=>n!=='/sw.js'&&n!=='/android.css'&&!n.startsWith('/Shwann-')&&n!=='/home.html'&&!n.startsWith('/admin')&&!Object.values(aliases).includes(n))]));
+files['/sw.js'][1]=files['/sw.js'][1].replace('REVISION',hash).replace('/*LIST*/[]',JSON.stringify(['/','/app',...Object.keys(aliases),...Object.keys(files).filter(n=>n!=='/sw.js'&&n!=='/folder.webp'&&n!=='/android.css'&&!n.startsWith('/Shwann-')&&n!=='/home.html'&&!n.startsWith('/admin')&&!Object.values(aliases).includes(n))]));
 const worker=fs.readFileSync('worker/index.js','utf8').replace(/^\uFEFF/,'').replace('/* ALIASES */{}',()=>JSON.stringify(aliases)).replace('/* ASSETS */{}',()=>JSON.stringify(files)).replace('/* PARSER */',()=>fs.readFileSync('worker/parser.js','utf8'));
 fs.mkdirSync('dist/server',{recursive:true});fs.mkdirSync('dist/.openai',{recursive:true});
 fs.copyFileSync('.openai/hosting.json','dist/.openai/hosting.json');

@@ -40,10 +40,19 @@ for(const path of ['/', '/app','/app/','/index.html']){
 }
 assert.deepEqual(Buffer.from(await(await req('/app/install.png')).arrayBuffer()),qr);
 console.log('Workspace QR, legacy path, admin return, internal links, installer verification and anchors passed');
+const embedded=home.match(/srcset="data:image\/webp;base64,([^"]+)"/)?.[1];
+assert(embedded && Buffer.from(embedded,'base64').equals(fs.readFileSync('client/Shwann-2.4-cover.webp')));
+assert(home.includes('property="og:image"')&&home.includes('Shwann-2.4-wide.jpg'));
+assert.equal((home.match(/class="spot /g)||[]).length,3);
+const previous=await req('/assets/0123456789abcd/folder.webp');
+assert.equal(previous.status,200);
+assert(!previous.headers.get('Cache-Control')?.includes('immutable'));
+assert(Buffer.from(await previous.arrayBuffer()).equals(fs.readFileSync('client/folder.webp')));
+assert.equal((await req('/assets/0123456789abcd/unknown.png')).status,404);
 const fresh=Array.from(home.matchAll(/(?:src|href)="(\/assets\/\w+\/[^"]+)"/g),m=>m[1]);
 assert.equal(fresh.length,3);
 for(const path of fresh){assert(sw.includes(path));assert.equal((await req(path)).status,200)}
-for(const [file,type] of [['Shwann-2.3.pdf','application/pdf'],['Shwann-2.3-wide.webp','image/webp'],['Shwann-2.3-poster.webp','image/webp']]){
+for(const [file,type] of [['Shwann-2.4-wide.jpg','image/jpeg'],['Shwann-2.4-poster.webp','image/webp'],['folder-legacy.jpg','image/jpeg'],['Shwann-2.3.pdf','application/pdf'],['Shwann-2.3-wide.webp','image/webp'],['Shwann-2.3-poster.webp','image/webp']]){
  const r=await req('/'+file);
  assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),type);
  assert.deepEqual(Buffer.from(await r.arrayBuffer()),fs.readFileSync('client/'+file));
