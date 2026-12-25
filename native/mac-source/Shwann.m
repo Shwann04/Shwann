@@ -42,7 +42,7 @@ static NSString *safeName(NSString *raw) {
     CGRect rect={{0,0},{1000,720}};
     self.window=[[NSWindow alloc] initWithContentRect:rect styleMask:15 backing:2 defer:NO];
     self.window.releasedWhenClosed=NO;
-    self.window.title=@"Shwann · 小帅子 2.4";
+    self.window.title=@"Shwann · 小帅子 2.4.1";
     self.window.minSize=(CGSize){430,520};
     WKWebViewConfiguration *configuration=[WKWebViewConfiguration new];
     [configuration.userContentController addScriptMessageHandlerWithReply:self contentWorld:[WKContentWorld pageWorld] name:@"shwann"];

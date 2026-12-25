@@ -1,4 +1,4 @@
-# Shwann 小帅子 2.4
+# Shwann 小帅子 2.4.1
 
 **把喜欢的，留在手边。** 手机和电脑都能整理影视素材、阅读电子书、创作图文卡片。
 
@@ -8,13 +8,17 @@
 
 **2.4 高清素材**　[横版封面](docs/media/Shwann-2.4-wide.png) · [竖版海报](docs/media/Shwann-2.4-poster.png) · [透明插画](docs/media/Shwann-2.4-cover.png)
 
-## 2.4 的五个入口
+## 从 2.4 升级
+
+保留原安装和浏览器站点数据。升级前在「我的」导出备份，原素材库另行保存。新版能读取 2.4 的书架、草稿和备份文件。两端合并相同版本的书籍时，保留本机阅读进度，补入另一端的书签。换设备仍需手动导出和合并。
+
+## 2.4.1 的五个入口
 
 - **[影视](https://shwann.neighborlyhatch10.chatgpt.site/app#start)** 保留创作工坊和公开作品解析。抖音图集优先保存已预览的版本，不主动改用单独的下载图。不会擦除画面里已有的作者署名。
-- **[书籍](https://shwann.neighborlyhatch10.chatgpt.site/app#books)** 在本机导入 20 MB 以内的 TXT 或未加密 EPUB 正文。可加书签、搜索正文、切换夜读和续读。有匹配本机语音的浏览器可朗读。相同书名及作者的新版本若完整保留原章节，可追加新章。
-- **[创意](https://shwann.neighborlyhatch10.chatgpt.site/app#create)** 写一段感想，选照片或风景配色，导出 900 × 1125 PNG。
-- **[收藏](https://shwann.neighborlyhatch10.chatgpt.site/app#saved)** 找回阅读位置和作品，继续编辑或导出。原素材库仍可独立使用。
-- **[我的](https://shwann.neighborlyhatch10.chatgpt.site/app#me)** 调整阅读偏好，导出或合并本地书架、书签和卡片。备份是明文 JSON，需妥善保管。设备之间手动迁移，影视素材另行保存。
+- **[书籍](https://shwann.neighborlyhatch10.chatgpt.site/app#books)** 在本机导入 20 MB 以内的 TXT 或未加密 EPUB 正文。可加书签、搜索正文、调节行距、切换夜读和续读。左右滑动或用方向键切换章节。有匹配本机语音的浏览器可朗读。相同书名及作者的新版本若完整保留原章节，可追加新章。
+- **[创意](https://shwann.neighborlyhatch10.chatgpt.site/app#create)** 写一段感想，选照片或风景配色，导出 4∶5、1∶1、9∶16 或 16∶9 PNG。切换作品时，未完成的编辑会保留在草稿箱。
+- **[收藏](https://shwann.neighborlyhatch10.chatgpt.site/app#saved)** 搜索作品和书签，继续编辑或导出。误删的卡片和草稿可在回收站恢复，清空后无法撤销。原素材库仍可独立使用。
+- **[我的](https://shwann.neighborlyhatch10.chatgpt.site/app#me)** 查看保存状态、草稿数和备份日期，调整阅读偏好，导出或合并本地书架、书签和卡片。回收站不计入备份。备份是明文 JSON，需妥善保管。设备之间手动迁移，影视素材另行保存。
 
 链接导入仅适配指定书源。[Project Gutenberg《紅樓夢》](https://www.gutenberg.org/ebooks/24264) 可通过书籍入口请求公开文本，保留版本说明。上游不可用时，可在原站下载 TXT 再本地导入。《剑来》《斗破苍穹》提供正版站点入口，不提供付费章节解锁。离线 HTML 版请使用本地文件。
 
@@ -46,11 +50,11 @@
 
 | 平台 | 版本 | 安装与使用 |
 | --- | --- | --- |
-| Windows 10 / 11 x64 | 2.4.0 | 运行 EXE，选择安装目录。首次启动时设置本地管理员密码。 |
-| Android 10 及以上 | 2.4.0 | 在系统浏览器下载 APK，用系统安装器打开。可独立运行。 |
-| macOS 11 及以上 | 2.4.0 测试版 | 打开通用 DMG，把 Shwann 拖入「应用程序」。支持 Apple 芯片和 Intel 架构。 |
-| iPhone / iPad | 网页版 2.4.0 | 用 Safari 打开[工作台](https://shwann.neighborlyhatch10.chatgpt.site/app)，选择「分享 → 添加到主屏幕」。 |
-| HarmonyOS | 网页版 2.4.0 | 用系统浏览器打开创作工坊，按浏览器菜单提示添加到桌面。 |
+| Windows 10 / 11 x64 | 2.4.1 | 运行 EXE，选择安装目录。首次启动时设置本地管理员密码。 |
+| Android 10 及以上 | 2.4.1 | 在系统浏览器下载 APK，用系统安装器打开。可独立运行。 |
+| macOS 11 及以上 | 2.4.1 测试版 | 打开通用 DMG，把 Shwann 拖入「应用程序」。支持 Apple 芯片和 Intel 架构。 |
+| iPhone / iPad | 网页版 2.4.1 | 用 Safari 打开[工作台](https://shwann.neighborlyhatch10.chatgpt.site/app)，选择「分享 → 添加到主屏幕」。 |
+| HarmonyOS | 网页版 2.4.1 | 用系统浏览器打开创作工坊，按浏览器菜单提示添加到桌面。 |
 
 [官网的云端解析和下载](https://shwann.neighborlyhatch10.chatgpt.site/#downloads)按站点设置验证邀请码。使用云端解析无需自行配置第三方 API Key。小红书等平台可能限制云端请求，解析结果取决于原平台的访问条件。
 
@@ -87,6 +91,8 @@ node scripts/security-test.mjs
 ```
 
 这些测试覆盖链接解析、下载、设备识别、首页、安卓网络异常和访问控制。真实平台的可用性需要另行验证。
+
+本地服务运行时，可用装有 Playwright 和 Microsoft Edge 的测试环境执行 `python scripts/hub-test.py` 和 `python scripts/upgrade-test.py`，检查多端界面、2.4 数据升级、书签合并、四种卡片画幅、回收站和存储写入失败后的重试。
 
 ### 代码导航
 

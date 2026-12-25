@@ -16,4 +16,4 @@ for f in (here/'common').iterdir():
 for f in ['hub.js','links.js','mobile.js','library.js','parser.js','cut.js','pocket.js','studio.js']:
  subprocess.run(['node','--check',here/'common'/f],check=True)
 subprocess.run(['node',here/'smoke.cjs'],check=True)
-print('Shwann 2.4 assets ready')
+print('Shwann 2.4.1 assets ready')

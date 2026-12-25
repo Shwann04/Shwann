@@ -5,7 +5,7 @@ const files={};
 const packages=JSON.parse(fs.readFileSync('releases.json','utf8').replace(/^\uFEFF/,''));
 for(const [os,ext] of Object.entries({windows:'exe',android:'apk',mac:'dmg'})){
  const f=packages[os];
- if(!/^[a-f\d]{64}$/.test(f.sha256)||!Number.isSafeInteger(f.size)||f.size<=0||!/^Shwann-2\.4-[\w-]+\.\w+$/.test(f.name)||!f.name.endsWith('.'+ext))throw Error('Invalid package '+os);
+ if(!/^[a-f\d]{64}$/.test(f.sha256)||!Number.isSafeInteger(f.size)||f.size<=0||!/^Shwann-2\.4\.1-[\w-]+\.\w+$/.test(f.name)||!f.name.endsWith('.'+ext))throw Error('Invalid package '+os);
 }
 // This small signed installer is bundled on the server only. Never include it in FILES or SW.
 const apk=fs.readFileSync('release-files/'+packages.android.name);
@@ -44,4 +44,4 @@ fs.mkdirSync('dist/server',{recursive:true});fs.mkdirSync('dist/.openai',{recurs
 fs.copyFileSync('.openai/hosting.json','dist/.openai/hosting.json');
 fs.cpSync('drizzle','dist/drizzle',{recursive:true});
 fs.writeFileSync('dist/server/index.js',worker+'\n'+fs.readFileSync('worker/security.js','utf8')+'\n'+addPackages(releaseSource)+'\n'+fs.readFileSync('worker/android.js','utf8'));
-console.log('Shwann 2.4',hash,Buffer.byteLength(worker));
+console.log('Shwann 2.4.1',hash,Buffer.byteLength(worker));

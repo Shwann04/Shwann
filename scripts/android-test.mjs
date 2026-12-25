@@ -36,7 +36,7 @@ const base='https://local.invalid';
 const {env,code,db}=localDatabase();
 const spec=JSON.parse(fs.readFileSync('releases.json','utf8')).android;
 env.BUCKET={get:async key=>{
- assert.equal(key,'release/2.4/android/'+spec.sha256);
+ assert.equal(key,'release/2.4.1/android/'+spec.sha256);
  return {size:spec.size,body:new Uint8Array(spec.size)};
 }};
 const get=(path,headers={},bindings=env)=>app.fetch(new Request(base+path,{headers}),bindings);
@@ -107,7 +107,7 @@ for(const [mode,count,reason] of [[false,1],[1,2],['xhr',2],[true,2,/未能连�
  assert.equal(result.problem,'');assert.equal(result.prevented,false);assert.equal(result.href,'/android');
  assert.equal(result.calls.length,count);assert.equal(result.fallback,!!reason);
  if(reason)assert.match(result.detail,reason);
- else assert.match(result.access,/仅限受邀/);
+ else assert.match(result.access,/云端功能需要邀请码/);
  if(mode==='xhr')assert.deepEqual(result.calls,['fetch','xhr']);
 }
 console.log('Legacy Android, native clicks, XHR recovery, timeout, offline, HTML, 503, 429 and 403 passed');

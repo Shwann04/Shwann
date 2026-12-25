@@ -19,7 +19,11 @@ with tempfile.TemporaryDirectory() as tmp:
     shutil.copyfile(root/'assets/icon192.png', d/'res/drawable/launcher.png')
     aapt = tools/('aapt2'+ext)
     run(aapt,'compile','--dir',d/'res','-o',d/'resources.zip')
-    run(aapt,'link','-o',d/'app.apk','-I',platform,'--manifest',root/'AndroidManifest.xml','-A',root/'assets',d/'resources.zip')
+    # aapt2 on Windows cannot reliably open absolute paths with non-ASCII characters.
+    shutil.copyfile(platform, d/'android.jar')
+    shutil.copyfile(root/'AndroidManifest.xml', d/'AndroidManifest.xml')
+    shutil.copytree(root/'assets', d/'assets')
+    subprocess.run([str(aapt),'link','-o','app.apk','-I','android.jar','--manifest','AndroidManifest.xml','-A','assets','resources.zip'],cwd=d,check=True)
     run(jdk/('javac'+ext),'-encoding','UTF-8','--release','8','-classpath',platform,'-d',d/'classes',root/'src/MainActivity.java')
     run(jdk/('java'+ext),'-cp',tools/'lib/d8.jar','com.android.tools.r8.D8','--lib',platform,'--min-api','29','--output',d,*(d/'classes').rglob('*.class'))
     with zipfile.ZipFile(d/'app.apk','a',zipfile.ZIP_DEFLATED) as z:

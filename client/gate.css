@@ -28,3 +28,9 @@
 .checksum code{display:block;overflow-wrap:anywhere;font-size:12px;line-height:1.6;color:var(--text);margin-top:6px}
 #content .checksum p:empty,.download-box p:empty{display:none}
 @media(max-width:570px){.entry{grid-template-columns:minmax(0,1fr) auto}#unlock{grid-column:span 2}#join h2{font-size:21px}#join .entry button{padding-inline:13px}#inviteCode{letter-spacing:.02em;padding-inline:10px}#legal{gap:4px 13px}.footnote{justify-content:center}}
+
+#localFirst:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:10px}
+#localHint{font-size:14px;line-height:1.7;flex:1 1 180px}
+#openInvite{min-height:44px;padding:9px 15px;border-radius:14px;font-size:14px}
+#localFirst+form:not([hidden]){border-top:1px solid #8980b23d;margin-top:17px;padding-top:13px}
+@media(max-width:480px){#localHint{flex-basis:135px}#openInvite{padding:9px 12px}}

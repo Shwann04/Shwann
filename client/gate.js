@@ -51,13 +51,22 @@ const legal={
  ['仅从本站下载并比对摘要。校验只能发现文件差异。Windows 包没有发布者签名，Mac 测试版未经 Apple 公证。不要关闭系统保护。独立版和网页版分开存放素材，升级、卸载和清理之前请先备份。','Verify installers from this site. A matching checksum only confirms file integrity. The Windows installer lacks a publisher signature and the Mac test build is not notarized. Keep system protections enabled. Back up files before upgrading, removing apps or clearing data.']
  ]
 };
+let expanded=false;
 let state='checking',pending='',seq=0,reasonKey='accessNetwork';
 const titleKey=()=>({checking:'checking',paused:'pausedStatus',offline:'offlineStatus',locked:'inviteStatus',member:'permitted',open:'publicStatus'})[state];
 const enabled=()=>state==='member'||state==='open';
 function paintGate(){
  $('accessLine').dataset.mode=state;
  $('accessLabel').textContent=t(titleKey());
- $('join').hidden=state!=='locked';$('links').hidden=!enabled();
+ const locked=state==='locked';
+ const visible=locked&&(expanded||!!pending);
+ $('join').hidden=!visible;
+ $('localFirst').hidden=!locked;
+ $('openInvite').setAttribute('aria-expanded',String(visible));
+ $('openInvite').textContent=visible?(en?'Collapse':'收起'):(en?'Unlock cloud':'解锁云端解析');
+ $('localHint').textContent=en?'Edit, read and create without a code.':'剪辑、阅读、创作可直接使用';
+ $('accessLabel').textContent=locked?(en?'Invite required for cloud tools':'云端功能需要邀请码'):t(titleKey());
+ $('links').hidden=!enabled();
  $('cloudOff').hidden=$('recheck').hidden=!['paused','offline'].includes(state);
  $('getAndroid').hidden=state!=='offline'||(os!=='android'&&os!=='');
  $('getAndroid').href=en?'/android?lang=en':'/android';
@@ -99,7 +108,13 @@ window.permitMedia=async direct=>{
 };
 window.localizeGate=paintGate;
 window.allowCloud=async()=>{if(await refresh())return true;showGate();return false};
+$('openInvite').onclick=()=>{
+ expanded=$('join').hidden;
+ if(!expanded)pending='';
+ paintGate();if(expanded)$('inviteCode').focus({preventScroll:true})
+};
 function showGate(){
+ expanded=true;paintGate();
  if($('detail').open)$('detail').close();
  if(tab!=='start')location.hash='start';
  requestAnimationFrame(()=>{$('workarea').scrollIntoView({block:'center'});if(state==='locked')$('inviteCode').focus({preventScroll:true})});
@@ -124,19 +139,19 @@ $('join').onsubmit=async e=>{
   $('inviteCode').value='';$('inviteCode').type='password';
   if(!await refresh()){if(state==='locked')throw Error('cookie');return}
   note(t('permitted'));
-  const k=pending;pending='';if(k)location.assign('/download/'+k);
+  const k=pending;pending='';expanded=false;if(k)location.assign('/download/'+k);
  }catch(e){
   if(e.message==='paused')await refresh();
   $('gateError').textContent=t(({wait:'waiting',incorrect:'wrongCode',cookie:'cookieBlocked'})[e.message]||'networkFail');$('gateError').hidden=false;
  }finally{$('unlock').disabled=false}
 };
 $('reveal').onclick=()=>{$('inviteCode').type=$('inviteCode').type==='password'?'text':'password';paintGate()};
-$('cancelGet').onclick=()=>{pending='';paintGate()};
+$('cancelGet').onclick=()=>{pending='';expanded=false;paintGate()};
 $('recheck').onclick=refresh;
 $('forget').onclick=guard(async()=>{await requestGate('forget',{});pending='';$('links').reset();await refresh();note(t('inviteStatus'))});
 document.querySelectorAll('[data-policy]').forEach(b=>b.onclick=()=>{
  const key=b.dataset.policy,c=modal();node('h2',t(key==='privacy'?'policy':'terms'),c);
- node('small','Shwann 2.4  /  2026-12-24',c);
+ node('small','Shwann 2.4.1  /  2026-12-24',c);
  legal[key].forEach((s,i)=>node(i%2?'p':'h3',s[+en],c));
 });
 function checkPackage(block,key){

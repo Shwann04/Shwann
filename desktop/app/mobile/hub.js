@@ -68,6 +68,13 @@ function openPanel(title,html){
  inReader=false;stop();modal.className='';modal.innerHTML='<div class="inside"><div class="row between dialogtop"><h2>'+esc(title)+'</h2><button class="icon" aria-label="关闭" data-close>×</button></div>'+html+'</div>';
  if(!modal.open)modal.showModal();modal.scrollTop=0
 }
+modal.addEventListener('keydown',e=>{
+ if(!inReader||e.target.closest('input,textarea,select')||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){
+  const btn=$(e.key==='ArrowLeft'?'prev':'next');
+  if(btn&&!btn.disabled){e.preventDefault();btn.click()}
+ }
+});
 modal.addEventListener('close',()=>{stop();inReader=false;if(view==='shelf')shelf();if(view==='saved')savedPage();if(view==='me')profile();persist()});
 modal.addEventListener('click',e=>{if(e.target.closest('[data-close]'))modal.close()});
 $('nav').onclick=e=>{let el=e.target.closest('[data-view]');if(el)go(el.dataset.view)};
@@ -101,10 +108,27 @@ function read(b,toc=false){
   ui.querySelector('.chapterlist h2').after(q)
  }
  if(!toc){
+  const gap=document.createElement('button');gap.id='leading';
+  const layout=()=>{
+   $('article').style.lineHeight=String(spacing);
+   gap.textContent=L('行距 ','Spacing ')+spacing.toFixed(1)
+  };
+  gap.onclick=()=>{const a=$('article'),r=a.scrollTop/Math.max(1,a.scrollHeight-a.clientHeight);spacing=spacing===2?2.4:spacing===2.4?1.6:2;layout();a.scrollTop=r*(a.scrollHeight-a.clientHeight);later()};
+  $('quickMark').before(gap);layout();
   if($('listen'))$('listen').onclick=()=>listen(ch.body,$('listen'));
   $('quickMark').onclick=()=>$('mark').click();
-  $('mark').onclick=()=>{if(b.marks.has(b.pos))b.marks.delete(b.pos);else b.marks.add(b.pos);persist();$('quickMark').textContent=(b.marks.has(b.pos)?'◆':'◇')+' '+L('书签','Bookmark');$('mark').textContent=b.marks.has(b.pos)?'◆ 已加书签':'◇ 加书签'};
- const a=$('article');a.scrollTop=(b.scroll[b.pos]||0)*(a.scrollHeight-a.clientHeight);const which=b.pos;a.onscroll=()=>{b.scroll[which]=a.scrollTop/Math.max(1,a.scrollHeight-a.clientHeight);later()}}
+  $('mark').onclick=()=>{if(b.marks.has(b.pos))b.marks.delete(b.pos);else b.marks.add(b.pos);persist().then(ok=>{if(!ok&&$('mark'))$('mark').textContent=L('未保存，请重试','Not saved. Retry')});$('quickMark').textContent=(b.marks.has(b.pos)?'◆':'◇')+' '+L('书签','Bookmark');$('mark').textContent=b.marks.has(b.pos)?'◆ 已加书签':'◇ 加书签'};
+ const a=$('article');
+ const meter=document.createElement('progress');meter.max=1;meter.className='pageMeter';meter.setAttribute('aria-label',L('章节进度','Chapter progress'));
+ a.before(meter);meter.value=b.scroll[b.pos]||0;
+ let touch;
+ a.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true});
+ a.addEventListener('touchend',e=>{
+  if(!touch||e.touches.length||!e.changedTouches.length||window.getSelection()?.toString())return;
+  const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;
+  if(Math.abs(dx)>85&&Math.abs(dx)>Math.abs(dy)*2.5)jump(b.pos+(dx<0?1:-1));touch=null
+ },{passive:true});
+ a.scrollTop=(b.scroll[b.pos]||0)*(a.scrollHeight-a.clientHeight);const which=b.pos;a.onscroll=()=>{b.scroll[which]=Math.min(1,Math.max(0,a.scrollTop/Math.max(1,a.scrollHeight-a.clientHeight)));meter.value=b.scroll[which];later()}}
 }
 
 const glyphs={
@@ -156,17 +180,49 @@ function splitText(s){
  if(!list.length)list.push(['正文',text]);return list
 }
 let draft={line:'',by:'',tone:0,stamp:''},artId=0,activeArt=null,works=[];
-function sendBook(b,i){draft={line:'',by:clip('读《'+b.name+'》 · '+b.chapters[i].title,22),tone:b.tone,stamp:''};activeArt=null;go('create').then(()=>$('line')?.focus({preventScroll:true}))}
+const ratios={'4:5':[900,1125],'1:1':[1080,1080],'9:16':[900,1600],'16:9':[1600,900]};
+function equalArt(a,b){
+ return !!a&&!!b&&a.line===b.line&&a.by===b.by&&a.photo===b.photo&&a.tone===b.tone&&(a.ratio||'4:5')===(b.ratio||'4:5')
+}
+const hasArt=a=>!!(a?.line?.trim()||a?.by?.trim()||a?.photo);
+function replaceDraft(next,id=null,resume=-1){
+ const keep=hasArt(draft)&&!works.some(w=>equalArt(w,draft))&&!equalArt(next,draft);
+ if(resume>=0)drafts=drafts.filter((_,i)=>i!==resume);
+ if(keep&&!drafts.some(w=>equalArt(w,draft)))drafts=[{...draft},...drafts];
+ draft={...next};activeArt=id;bgImage=null;
+ // Save the old draft and the replacement as one revision, even when a debounce is pending.
+ const saving=persist(keep||resume>=0);
+ return go('create').then(async()=>{
+  if(await saving&&keep)notify(L('上一份已存入草稿箱','Previous edit moved to Drafts'))
+ })
+}
+function draftList(){
+ openPanel(L('草稿箱','Drafts'),'<p>'+L('切换作品时自动保留未完成的编辑。','Unfinished edits stay here when you switch cards.')+'</p>'+
+ (drafts.map((a,i)=>'<div class="row rule"><button class="choice txt" data-draft="'+i+'">'+esc(clip(a.line||a.by||L('照片草稿','Photo draft'),32))+'</button><button class="error" data-drop="'+i+'">'+L('移除','Remove')+'</button></div>').join('')||'<div class="notice">'+L('暂无其他草稿','No other drafts')+'</div>'));
+ modal.querySelectorAll('[data-draft]').forEach(t=>t.onclick=()=>{const i=+t.dataset.draft;modal.close();replaceDraft(drafts[i],null,i)});
+ modal.querySelectorAll('[data-drop]').forEach(t=>t.onclick=async()=>{
+  const i=+t.dataset.drop;trash=[{...drafts[i],wasDraft:true},...trash];drafts=drafts.filter((_,n)=>n!==i);
+  if(await persist(true))notify(L('已移至收藏回收站','Moved to Saved → Trash'));modal.close();creative()
+ })
+}
+function sendBook(b,i){
+ replaceDraft({line:'',by:clip('读《'+b.name+'》 · '+b.chapters[i].title,22),tone:b.tone,stamp:''}).then(()=>$('line')?.focus({preventScroll:true}))
+}
+
 function drawCard(c,d){
- c.width=900;c.height=1125;const ctx=c.getContext('2d'),p=colors[d.tone];
+ const [width,height]=ratios[d.ratio]||ratios['4:5'];
+ c.width=width;c.height=height;const ctx=c.getContext('2d'),p=colors[d.tone];
+ ctx.save();ctx.scale(width/900,height/1125);
  const g=ctx.createLinearGradient(0,0,0,1125);[0,.54,.8,1].forEach((n,i)=>g.addColorStop(n,p[i]));ctx.fillStyle=g;ctx.fillRect(0,0,900,1125);
  ctx.fillStyle='#fff9';for(let n=1;n<=80;n++){ctx.beginPath();ctx.arc((n*997)%900,(n*n*689)%810,1+n%3/2,0,Math.PI*2);ctx.fill()}
- ctx.fillStyle='#ffe5b5';ctx.beginPath();ctx.arc(707,705,68,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#ffe5b5';ctx.beginPath();ctx.ellipse(707,705,68,68*(width/900)/(height/1125),0,0,Math.PI*2);ctx.fill();
  for(let i=0;i<3;i++){ctx.globalAlpha=.38+i*.3;ctx.fillStyle=p[3];ctx.beginPath();ctx.moveTo(-1,1130);for(let x=-1;x<950;x+=17)ctx.lineTo(x,785+100*i+64*Math.sin(x*.0068+i*2.23)+14*Math.sin(x*.017+i));ctx.lineTo(950,1130);ctx.fill()}ctx.globalAlpha=1;
+ ctx.restore();
  if(d.photo && bgImage && bgImage.src===d.photo){
-  const k=Math.max(900/bgImage.width,1125/bgImage.height),w=k*bgImage.width,h=k*bgImage.height;
-  ctx.drawImage(bgImage,(900-w)/2,(1125-h)/2,w,h);ctx.fillStyle='#12102888';ctx.fillRect(0,0,900,1125)
+  const k=Math.max(width/bgImage.width,height/bgImage.height),w=k*bgImage.width,h=k*bgImage.height;
+  ctx.drawImage(bgImage,(width-w)/2,(height-h)/2,w,h);ctx.fillStyle='#12102888';ctx.fillRect(0,0,width,height)
  }
+ const scale=Math.min(width/900,height/1125);ctx.translate((width-900*scale)/2,(height-1125*scale)/2);ctx.scale(scale,scale);
  ctx.fillStyle='#fff3de';ctx.font='bold 23px sans-serif';ctx.fillRect(72,137,64,3);
  ctx.fillStyle='#fff';ctx.font='bold 49px "Songti SC", SimSun, serif';let y=280,row='';
  for(const ch of Array.from(d.line.trim().replace(/\s+/g,' '))){if(ctx.measureText(row+ch).width>744){ctx.fillText(row,72,y);y+=82;row=''}row+=ch}ctx.fillText(row,72,y);
@@ -174,27 +230,40 @@ function drawCard(c,d){
  if(d.stamp){ctx.textAlign='right';ctx.fillText(d.stamp,840,1062);ctx.textAlign='left'}
 }
 function creative(){
- root.innerHTML='<div class="row between title"><div><h1>自由创意</h1><p>把一条感想、一帧画面，做成你自己的作品。</p></div><span class="badge">4∶5</span></div><div class="cols"><section class="panel"><div class="row between"><h2>灵感卡片</h2><button id="clearDraft" class="plain">新建空白</button></div><p>可以从空白开始，也能为照片配上自己的文字。</p><div class="actions"><button id="bgPick" class="light">选择照片</button><button id="undoPic">移除照片</button><input hidden type="file" id="bg" accept="image/*"></div><div class="stack space"><label><b>我的文字</b><textarea id="line" rows="3" maxlength="54" placeholder="读到这里，你想到了什么？"></textarea></label><label><b>落款</b><input type="text" id="by" class="full" maxlength="22" placeholder="写下署名或来源"></label><div><b>画面色调</b><div class="palette">'+['暮色','山林','落日','海风','紫夜'].map((t,i)=>'<button data-color="'+i+'" class="t'+i+'">'+t+'</button>').join('')+'</div></div></div><div class="actions"><button class="primary" id="pinArt"></button><button class="light" id="export">导出 PNG</button></div><p id="errArt" role="status"></p></section><section class="panel"><div class="artwrap" id="art"><canvas id="card" aria-label="实时卡片预览"></canvas></div><p class="centered">900 × 1125 px</p></section></div>';
+ root.innerHTML='<div class="row between title"><div><h1>自由创意</h1><p>把一条感想、一帧画面，做成你自己的作品。</p></div><button class="light" id="drafts">'+L("草稿箱","Drafts")+' · '+drafts.length+'</button></div><div class="cols"><section class="panel"><div class="row between"><h2>灵感卡片</h2><button id="clearDraft" class="plain">新建空白</button></div><p>可以从空白开始，也能为照片配上自己的文字。</p><div class="actions"><button id="bgPick" class="light">选择照片</button><button id="undoPic">移除照片</button><input hidden type="file" id="bg" accept="image/*"></div><div class="stack space"><label><b>我的文字</b><textarea id="line" rows="3" maxlength="54" placeholder="读到这里，你想到了什么？"></textarea></label><label><b>落款</b><input type="text" id="by" class="full" maxlength="22" placeholder="写下署名或来源"></label><div><b>画面色调</b><div class="palette">'+['暮色','山林','落日','海风','紫夜'].map((t,i)=>'<button data-color="'+i+'" class="t'+i+'">'+t+'</button>').join('')+'</div></div></div><div class="actions"><button class="primary" id="pinArt"></button><button class="light" id="export">导出 PNG</button></div><p id="errArt" role="status"></p><button id="retrySave" hidden class="light">'+L('重试保存','Retry save')+'</button></section><section class="panel"><div class="artwrap" id="art"><canvas id="card" aria-label="实时卡片预览"></canvas></div><div class="sizePick"><p class="centered" id="sizeLabel"></p><div role="group" aria-label="画幅 Ratio" class="formats">'+Object.keys(ratios).map(k=>'<button data-format="'+k+'">'+k+'</button>').join('')+'</div></div></section></div>';
  $('line').value=draft.line;$('by').value=draft.by;
  $('bgPick').onclick=()=>$('bg').click();
  $('bg').onchange=async e=>{try{const f=e.target.files[0];if(f){draft.photo=await resized(f);await loadBG();redraw()}}catch{notify(L('无法读取照片','Cannot read photo'))}};
  $('undoPic').onclick=()=>{delete draft.photo;bgImage=null;redraw()};
- if(draft.photo)loadBG().then(redraw).catch(()=>notify(L('照片读取失败','Photo unavailable')));
- function redraw(){
+ if(draft.photo)loadBG().then(()=>redraw(false)).catch(()=>notify(L('照片读取失败','Photo unavailable')));
+ function redraw(changed=true){
   if(view!=='create'||!$('card'))return;
-  $('undoPic').hidden=!draft.photo;later();
+  $('undoPic').hidden=!draft.photo;if(changed)later();
+  const ratio=draft.ratio||'4:5';
+  $('sizeLabel').textContent=ratios[ratio].join(' × ')+' px';
+  root.querySelectorAll('[data-format]').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.format===ratio)));
   $('pinArt').textContent=activeArt===null?'存入收藏':'更新作品';
   root.querySelectorAll('[data-color]').forEach(t=>{t.classList.toggle('selected',+t.dataset.color===draft.tone);t.setAttribute('aria-pressed',String(+t.dataset.color===draft.tone))});
-  $('errArt').textContent=draft.line.trim()?'本机自动保留草稿。':'先写一段文字再保存。';
-  $('pinArt').disabled=$('export').disabled=!draft.line.trim();
+  $('errArt').textContent=hasArt(draft)||status==='error'?stateText():L('写下文字即可保存或导出。','Add text to save or export.');
+  $('pinArt').disabled=$('export').disabled=!draft.line.trim()||!!(draft.photo&&bgImage?.src!==draft.photo);
   drawCard($('card'),draft)
  }
  root.querySelectorAll('[data-color]').forEach(t=>t.onclick=()=>{draft.tone=+t.dataset.color;redraw()});
  for(const k of ['line','by'])$(k).oninput=()=>{draft[k]=$(k).value;redraw()};
- $('clearDraft').onclick=()=>{draft={line:'',by:'',tone:0,stamp:''};activeArt=null;creative();$('line').focus()};
- $('pinArt').onclick=()=>{if(activeArt===null)activeArt=++artId;works=works.filter(o=>o.id!==activeArt);works.unshift({...draft,id:activeArt});redraw();persist();notify(L('作品已保存到收藏','Saved to collection'))};
+ $('clearDraft').onclick=()=>replaceDraft({line:'',by:'',tone:0,stamp:''}).then(()=>$('line')?.focus());
+ $('drafts').onclick=draftList;
+ $('retrySave').hidden=status!=='error';$('retrySave').onclick=()=>persist();
+ root.querySelectorAll('[data-format]').forEach(t=>t.onclick=()=>{draft.ratio=t.dataset.format;redraw()});
+ $('pinArt').onclick=async e=>{
+  const button=e.currentTarget;
+  if(activeArt===null)activeArt=++artId;
+  works=[{...draft,id:activeArt},...works.filter(o=>o.id!==activeArt)];
+  redraw(false);button.disabled=true;
+  const ok=await persist(true);
+  if(button.isConnected){redraw(false);if(ok)notify(L('作品已保存到收藏','Saved to collection'))}
+ };
  $('export').onclick=async()=>{if(typeof exportFile==='function'){try{await exportFile(await new Promise(r=>$('card').toBlob(r)), 'Shwann-'+Date.now()+'.png')}catch{notify(L('导出取消或失败','Export cancelled or failed'))}return}const a=document.createElement('a');a.href=$('card').toDataURL('image/png');a.download='Shwann-灵感卡片.png';document.body.append(a);a.click();a.remove()};
- redraw()
+ redraw(false)
 }
 
 
@@ -210,14 +279,14 @@ function scope(){
  if(desk)return 'windows/'+(document.getElementById('who')?.textContent||'');
  return pocket()?'pocket/'+pocket().user.keyname:'local'
 }
-async function storage(key,value){
+async function storage(key,value,light=false){
  if(key.startsWith('pocket/')){
   const p=pocket();if(!p||scope()!==key)throw Error('session');
-  return value===undefined?p.get('hub24',null):p.put('hub24',value)
+  const id=light?'hub241edits':'hub24';return value===undefined?p.get(id,null):p.put(id,value)
  }
  const writing=value!==undefined;
  if(location.protocol==='file:'&&window.webkit?.messageHandlers?.shwann){
-  const data=await sendMessage('file',{key:'shwann24books',...(writing?{value:JSON.stringify(value)}:{})});
+  const data=await sendMessage('file',{key:light?'shwann241edits':'shwann24books',...(writing?{value:JSON.stringify(value)}:{})});
   return writing?null:JSON.parse(data||'null')
  }
  return new Promise((ok,fail)=>{
@@ -226,40 +295,91 @@ async function storage(key,value){
   r.onerror=r.onblocked=()=>fail(Error('storage'));
   r.onsuccess=()=>{const d=r.result;
    try{const tx=d.transaction('workspaces',writing?'readwrite':'readonly'),store=tx.objectStore('workspaces');
-    const q=writing?store.put(value,key):store.get(key);
+    const id=light?[key,'edits241']:key;
+    const q=writing?store.put(value,id):store.get(id);
     tx.oncomplete=()=>{d.close();ok(q.result)};tx.onabort=()=>{d.close();fail(Error('storage'))}
    }catch(e){d.close();fail(e)}
   }
  })
 }
-function snapshot(){
- return {books:books.map(b=>({...b,marks:[...b.marks]})),recent:recent?.id,sites:[...savedSites],works,draft,artId,activeArt,size,dark}
+// v2.4 data stays readable. Store lightweight edits separately from chapter text
+// and the image library. A new full snapshot invalidates previous edits on disk.
+let revision='', drafts=[], trash=[], spacing=2, lastBackup=0, dirtyBase=false, saveTicket=0;
+let status='idle';
+const stateText=()=>({
+ idle:L('本机自动保留草稿。','Drafts are saved on this device.'),
+ busy:L('正在保存…','Saving…'),ok:L('已保存到本机','Saved on this device'),
+ error:L('未保存，请检查空间或导出备份。','Not saved. Check storage or export a backup.')
+})[status];
+function showSave(next){
+ status=next;
+ if($('errArt'))$('errArt').textContent=stateText();
+ if($('saveState'))$('saveState').textContent=stateText();
+ if($('retrySave'))$('retrySave').hidden=status!=='error';
 }
-function later(){clearTimeout(delta);delta=setTimeout(persist,550)}
-function persist(){
+function edits(){
+ return {recent:recent?.id,sites:[...savedSites],draft:{...draft},activeArt,size,dark,spacing,lastBackup,
+  progress:books.map(b=>({id:b.id,pos:b.pos,read:b.read,done:b.done,scroll:{...b.scroll},marks:[...b.marks]}))}
+}
+function snapshot(){
+ const {progress,...rest}=edits();
+ return {...rest,books:books.map((b,i)=>({...b,...progress[i]})),works:[...works],drafts:[...drafts],trash:[...trash],artId}
+}
+function later(){
+ clearTimeout(delta);showSave('busy');
+ delta=setTimeout(()=>persist(),550)
+}
+function persist(full=false){
  clearTimeout(delta);delta=null;
  if(!loaded||lastScope!==scope())return Promise.resolve(false);
- const key=lastScope,data=snapshot();
- queued=queued.then(()=>storage(key,data)).then(()=>true,()=>{readError();return false});
+ if(full)dirtyBase=true;
+ const key=lastScope, ticket=++saveTicket, writeBase=dirtyBase, data=writeBase?snapshot():edits();
+ showSave('busy');
+ queued=queued.then(async()=>{
+  if(key!==scope())return false;
+  try{
+   if(writeBase){
+    const rev=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+    await storage(key,{...data,rev});
+    revision=rev;
+   }else await storage(key,{...data,rev:revision},true);
+   if(ticket===saveTicket&&key===scope()){
+    if(writeBase)dirtyBase=false;
+    showSave('ok')
+   }
+   return true
+  }catch{
+   if(key===scope()){showSave('error');readError()}
+   return false
+  }
+ });
  return queued
 }
 function applyData(data){
  books=(data?.books||[]).map(b=>({...b,marks:new Set(b.marks)}));
  recent=bookBy(data?.recent)||books[0];savedSites.clear();for(const i of data?.sites||[])if(sites[i])savedSites.add(i);
  works=data?.works||[];draft=data?.draft||{line:'',by:'',tone:0,stamp:''};artId=data?.artId||0;activeArt=data?.activeArt??null;
+ drafts=data?.drafts||[];trash=data?.trash||[];spacing=data?.spacing||2;lastBackup=data?.lastBackup||0;
  size=data?.size||21;dark=!!data?.dark;query='';filter='all';bgImage=null;mediaItems=[]
 }
 async function hydrate(){
  const key=scope();if(key===lastScope&&loaded)return;
  loaded=false;lastScope=key;applyData();await queued;
  let data=await storage(key);
- if(key!==scope())return;
- if(!data)data={books:[{...imported,marks:[],key:'original-bridge'}]};
- applyData(data);loaded=true
+ const changes=await storage(key,undefined,true);
+ if(key!==scope()||lastScope!==key)return;
+ if(!data)data={books:[{...imported,scroll:{},marks:[],key:'original-bridge'}]};
+ revision=data.rev||'';dirtyBase=false;
+ if(changes&&changes.rev===revision){
+  const map=new Map(changes.progress.map(p=>[p.id,p]));
+  data={...data,...changes,books:data.books.map(b=>({...b,...map.get(b.id)}))}
+ }
+ applyData(data);loaded=true;showSave('idle')
 }
+
 window.addEventListener('pagehide',()=>{if(delta)persist()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()});
-function loadBG(){const img=new Image();img.src=draft.photo;return img.decode().then(()=>{bgImage=img})}
+function loadBG(){const img=new Image(),photo=draft.photo;img.src=photo;return img.decode().then(()=>{if(draft.photo===photo)bgImage=img})}
 async function resized(blob){
  if(!blob||!blob.type.startsWith('image/')||blob.size>32*1024**2)throw Error();
  const url=URL.createObjectURL(blob);try{
@@ -274,7 +394,7 @@ function manage(b){
  $('review').onclick=()=>{modal.close();sendBook(b,b.pos)};
  $('remove').onclick=()=>{
   openPanel(L('确认移除？','Remove book?'),'<p>'+L('原文件将保留。此设备的阅读进度与书签将一并移除。','Keeps the original file. Removes progress and bookmarks on this device.')+'</p><div class="end space"><button data-close>取消</button><button class="primary" id="yes">确认移除</button></div>');
-  $('yes').onclick=()=>{books=books.filter(x=>x!==b);if(recent===b)recent=books[0];modal.close()}
+  $('yes').onclick=()=>{books=books.filter(x=>x!==b);if(recent===b)recent=books[0];persist(true);modal.close()}
  }
 }
 // EPUB is parsed only as data. Read the OPF spine and extract text, never inject book markup.
@@ -335,10 +455,10 @@ function confirmImport(b){
   if(extend){
    const prev=snapshot(),idx=books.indexOf(extend);
    books[idx]={...extend,key:b.key,chapters:b.chapters,done:false};recent=books[idx];
-   if(!await persist()){applyData(prev);return}modal.close();go('shelf');return
+   if(!await persist(true)){applyData(prev);return}modal.close();go('shelf');return
   }
   $('confirm').disabled=true;const previous=recent;books.unshift(b);recent=b;filter='all';query='';
-  if(!await persist()){books=books.filter(x=>x!==b);recent=previous;openPanel(L('保存失败','Could not save'),L('存储空间不足或无权限，请先备份并检查可用空间。','Check available storage or permissions.'));return}
+  if(!await persist(true)){books=books.filter(x=>x!==b);recent=previous;openPanel(L('保存失败','Could not save'),L('存储空间不足或无权限，请先备份并检查可用空间。','Check available storage or permissions.'));return}
   modal.close();go('shelf')
  }
 }
@@ -366,7 +486,14 @@ function importPanel(){
  $('own').onclick=()=>confirmImport({...imported,key:'original-bridge',marks:new Set(),scroll:{}});
  const fetchBook=async()=>{
   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),30000);
-  modal.addEventListener('close',()=>ctl.abort(),{once:true});
+  modal.addEventListener('keydown',e=>{
+ if(!inReader||e.target.closest('input,textarea,select')||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){
+  const btn=$(e.key==='ArrowLeft'?'prev':'next');
+  if(btn&&!btn.disabled){e.preventDefault();btn.click()}
+ }
+});
+modal.addEventListener('close',()=>ctl.abort(),{once:true});
   msg.hidden=false;msg.textContent=L('正在读取公开版本…','Loading the public edition…');
   const btn=$('publicBook');btn.disabled=true;
   try{
@@ -400,6 +527,58 @@ function importPanel(){
 
 
 function markList(){return marks().map(([b,i])=>'<div class="rule"><h3 class="txt">'+esc(clip(b.name,35))+'</h3><p class="txt">'+esc(b.chapters[i].title)+'</p><div class="actions"><button class="light" data-bookmark="'+b.id+'-'+i+'">回到正文</button><button class="plain" data-note="'+b.id+'-'+i+'">写感想</button></div></div>').join('')}
+function openTrash(){
+ openPanel(L('回收站','Trash'),'<p>'+L('本机暂存，备份不包含已移除的内容。','Local only. Removed items are excluded from backups.')+'</p>'+
+ trash.map((a,i)=>'<div class="row rule"><span class="txt">'+esc(clip(a.line||a.by||L('图片','Photo'),26))+'</span><button class="light" data-revive="'+i+'">'+L('恢复','Restore')+'</button></div>').join('')+
+ (trash.length?'<button class="error space" id="emptyTrash">'+L('清空回收站','Empty Trash')+'</button>':'<p>'+L('暂无已移除的作品','Nothing in Trash')+'</p>'));
+ modal.querySelectorAll('[data-revive]').forEach(t=>t.onclick=async()=>{
+  const i=+t.dataset.revive,{wasDraft,...a}=trash[i];
+  if(wasDraft)drafts=[a,...drafts];else works=[{...a,id:++artId},...works];
+  trash=trash.filter((_,n)=>n!==i);
+  await persist(true);modal.close()
+ });
+ if($('emptyTrash'))$('emptyTrash').onclick=()=>{
+  openPanel(L('永久删除所有已移除的作品和草稿？','Permanently delete all removed items?'),'<div class="end"><button data-close>'+L('取消','Cancel')+'</button><button class="error" id="erase">'+L('永久删除','Delete forever')+'</button></div>');
+  $('erase').onclick=async()=>{trash=[];await persist(true);modal.close()}
+ }
+}
+function toolsSaved(){
+ const title=root.querySelector('.title');
+ title.insertAdjacentHTML('beforeend','<button class="light" id="trash">'+L('回收站','Trash')+' · '+trash.length+'</button>');
+ title.insertAdjacentHTML('afterend','<input id="findSaved" class="full" type="search" placeholder="'+L('查找作品、书签、素材或书籍入口','Search cards, bookmarks, media and links')+'"><p id="matchTotal" role="status"></p>');
+ if(status==='error'){
+  const warn=document.createElement('button');warn.className='light';warn.textContent=L('尚未写入本机，点此重试','Not saved. Retry');
+  warn.onclick=async()=>{if(await persist())warn.remove()};title.after(warn)
+ }
+ $('trash').onclick=openTrash;
+ const input=$('findSaved');
+ input.oninput=()=>{
+  const q=input.value.trim().toLowerCase();let total=0;
+  const rows=new Set([...root.querySelectorAll('[data-work],[data-bookmark],[data-fav],[data-site]')].map(t=>t.closest('.rule')||t.closest('.row')||t));
+  for(const row of rows){
+   const a=works.find(w=>w.id===Number(row.querySelector('[data-work]')?.dataset.work));
+   row.hidden=!!q&&!(row.textContent+' '+(a?.line||'')+' '+(a?.by||'')).toLowerCase().includes(q);
+   if(!row.hidden)total++
+  }
+  $('matchTotal').textContent=q?L('找到 '+total+' 项',total+' results'):''
+ }
+}
+function deviceInfo(){
+ const box=$('backup').closest('section');
+ box.querySelector('h2').insertAdjacentHTML('afterend','<div class="deviceInfo"><b id="saveState"></b><div id="capacity"></div><span id="backupDate"></span><button class="light" id="retrySave">'+L('重试保存','Retry save')+'</button></div>');
+ $('retrySave').onclick=()=>persist();
+ showSave(status);
+ $('backupDate').textContent=lastBackup?L('上次导出备份　','Last export　')+new Date(lastBackup).toLocaleDateString():L('尚未导出备份，换设备前请先导出。','No export yet. Back up before switching devices.');
+ const line=$('capacity');
+ line.textContent=L('其他草稿 ','Other drafts ')+drafts.length+L(' 份 · 回收站 ',' · Trash ')+trash.length;
+ navigator.storage?.estimate?.().then(({quota,usage})=>{
+  if(line.isConnected&&quota&&Number.isFinite(usage)){
+   line.textContent+=L(' · 站点占用 ',' · Site used ')+(usage/1048576).toFixed(1)+' MB';
+  }
+ }).catch(()=>{})
+}
+
+
 function savedPage(){
  root.innerHTML='<div class="row between title"><div><h1>收藏</h1><p>'+L('回到喜欢的章节和作品。','Revisit your chapters and creations.')+'</p></div></div>'+
  '<div class="cols"><div class="stack" ><section class="panel"><h2>我的作品</h2>'+
@@ -408,28 +587,32 @@ function savedPage(){
  '<section class="panel"><h2>阅读书签</h2>'+(markList()||'<p>'+L('在正文末尾点「加书签」，就能回到该章或写感想。','Bookmark a chapter to return here or write a reflection.')+'</p><button data-target="shelf" class="light space">去书籍</button>')+
  '<h2 class="space">正版书籍入口</h2>'+(savedSites.size?Array.from(savedSites,i=>'<button class="choice" data-site="'+i+'">'+icon('shelf')+'<div>《'+sites[i].name+'》<small>'+sites[i].site+'</small></div></button>').join(''):'<p>'+L('从书架收藏书籍入口。','Save publisher links from Books.')+'</p>')+'</section></div>';
  $('library').onclick=()=>original('library');
- const dest=$('mediaFav');
+ toolsSaved();const dest=$('mediaFav');
  if(!desk&&typeof db==='function')db('getAll').then(rows=>{
   if(!dest.isConnected)return;
   const list=rows.filter(o=>o.fav);
   dest.innerHTML=list.map((o,i)=>'<div class="row"><button class="choice" data-fav="'+i+'">'+icon('media')+'<div>'+esc(clip(o.name,26))+'</div></button>'+((o.type||o.blob?.type||'').startsWith('image/')?'<button class="light" data-use="'+i+'">做卡片</button>':'')+'</div>').join('')||'<p>'+L('从素材库打开文件后点收藏。','Open a file in Library and mark as favorite.')+'</p>';
+  $('findSaved').oninput();
   dest.querySelectorAll('[data-fav]').forEach(t=>t.onclick=async()=>{try{const f=list[t.dataset.fav];if(f.disk&&!f.vault){f.blob=await readLocalBlob(f);f.disk=false}await openFile(f)}catch{readError()}});
-  dest.querySelectorAll('[data-use]').forEach(t=>t.onclick=async()=>{try{const f=list[t.dataset.use],file=f.vault?await Pocket.blob(f):f.disk?await readLocalBlob(f):f.blob;draft={line:'',by:'',tone:0,stamp:'',photo:await resized(file)};activeArt=null;go('create')}catch{readError()}})
+  dest.querySelectorAll('[data-use]').forEach(t=>t.onclick=async()=>{try{const f=list[t.dataset.use],file=f.vault?await Pocket.blob(f):f.disk?await readLocalBlob(f):f.blob;replaceDraft({line:'',by:'',tone:0,stamp:'',photo:await resized(file)})}catch{readError()}})
  }).catch(readError);
  else dest.innerHTML='<p>'+L('本机相册中的素材仍按原有账户权限管理。','Your albums keep their existing access settings.')+'</p>';
  root.querySelectorAll('[data-bookmark],[data-note]').forEach(t=>t.onclick=()=>{
   const [id,i]=(t.dataset.bookmark||t.dataset.note).split('-').map(Number),b=bookBy(id);
   if(t.dataset.note)sendBook(b,i);else{b.pos=i;b.done=false;read(b)}
  });
- root.querySelectorAll('[data-work]').forEach(t=>t.onclick=()=>{const a=works.find(x=>x.id===+t.dataset.work);draft={...a};activeArt=a.id;go('create')});
+ root.querySelectorAll('[data-work]').forEach(t=>t.onclick=()=>{const a=works.find(x=>x.id===+t.dataset.work);replaceDraft(a,a.id)});
  root.querySelectorAll('[data-remove]').forEach(t=>t.onclick=()=>{
-  openPanel(L('删除这张卡片？','Delete this card?'),'<div class="end"><button data-close>取消</button><button class="error" id="deleteCard">确认删除</button></div>');
-  $('deleteCard').onclick=()=>{works=works.filter(w=>w.id!==+t.dataset.remove);if(activeArt===+t.dataset.remove){activeArt=null;draft={line:'',by:'',tone:0,stamp:''}}modal.close()}
+  openPanel(L('移至回收站？','Move this card to Trash?'),'<div class="end"><button data-close>取消</button><button class="error" id="deleteCard">'+L('移入回收站','Move to Trash')+'</button></div>');
+  $('deleteCard').onclick=()=>{const gone=works.find(w=>w.id===+t.dataset.remove);
+   trash=[gone,...trash];works=works.filter(w=>w!==gone);
+   if(activeArt===gone.id){activeArt=null;if(equalArt(draft,gone))draft={line:'',by:'',tone:0,stamp:''}}
+   persist(true);modal.close()}
  })
 }
 function profile(){
  const user=desk?document.getElementById('who').textContent:pocket()?.user?.name||L('本机空间','On this device');
- root.innerHTML='<div class="row between title"><h1>我的</h1><span class="badge">Shwann 2.4.0</span></div><div class="cols"><section class="panel"><h2 class="txt">'+esc(user)+'</h2><div class="stat">'+[[books.length,'书架藏书'],[marks().length,'阅读书签'],[works.length,'灵感作品']].map(([n,l])=>'<div><strong>'+n+'</strong><small>'+l+'</small></div>').join('')+'</div>'+
+ root.innerHTML='<div class="row between title"><h1>我的</h1><span class="badge">Shwann 2.4.1</span></div><div class="cols"><section class="panel"><h2 class="txt">'+esc(user)+'</h2><div class="stat">'+[[books.length,'书架藏书'],[marks().length,'阅读书签'],[works.length,'灵感作品']].map(([n,l])=>'<div><strong>'+n+'</strong><small>'+l+'</small></div>').join('')+'</div>'+
  '<button class="choice" id="profile">'+icon('me')+'<div>账号与设置<small>'+L('原工作台的个人设置与账户管理','Workspace account and preferences')+'</small></div></button><button class="choice" id="language">'+icon('grid')+'<div>'+L('切换为 English','切换为中文')+'</div></button><button class="choice" id="prefs">'+icon('shelf')+'<div>阅读偏好<small>'+size+' px · '+(dark?L('夜读','Night'):L('日间','Day'))+'</small></div></button><button class="choice" id="help">'+icon('link')+'<div>使用帮助</div></button></section>'+
  '<section class="panel"><h2>数据与备份</h2><p>'+L('藏书、书签、草稿和作品保存在这台设备。卸载或清理数据前请先备份。更换设备后可手动导入，原工作台素材另行保存。','Books, bookmarks, drafts and cards stay on this device. Back up before clearing data. Media files are managed separately.')+'</p>'+
  '<div class="notice">'+L('备份是明文文件，包含书籍与作品。请妥善保管。','The backup contains plain-text books and personal artwork. Keep it private.')+'</div><div class="actions"><button class="primary" id="backup">导出备份</button><button class="light" id="restore">合并备份</button><input hidden type="file" accept=".json,application/json" id="json"></div><div class="rule"><h3>快速开始</h3><p>'+L('书籍中导入一本书，读到喜欢的章节加书签。在收藏里点「写感想」，配上照片，再导出一张图文卡。','Import a book, bookmark a chapter and write a reflection from Saved. Add a photo and export a card.')+'</p><button data-target="shelf" class="plain">打开书架</button></div></section></div>';
@@ -440,38 +623,52 @@ function profile(){
   function update(){$('sz').textContent=size+' px';$('night').textContent=dark?L('切换日间','Day'):L('切换夜读','Night');Object.assign($('sample').style,{background:dark?'#211f29':'#fff9ed',color:dark?'#e8dfcc':'#3a3020',fontSize:size+'px'})}
   $('sm').onclick=()=>{size=Math.max(15,size-2);update()};$('lg').onclick=()=>{size=Math.min(33,size+2);update()};$('night').onclick=()=>{dark=!dark;update()};update()
  };
+ deviceInfo();
  $('backup').onclick=async()=>{
-  const data=new Blob([JSON.stringify({shwann:24,...snapshot()})],{type:'application/json'});
+  const backup=snapshot();delete backup.trash;
+  const data=new Blob([JSON.stringify({shwann:24,...backup})],{type:'application/json'});
+  if(data.size>256*1024**2)return notify(L('备份超过 256 MB，请先单独导出大文件。','Backup exceeds 256 MB. Export large files separately.'));
+  if(data.size>80*1024**2)notify(L('备份超过 80 MB，请先在空间充足的设备上导入。','Large backup. Import on a device with enough free space.'));
   try{if(typeof exportFile==='function')await exportFile(data,'Shwann-Backup.json');
    else {const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download='Shwann-Backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
-  }catch{readError()}
+   lastBackup=Date.now();if(await persist()&&view==='me')profile()
+  }catch{notify(L('已取消或无法导出','Export cancelled or unavailable'))}
  };
  $('restore').onclick=()=>$('json').click();
  $('json').onchange=async e=>{
   try{
-   const f=e.target.files[0];if(!f||f.size>80*1024**2)throw Error();
+   const f=e.target.files[0];if(!f||f.size>256*1024**2)throw Error();
    const pkg=JSON.parse(await f.text());if(pkg.shwann!==24||!Array.isArray(pkg.books)||!Array.isArray(pkg.works))throw Error();
-   const imported=[],keys=new Set(books.map(x=>x.key));
-   let id=Math.max(Date.now(),...books.map(b=>b.id));
+   const previous=snapshot(),next=books.map(b=>({...b,marks:new Set(b.marks)}));
+   const byKey=new Map(next.map(b=>[b.key,b]));
+   let id=Math.max(Date.now(),...books.map(b=>b.id)),added=0,addedMarks=0,conflicts=0;
    for(const b of pkg.books){
-    if(typeof b.key!=='string'||keys.has(b.key))continue;
-    if(!Array.isArray(b.chapters)||!b.chapters.length||b.chapters.length>2500||!b.chapters.every(c=>typeof c.title==='string'&&typeof c.body==='string'))throw Error();
-    const x=novel(++id,String(b.name),String(b.author),imported.length%5,b.chapters.map(c=>[c.title,c.body]),Number.isInteger(b.pos)&&b.chapters[b.pos]?b.pos:0);
-    x.key=b.key;x.read=!!b.read;x.done=!!b.done;x.marks=new Set(b.marks.filter(i=>Number.isInteger(i)&&x.chapters[i]));
-    for(const [i,ratio] of Object.entries(b.scroll||{}))if(/^\d+$/.test(i)&&typeof ratio==='number'&&ratio>=0&&ratio<=1)x.scroll[i]=ratio;
-    keys.add(b.key);imported.push(x)
+    if(typeof b.key!=='string'||!Array.isArray(b.marks)||!Array.isArray(b.chapters)||!b.chapters.length||b.chapters.length>2500||!b.chapters.every(c=>typeof c.title==='string'&&typeof c.body==='string'))throw Error();
+    let x=byKey.get(b.key);
+    if(x){
+     if(x.chapters.length!==b.chapters.length||x.chapters.some((ch,i)=>ch.title!==b.chapters[i].title||ch.body!==b.chapters[i].body)){conflicts++;continue}
+    }else{
+     x=novel(++id,String(b.name),String(b.author),added%5,b.chapters.map(c=>[c.title,c.body]),Number.isInteger(b.pos)&&b.chapters[b.pos]?b.pos:0);
+     x.key=b.key;x.read=!!b.read;x.done=!!b.done;
+     for(const [i,ratio] of Object.entries(b.scroll||{}))if(/^\d+$/.test(i)&&Number.isFinite(ratio)&&ratio>=0&&ratio<=1)x.scroll[i]=ratio;
+     byKey.set(b.key,x);next.unshift(x);added++
+    }
+    for(const i of b.marks)if(Number.isInteger(i)&&i>=0&&i<x.chapters.length&&!x.marks.has(i)){x.marks.add(i);addedMarks++}
    }
    const restoreCard=w=>{
-    const a={line:clip(String(w.line||''),54),by:clip(String(w.by||''),22),tone:Number.isInteger(w.tone)&&colors[w.tone]?w.tone:0,stamp:''};
+    const a={line:clip(String(w.line||''),54),by:clip(String(w.by||''),22),tone:Number.isInteger(w.tone)&&colors[w.tone]?w.tone:0,stamp:'',ratio:Object.prototype.hasOwnProperty.call(ratios,w.ratio)?w.ratio:'4:5'};
     if(typeof w.photo==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(w.photo))a.photo=w.photo;return a
    };
-   const cards=pkg.works.map(restoreCard);
-   if(pkg.draft?.line&&!pkg.works.some(w=>w.line===pkg.draft.line&&w.by===pkg.draft.by))cards.push(restoreCard(pkg.draft));
-   const previous=snapshot();books=[...imported,...books];recent=recent||books[0];
-   for(const a of cards)if(!works.some(w=>w.by===a.by&&w.line===a.line&&w.photo===a.photo&&w.tone===a.tone))works.push({...a,id:++artId});
+   const cards=pkg.works.map(restoreCard),pending=[...(pkg.drafts||[]),pkg.draft].filter(hasArt).map(restoreCard);
+   books=next;recent=bookBy(previous.recent)||books[0];
+   for(const a of cards)if(!works.some(w=>equalArt(w,a)))works.push({...a,id:++artId});
+   for(const a of pending)if(![draft,...works,...drafts].some(w=>equalArt(w,a)))drafts.push(a);
    for(const i of [0,1])if(Array.isArray(pkg.sites)&&pkg.sites.includes(i))savedSites.add(i);
-   if(!await persist()){applyData(previous);return}profile();notify(L('已合并，已有书籍的进度保留','Merged. Existing reading progress retained.'))
-  }catch{notify(L('请选择有效的 Shwann 2.4 备份（80 MB 以内）','Choose a valid Shwann 2.4 backup up to 80 MB'))}
+   if(!await persist(true)){applyData(previous);return}
+   profile();notify(L('新增 '+added+' 本书、'+addedMarks+' 个书签，跳过 '+conflicts+' 个版本冲突',added+' books · '+addedMarks+' bookmarks · '+conflicts+' edition conflicts skipped'))
+
+
+  }catch{notify(L('请选择有效的 Shwann 2.4 备份（256 MB 以内）','Choose a valid Shwann 2.4 backup up to 256 MB'))}
  }
 }
 
@@ -483,7 +680,7 @@ function localize(){
  if(!lang())return;
  const walker=document.createTreeWalker(ui,NodeFilter.SHOW_TEXT);let el;
  while((el=walker.nextNode())){
-  if(el.parentElement?.closest('article p,.bookname,.name,.entry,.chapterlist button,.txt,textarea'))continue;
+  if(el.parentElement?.closest('article p,.bookname,.name,.entry,.chapterlist button,.txt,textarea,#saveState'))continue;
   const x=el.data.trim();
   const next=labels[x]||x.replace(/^共 (\d+) 本 · 本机自动续读$/,'$1 books · Saved locally').replace(/^(\d+) 章 · 未读$/,'$1 sections · New').replace(/^已读 /,'Read ').replace(/^继续阅读　·　/,'Resume · ').replace(/^目录 · (.+) 章$/,'Contents · $1').replace(/^已读完$/,'Finished');
   if(x!==next)el.data=next
@@ -526,7 +723,30 @@ async function go(next,home=true){
  if(seq!==switching)return;
  if(view==='shelf')shelf();else if(view==='create')creative();else if(view==='saved')savedPage();else profile()
 }
+function quickActions(){
+ const start=document.getElementById('start');
+ const area=desk?document.getElementById('tool-title')?.closest('.panel-head'):start?.querySelector('#quickStudio,#welcome');
+ if(!area)return;
+ const row=document.createElement('div');row.className='shwann-actions';
+ Object.assign(row.style,{display:'flex',gap:'8px',flexWrap:'wrap',margin:'14px 0'});
+ const actions=['library','shelf','create'];
+ const show=()=>{
+  row.replaceChildren();
+  for(const name of actions){
+   const b=document.createElement('button');b.type='button';
+   b.textContent=({library:L('素材库','Library'),shelf:L('继续阅读','Resume reading'),create:L('灵感卡片','Make a card')})[name];
+   Object.assign(b.style,{flex:'1',padding:'8px',fontSize:'14px',borderRadius:'13px',minHeight:'44px',background:name==='library'?'#e2f5f0':name==='shelf'?'#fcefe1':'#ede7ff',color:name==='library'?'#146653':name==='shelf'?'#834221':'#5131bc',border:'none',cursor:'pointer'});
+   b.onclick=async()=>{
+    if(name==='library'){original(name);return}
+    await go(name);if(name==='shelf'&&view==='shelf'&&recent)read(recent)
+   };
+   row.append(b)
+  }
+ };
+ show();area.after(row);new MutationObserver(show).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+}
 function install(){
+ quickActions();
  document.body.append(host);
  const app=document.getElementById('app');
  if(desk){
