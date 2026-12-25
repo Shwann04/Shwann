@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-STATIC={"index.html":"text/html; charset=utf-8","mobile.css":"text/css","parser.js":"application/javascript",
+STATIC={"hub.js":"application/javascript","hub.css":"text/css","index.html":"text/html; charset=utf-8","mobile.css":"text/css","parser.js":"application/javascript",
         "mobile.js":"application/javascript","coast.svg":"image/svg+xml","mark.svg":"image/svg+xml",
         "manifest.webmanifest":"application/manifest+json","sw.js":"application/javascript",
         "touch.png":"image/png","icon192.png":"image/png","icon512.png":"image/png",
@@ -64,9 +64,9 @@ class Phone(BaseHTTPRequestHandler):
             self.send_header("Content-Type",mime)
             self.send_header("X-Content-Type-Options","nosniff")
             self.send_header("Referrer-Policy","no-referrer")
-            self.send_header("Content-Security-Policy","default-src 'self'; connect-src 'self'; img-src 'self' https: blob: data:; media-src 'self' https: blob:; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'")
+            self.send_header("Content-Security-Policy","default-src 'self'; connect-src 'self' https://shwann.neighborlyhatch10.chatgpt.site; img-src 'self' https: blob: data:; media-src 'self' https: blob:; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'")
             self.send_header("Cache-Control","no-store" if "json" in mime else "no-cache")
-            if mime==STATIC['Shwann.apk']:self.send_header("Content-Disposition",'attachment; filename="Shwann-2.3-Android.apk"')
+            if mime==STATIC['Shwann.apk']:self.send_header("Content-Disposition",'attachment; filename="Shwann-2.4-Android.apk"')
             self.send_header("Content-Length",str(len(body)))
             self.end_headers()
             if self.command!="HEAD":self.wfile.write(body)

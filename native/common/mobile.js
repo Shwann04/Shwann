@@ -12,7 +12,7 @@ Object.assign(words,{
  notice:['仅处理有权保存的公开作品。本机导入的素材不会上传。','Only save content you have permission to use. Imported files stay on this device.'],
  privacyTitle:['数据与网络','Data and network'],details:['仅在解析或下载时把作品链接发送至云端，由云端访问原平台。抖音和快手的下载地址会在服务器内存中短暂复用，最长 90 秒。预览和下载可直接连接原平台，连接失败时可由云端中转下载。无需 API Key。素材库仅保存在当前浏览器或应用内，建议先安装再导入。\n\n链接失效、平台验证或地区限制可能导致解析失败。小于 80 MB 的支持格式可尝试在线保存，其他文件请用原平台允许的方式保存。','Only share links are sent to the cloud for lookup and download. Douyin and Kuaishou media addresses may be reused in server memory for up to 90 seconds. Previews and downloads can load directly from the source, with cloud fallback for failed connections. No API key is needed. Install before importing files. The library is specific to this browser or app.\n\nPlatform restrictions, verification or expired links may affect results. Online saves support compatible files up to 80 MB.'],
  installTitle:['安装 Shwann','Install Shwann'],thisDevice:['当前设备','This device'],chooseDevice:['选择你的设备','Choose your device'],viewing:['安装指引','Setup guide'],
- appType:['独立版 2.3','Studio 2.3'],webInstall:['浏览器会安装网页应用，无需另下安装包。','Your browser installs the web app. No separate installer is needed.'],
+ appType:['独立版 2.4','Studio 2.4'],webInstall:['浏览器会安装网页应用，无需另下安装包。','Your browser installs the web app. No separate installer is needed.'],
  installHere:['在本机安装','Install here'],deviceGuide:['选择平台查看安装步骤','Select a platform for instructions'],
  winEdge:['用 Edge 打开网址，点地址栏的安装图标。也可在菜单中选择「更多工具」「应用」「将此站点安装为应用」。','Open in Edge and select the install icon in the address bar. Or open More tools, then Apps, then Install this site as an app.'],
  desktopChrome:['用 Chrome 打开网址，在菜单中选择「投放、保存和分享」，再选「将网页安装为应用」。','In Chrome, open Cast, save, and share in the menu and choose Install page as app.'],
@@ -90,7 +90,7 @@ $('tips').onclick=()=>{const c=modal();node('h2',t('usage'),c);node('p',t('guide
 const appUrl='https://shwann.neighborlyhatch10.chatgpt.site/';
 const standalone=()=>true;
 function updateInstallHelp(){
- $('deviceName').textContent='Shwann 2.3.1 · '+(isDroid?'Android':'macOS');
+ $('deviceName').textContent='Shwann 2.4.0 · '+(isDroid?'Android':'macOS');
  $('deviceText').textContent=t('nativeInfo');
 }
 Object.assign(words,{
@@ -104,7 +104,7 @@ Object.assign(words,{
 function expose(c){let a=$('copyarea');if(!a){a=node('input',null,c);a.id='copyarea';a.readOnly=true;a.value=appUrl}a.select()}
 
 $('send').onclick=guard(async()=>{
- try{if(navigator.share){await navigator.share({title:'Shwann 小帅子 2.3',url:appUrl});return}}catch(e){if(e.name==='AbortError')return}
+ try{if(navigator.share){await navigator.share({title:'Shwann 小帅子 2.4',url:appUrl});return}}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(appUrl);note(t('copied'))}catch{const c=modal();node('h2',t('send'),c);expose(c)}
 });
 $('paste').onclick=async()=>{try{const value=await navigator.clipboard.readText();if(!value)throw Error();$('share').value=value.slice(0,12000);$('clear').hidden=false;$('share').focus()}catch{$('share').focus();note(t('failedPaste'))}};
@@ -144,10 +144,7 @@ async function nativeParse(url){
  item.video_url=cleanMedia(item.video_url);item.cover_url=cleanMedia(item.cover_url);
  item.image_list=item.image_list.map(cleanMedia).filter(Boolean).slice(0,80);
  if(!item.video_url&&!item.image_list.length)throw Error('absent');
- if(item.imageSources)item.direct_images=item.image_list.map(x=>{
-  const obj=item.imageSources.find(i=>cleanMedia(media(i))===x);
-  return cleanMedia(media(obj?.download_url_list))||x;
- });
+ if(item.imageSources)item.direct_images=item.image_list.slice();
  return item;
 }
 function external(host,url,key){
@@ -178,9 +175,11 @@ window.mobileBack=()=>{if($('detail').open){$('detail').close();return true}if(t
 
 
 function card(data,url){
+ const marked=/\/playwm(?:\/|\?|$)|[?&](?:watermark|wm)=1(?:&|$)/i.test(data.video_url||'');
  window.shwannLog?.('parse',!!(data.video_url||data.image_list?.length));
  const c=node('article',null,$('results'));c.className='card';node('b',data.title||data.platform,c);
- if(data.video_url){const v=node('video',null,c);v.controls=true;v.playsInline=true;v.preload='none';v.src=data.video_url;if(data.cover_url)v.poster=data.cover_url}
+ if(marked)node('p',document.documentElement.lang==='en'?'Only a potentially watermarked version is available. Check before saving.':'平台仅提供可能含标识的版本，请预览后决定是否保存。',c);
+ if(data.video_url){const v=node('video',null,c);v.controls=true;v.playsInline=true;v.preload='none';v.src=data.direct_video||data.video_url;if(data.cover_url)v.poster=data.cover_url}
  if(data.image_list?.length){const g=node('div',null,c);g.className='pictures';data.image_list.forEach((u,i)=>saveButton(g,url,i,u,data.direct_images?.[i]||u))}
  const row=node('div',null,c);row.className='row';external(row,url,'open');
  if(data.video_url)saveButton(row,url,-1,data.video_url,data.direct_video||data.video_url).className='primary';

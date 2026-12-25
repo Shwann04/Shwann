@@ -30,6 +30,12 @@ function media(v,n=0){
   for(const e of a){const u=media(e,n+1);if(u)return u}
   return '';
 }
+// Only choose playback URLs the platform supplied for this work.
+function preferredPlayback(video){
+  const entry=video?.play_addr, urls=Array.isArray(entry?.url_list)?entry.url_list:[entry];
+  const candidates=urls.slice(0,16).map(v=>media(v)).filter(Boolean);
+  return candidates.find(u=>!/\/playwm(?:\/|\?|$)|[?&](?:watermark|wm)=1(?:&|$)/i.test(u))||candidates[0]||entry;
+}
 function extractPage(html,kind,id){
   function make(title,video,cover,images){
     const v=media(video),imgs=[...new Set((images||[]).map(i=>media(i)).filter(Boolean))];
@@ -41,7 +47,7 @@ function extractPage(html,kind,id){
       for(const x of Object.values(state.loaderData||{})){
         for(const y of [x,...Object.values(x||{})]){
           const item=(y?.item_list||[]).find(i=>!i.aweme_id||String(i.aweme_id)===id);
-          if(item){const r=make(item.desc,item.images?.length?null:item.video?.play_addr,item.video?.cover,item.images);if(r)return r}
+          if(item){const r=make(item.desc,item.images?.length?null:preferredPlayback(item.video),item.video?.cover,item.images);if(r)return r}
         }
       }
     }else if(kind==='Xiaohongshu'){

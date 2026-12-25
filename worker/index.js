@@ -85,12 +85,13 @@ function routes(item){
   const byImage=new Map();
   for(const img of (item.imageSources||[]).slice(0,100)){
     const key=cleanMedia(media(img));
-    const list=img?.download_url_list?.length?img.download_url_list:img?.url_list;
+    const list=img?.url_list;
+    // Keep CDN retries on the same rendition, including its transformation path.
     if(!key||!Array.isArray(list))continue;
     const urls=list.slice(0,10).map(s=>cleanMedia(media(s))).filter(Boolean);
     if(!urls.length)continue;
     const host=new URL(urls[0]).hostname;
-    byImage.set(key,[urls[0],urls.find(s=>new URL(s).hostname!==host)].filter(Boolean));
+    byImage.set(key,[key,urls.find(s=>new URL(s).hostname!==host && new URL(s).pathname===new URL(key).pathname)].filter(Boolean));
   }
   return {platform:item.platform,video:item.video_url,images:item.image_list.map(url=>byImage.get(url)||[url])};
 }
@@ -263,6 +264,16 @@ function decodeAsset(data){
 export default {
   async fetch(req,env,ctx){
     const u=new URL(req.url),path=u.pathname;
+    if(path==='/books/24264.txt' && req.method==='GET'){
+      // Only this fixed public-domain edition. Never forward credentials or user URLs.
+      try{
+        const source=await fetch('https://www.gutenberg.org/cache/epub/24264/pg24264.txt',{redirect:'error',signal:AbortSignal.timeout(22000),cf:{cacheEverything:true,cacheTtl:86400}});
+        if(source.status!==200||!source.headers.get('Content-Type')?.startsWith('text/plain'))throw Error('unavailable');
+        const book=await bounded(source,4000000,18000);
+        if(!book.includes('END OF THE PROJECT GUTENBERG'))throw Error('invalid');
+        return new Response(book,{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=86400','Access-Control-Allow-Origin':'*','X-Content-Type-Options':'nosniff'}});
+      }catch{return json({error:'source_unavailable'},503)}
+    }
     if(path==='/android'||path==='/android/')return androidPage(req,env);
     if(path.startsWith('/download/')||['/api/access','/api/control','/api/invite','/api/forget','/api/permit','/api/parse','/api/download'].includes(path)){
       try{return await secureEndpoint(req,env,path)}catch{return json({error:'unavailable'},503)}

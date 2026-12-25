@@ -52,22 +52,23 @@ public final class MainActivity extends Activity {
           @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest req){
               Uri uri=req.getUrl();
               if(!valid(uri))return response(403,"blocked");
+              if(!req.isForMainFrame() && "https://shwann.neighborlyhatch10.chatgpt.site/books/24264.txt".equals(uri.toString()))return null;
               if(!HOST.equals(uri.getHost()))return !req.isForMainFrame() && mediaHost(uri.getHost())?null:response(403,"blocked");
               if(!req.getMethod().equals("GET"))return response(405,"method");
               String path=uri.getPath();
               try{
                  if("/fetch".equals(path)&&!req.isForMainFrame())return response(200,loadPage(uri.getQueryParameter("url")));
-                 if(path==null || !path.matches("/(index\\.html|studio\\.css|studio\\.js|pocket\\.js|cut\\.js|cloud\\.css|install\\.png|links\\.js|library\\.js|mobile\\.css|mobile\\.js|parser\\.js|coast\\.svg|mark\\.svg|touch\\.png|icon192\\.png|icon512\\.png|manifest\\.webmanifest)"))return response(404,"missing");
+                 if(path==null || !path.matches("/(index\\.html|hub\\.js|hub\\.css|studio\\.css|studio\\.js|pocket\\.js|cut\\.js|cloud\\.css|install\\.png|links\\.js|library\\.js|mobile\\.css|mobile\\.js|parser\\.js|coast\\.svg|mark\\.svg|touch\\.png|icon192\\.png|icon512\\.png|manifest\\.webmanifest)"))return response(404,"missing");
                  String mime=path.endsWith(".html")?"text/html":path.endsWith(".js")?"application/javascript":path.endsWith(".css")?"text/css":path.endsWith(".svg")?"image/svg+xml":path.endsWith(".png")?"image/png":"application/manifest+json";
                  Map<String,String> headers=new HashMap<>();
-                 headers.put("Content-Security-Policy","default-src 'self'; img-src 'self' https: blob: data:; style-src 'self'; media-src https: blob:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
+                 headers.put("Content-Security-Policy","default-src 'self'; img-src 'self' https: blob: data:; style-src 'self'; media-src https: blob:; connect-src 'self' https://shwann.neighborlyhatch10.chatgpt.site; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
                  headers.put("Referrer-Policy","no-referrer");
                  return new WebResourceResponse(mime,"UTF-8",200,"OK",headers,getAssets().open(path.substring(1)));
               }catch(Exception ex){return response(502,"failed");}
           }
           @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req){
               Uri u=req.getUrl();if(START.equals(u.buildUpon().fragment(null).build().toString()))return false;
-              if(req.isForMainFrame()&&req.hasGesture()&&valid(u)&&(pageHost(u.getHost())||("cleverutils.com".equals(u.getHost())&&u.getPath()!=null&&u.getPath().matches("/(image-to-text|remove-background|enhance-photo|upscale-image|colorize-photo|restore-old-photo|noise-reduction|vocal-remover|speech-to-text|audio-converters|video-converters|merge-videos)"))))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}
+              if(req.isForMainFrame()&&req.hasGesture()&&valid(u)&&(pageHost(u.getHost())||"https://www.gutenberg.org/ebooks/24264".equals(u.toString())||"https://www.qidian.com/book/1209977/".equals(u.toString())||"https://www.zongheng.com/detail/672340?tabsName=catalogue".equals(u.toString())||("cleverutils.com".equals(u.getHost())&&u.getPath()!=null&&u.getPath().matches("/(image-to-text|remove-background|enhance-photo|upscale-image|colorize-photo|restore-old-photo|noise-reduction|vocal-remover|speech-to-text|audio-converters|video-converters|merge-videos)"))))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}
               return true;
           }
           @Override public void onPageFinished(WebView v,String url){
@@ -84,7 +85,7 @@ public final class MainActivity extends Activity {
              if(pending!=null)pending.onReceiveValue(null);
              pending=cb;
              Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE);
-             intent.setType("*/*");intent.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/*","video/*","audio/*"});
+             intent.setType("*/*");intent.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/*","video/*","audio/*","application/json","application/epub+zip","text/plain","application/octet-stream"});
              if(args.getMode()==FileChooserParams.MODE_OPEN_MULTIPLE)intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);
              ArrayList<String> types=new ArrayList<>();
              for(String accept:args.getAcceptTypes())for(String token:accept.split(",")){
@@ -142,7 +143,7 @@ public final class MainActivity extends Activity {
     public final class Save {
        OutputStream stream; Uri current; int written;
        @JavascriptInterface public synchronized void begin(String name,String type)throws IOException{
-           abort();if(!type.matches("(image|audio|video)/[a-zA-Z0-9.+_-]+"))throw new IOException();
+           abort();if(!("application/json".equals(type)&&"Shwann-Backup.json".equals(name))&&!type.matches("(image|audio|video)/[a-zA-Z0-9.+_-]+"))throw new IOException();
            ContentValues values=new ContentValues();
            values.put(MediaStore.MediaColumns.DISPLAY_NAME,safeName(name));
            values.put(MediaStore.MediaColumns.MIME_TYPE,type);values.put(MediaStore.MediaColumns.IS_PENDING,1);

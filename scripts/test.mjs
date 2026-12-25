@@ -16,8 +16,8 @@ const dy='https://www.iesdouyin.com/share/video/123456789012345/';
 const ks='https://v.kuaishou.com/demo';
 const xhs='https://www.xiaohongshu.com/discovery/item/example?source=webshare';
 const images=[1,2].map(i=>({
-  url_list:['https://image.douyinpic.com/'+i],
-  download_url_list:['https://a.douyinpic.com/'+i,'https://b.douyinpic.com/'+i]
+  url_list:['https://a.douyinpic.com/'+i,'https://b.douyinpic.com/'+i],
+  download_url_list:['https://a.douyinpic.com/watermarked/'+i]
 }));
 const testImage=()=>new Response(Uint8Array.of(1,2,3,4),{headers:{'content-type':'image/jpeg','content-length':'4'}});
 let calls=[],scenario='healthy',aborted=false;
@@ -65,14 +65,16 @@ try{
   await api('download',dy,0,'second user');
   assert.equal(calls[0],dy,'isolated by client');
   for(const mode of [503,'hang',403,429]){
-    await api('parse',dy);calls=[];scenario=mode;
+    const preview=await (await api('parse',dy)).json();
+    assert.deepEqual(preview.direct_images,preview.image_list);
+    calls=[];scenario=mode;
     const f=await api('download',dy,1);
     if(mode===403||mode===429){
       assert.equal(f.status,422);
-      assert.deepEqual(calls,images[1].download_url_list.slice(0,1));
+      assert.deepEqual(calls,images[1].url_list.slice(0,1));
     }else{
       assert.equal(f.status,200);
-      assert.deepEqual(calls,images[1].download_url_list);
+      assert.deepEqual(calls,images[1].url_list);
       assert.match(f.headers.get('content-disposition'),/^attachment/);
       if(mode==='hang')assert.ok(aborted);
     }
@@ -113,7 +115,7 @@ try{
   let destination=overseas+'test.mp4';
   const dyVideo='https://www.iesdouyin.com/share/video/123456789012349/';
   globalThis.fetch=async u=>{
-    if(u===dyVideo)return new Response('window._ROUTER_DATA='+JSON.stringify({loaderData:{item:{item_list:[{video:{play_addr:{url_list:['https://aweme.snssdk.com/test']}}}]}}}));
+    if(u===dyVideo)return new Response('window._ROUTER_DATA='+JSON.stringify({loaderData:{item:{item_list:[{video:{play_addr:{url_list:['https://aweme.snssdk.com/playwm/test','https://aweme.snssdk.com/test']}}}]}}}));
     if(u==='https://aweme.snssdk.com/test')return Response.redirect(destination);
     if(u===overseas+'test.mp4')return new Response(Uint8Array.of(0,0,1,0),{headers:{'content-type':'video/mp4','content-length':'4'}});
     throw new Error('unexpected domain');

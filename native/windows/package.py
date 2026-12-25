@@ -2,8 +2,8 @@ from pathlib import Path
 import shutil,zipfile,hashlib,re
 src=Path('../../desktop').resolve()
 Path('../releases').mkdir(exist_ok=True)
-shutil.copyfile('../../release-files/Shwann-2.3-Android.apk','lan/Shwann.apk')
-mobile=['mark.svg','coast.svg','index.html','mobile.js','mobile.css','parser.js','touch.png','icon192.png','icon512.png','manifest.webmanifest','sw.js']
+shutil.copyfile('../../release-files/Shwann-2.4-Android.apk','lan/Shwann.apk')
+mobile=['hub.js','hub.css','mark.svg','coast.svg','index.html','mobile.js','mobile.css','parser.js','touch.png','icon192.png','icon512.png','manifest.webmanifest','sw.js']
 with zipfile.ZipFile('payload.zip','w',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
  for name in ['manage.py','Backup.bat','Restore.bat']:
   z.write(src/name,name)
@@ -16,14 +16,14 @@ with zipfile.ZipFile('payload.zip','w',zipfile.ZIP_DEFLATED,compresslevel=5) as 
   z.write(f,'app/segno/'+f.name)
  for name in mobile+['Shwann.apk']:
   z.write(Path('lan')/name,'app/mobile/'+name)
- for name in ('phone.py','mobile_media.py','experience.js','experience.css','locale.js','share_parser.py','studio.py','studio.js','studio.css','mark.svg','coast.svg','server.py','codebox.py','code_scenes.py','app.js','admin.html','code.html','index.html','setup.html','share.html','styles.css','transcribe.ps1','dayu.png'):
+ for name in ('hub.js','hub.css','phone.py','mobile_media.py','experience.js','experience.css','locale.js','share_parser.py','studio.py','studio.js','studio.css','mark.svg','coast.svg','server.py','codebox.py','code_scenes.py','app.js','admin.html','code.html','index.html','setup.html','share.html','styles.css','transcribe.ps1','dayu.png'):
   f=src/'app'/name
   if name=='dayu.png':z.write(f,'app/'+name);continue
   t=f.read_text('utf-8-sig')
   if name.endswith('.py'):compile(t,name,'exec')
   if name=='index.html': t=re.sub(r'<details>\s*<summary data-i18n="mcpSummary".*?</details>','',t,flags=re.S)
   z.writestr('app/'+name,t.encode('utf8'))
- z.writestr('share-edition','Shwann/小帅子 2.3')
+ z.writestr('share-edition','Shwann/小帅子 2.4')
  z.write('studio.ico')
  z.write('使用说明.txt')
  for root in ('runtime','media'):

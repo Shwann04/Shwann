@@ -78,9 +78,15 @@ for(const [name,navigator,key] of cases){
 }
 console.log('One-click download, manual switching, iOS web app and bilingual UI passed');
 for(const [key,file] of Object.entries(packages)){
- const object='release/2.3/'+key+'/'+file.sha256;
+ const object='release/2.4/'+key+'/'+file.sha256;
  const env={...fixture,BUCKET:{async head(k){assert.equal(k,object);return {size:file.size}},async get(k,opts){assert.equal(k,object);const r=opts?.range;return {size:file.size,body:new Uint8Array(r?r.length:1)}}}};
  const fetch=(headers={},method='GET',kind=key)=>worker.fetch(new Request(base+'download/'+kind,{method,headers}),env);
+ if(key!=='android'){
+  const missing={...fixture,BUCKET:{get:async()=>null}};
+  const fallback=await worker.fetch(new Request(base+'download/'+key),missing);
+  assert.equal(fallback.status,302);
+  assert.equal(fallback.headers.get('Location'),'https://github.com/Shwann04/Shwann/releases/download/v2.4.0/'+file.name);
+ }
  const h=await fetch({},'HEAD');
  assert.equal(h.status,200);assert.equal(h.headers.get('Content-Length'),String(file.size));assert.ok(h.headers.get('Content-Disposition').includes(file.name));assert.equal(h.headers.get('X-Checksum-SHA256'),file.sha256);
  for (const [range,start,end] of [['0-3',0,3],['-17',file.size-17,file.size-1],[(file.size-9)+'-',file.size-9,file.size-1]]){
@@ -96,7 +102,7 @@ console.log('Installer metadata, attachment headers, resumable downloads and inv
 
 const sw=await (await worker.fetch(new Request(base+'sw.js'))).text();
 const paths=[...page.matchAll(/(?:src|href)="(\/assets\/\w+\/[^"]+)"/g)].map(m=>m[1]);
-assert.equal(paths.length,11);
+assert.equal(paths.length,12);
 for(const path of paths){
  assert(sw.includes(path));
  const fresh=await worker.fetch(new Request(new URL(path,base)));

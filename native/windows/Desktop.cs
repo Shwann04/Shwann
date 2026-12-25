@@ -10,10 +10,10 @@ using System.Drawing;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 [assembly:AssemblyTitle("Shwann/小帅子")]
-[assembly:AssemblyVersion("2.3.0.0")]
-[assembly:AssemblyProduct("Shwann/小帅子 2.3")]
+[assembly:AssemblyVersion("2.4.0.0")]
+[assembly:AssemblyProduct("Shwann/小帅子 2.4")]
 class Studio : Form {
- const string title="Shwann/小帅子  2.3";
+ const string title="Shwann/小帅子  2.4";
  static string root=AppDomain.CurrentDomain.BaseDirectory;
  static Process server;
  static string opening,home;

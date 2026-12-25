@@ -26,7 +26,7 @@ py -3.12 -m venv .venv
 
 默认监听 `127.0.0.1:8765`。本机数据默认保存在 `desktop/app/data/`。请先备份再升级。视频转码和音频提取需要 FFmpeg 与 FFprobe。打包时将它们放到 `desktop/media/`，直接启动 Python 服务时请确保两个程序都在当前终端的 PATH 中。
 
-构建安装器还需 .NET Framework 4.x 的 x64 C# 编译器、WebView2 SDK 1.0.3537.50（解压 NuGet 包到 `native/windows/SDK/`），以及可独立运行的 Python 3.12 嵌入式环境（含 site-packages）放入 `desktop/runtime/`。请保留各组件的许可和来源文件。运行 `native/windows/build.ps1`，产物在 `native/releases/`。历史 Windows 2.3.0 安装包携带旧版局域网 APK，新构建会取仓库中的 2.3.1 版，因而摘要不同。
+构建安装器还需 .NET Framework 4.x 的 x64 C# 编译器、WebView2 SDK 1.0.3537.50（解压 NuGet 包到 `native/windows/SDK/`），以及可独立运行的 Python 3.12 嵌入式环境（含 site-packages）放入 `desktop/runtime/`。请保留各组件的许可和来源文件。运行 `native/windows/build.ps1`，产物在 `native/releases/`。Windows 安装器内置 2.4 安卓包。请先执行 python native/prepare.py 同步各端共用的阅读、创意和收藏模块。
 
 ## macOS 11+
 
@@ -36,7 +36,7 @@ py -3.12 -m venv .venv
 sh native/build-macos.sh
 ```
 
-脚本需要 clang、lipo、codesign 和 hdiutil。输出仅采用本地签名。此前用于 Windows 交叉编译的 `native/mac_build.py` 还依赖未随仓库分发的 Zig、rust-lld、rcodesign、pydmg、macholib 和专用 DMG 写入工具。发布版与新构建不保证字节一致。当前没有 Mac 真机启动验证记录。
+脚本需要 clang、lipo、codesign 和 hdiutil。输出仅采用本地签名。设置 SHWANN_CROSS_TOOLS 可指定 Windows 交叉编译工具根目录。用于 Windows 交叉编译的 `native/mac_build.py` 还依赖未随仓库分发的 Zig、rust-lld、rcodesign、pydmg、macholib 和专用 DMG 写入工具。发布版与新构建不保证字节一致。当前没有 Mac 真机启动验证记录。
 
 ## iPhone、iPad 与鸿蒙
 

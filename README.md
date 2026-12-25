@@ -1,10 +1,20 @@
-# Shwann 小帅子
+# Shwann 小帅子 2.4
 
-**把喜欢的，留在手边。** 用手机或电脑整理素材、剪辑短片、制作 GIF，也可以从公开分享链接预览作品。
+**把喜欢的，留在手边。** 手机和电脑都能整理影视素材、阅读电子书、创作图文卡片。
 
-[下载正式版本](https://github.com/Shwann04/Shwann/releases/latest) · [打开创作工坊](https://shwann.neighborlyhatch10.chatgpt.site/app#studio) · [产品介绍书](client/Shwann-2.3.pdf) · [部署说明](docs/deployment.md) · [MIT 许可](LICENSE)
+[下载正式版本](https://github.com/Shwann04/Shwann/releases/latest) · [打开创作工坊](https://shwann.neighborlyhatch10.chatgpt.site/app#studio) · [2.3 版产品介绍书](client/Shwann-2.3.pdf) · [部署说明](docs/deployment.md) · [MIT 许可](LICENSE)
 
 ![Shwann 小帅子 2.3，从一条链接到你的素材库](client/Shwann-2.3-wide.webp)
+
+## 2.4 的五个入口
+
+- **影视** 保留创作工坊和公开作品解析。抖音图集优先保存已预览的版本，不主动改用单独的下载图。不会擦除画面里已有的作者署名。
+- **[书籍](https://shwann.neighborlyhatch10.chatgpt.site/app#books)** 在本机导入 20 MB 以内的 TXT 或未加密 EPUB 正文。可加书签、搜索正文、切换夜读和续读。有匹配本机语音的浏览器可朗读。相同书名及作者的新版本若完整保留原章节，可追加新章。
+- **[创意](https://shwann.neighborlyhatch10.chatgpt.site/app#create)** 写一段感想，选照片或风景配色，导出 900 × 1125 PNG。
+- **[收藏](https://shwann.neighborlyhatch10.chatgpt.site/app#saved)** 找回阅读位置和作品，继续编辑或导出。原素材库仍可独立使用。
+- **[我的](https://shwann.neighborlyhatch10.chatgpt.site/app#me)** 调整阅读偏好，导出或合并本地书架、书签和卡片。备份是明文 JSON，需妥善保管。设备之间手动迁移，影视素材另行保存。
+
+链接导入仅适配指定书源。[Project Gutenberg《紅樓夢》](https://www.gutenberg.org/ebooks/24264) 可通过书籍入口请求公开文本，保留版本说明。上游不可用时，可在原站下载 TXT 再本地导入。《剑来》《斗破苍穹》提供正版站点入口，不提供付费章节解锁。离线 HTML 版请使用本地文件。
 
 ## 先用一段视频做个 GIF
 
@@ -34,11 +44,11 @@
 
 | 平台 | 版本 | 安装与使用 |
 | --- | --- | --- |
-| Windows 10 / 11 x64 | 2.3.0 | 运行 EXE，选择安装目录。首次启动时设置本地管理员密码。 |
-| Android 10 及以上 | 2.3.1 | 在系统浏览器下载 APK，用系统安装器打开。可独立运行。 |
-| macOS 11 及以上 | 2.3.0 测试版 | 打开通用 DMG，把 Shwann 拖入「应用程序」。支持 Apple 芯片和 Intel 架构。 |
-| iPhone / iPad | 网页版 2.3.1 | 用 Safari 打开[工作台](https://shwann.neighborlyhatch10.chatgpt.site/app)，选择「分享 → 添加到主屏幕」。 |
-| HarmonyOS | 网页版 2.3.1 | 用系统浏览器打开创作工坊，按浏览器菜单提示添加到桌面。 |
+| Windows 10 / 11 x64 | 2.4.0 | 运行 EXE，选择安装目录。首次启动时设置本地管理员密码。 |
+| Android 10 及以上 | 2.4.0 | 在系统浏览器下载 APK，用系统安装器打开。可独立运行。 |
+| macOS 11 及以上 | 2.4.0 测试版 | 打开通用 DMG，把 Shwann 拖入「应用程序」。支持 Apple 芯片和 Intel 架构。 |
+| iPhone / iPad | 网页版 2.4.0 | 用 Safari 打开[工作台](https://shwann.neighborlyhatch10.chatgpt.site/app)，选择「分享 → 添加到主屏幕」。 |
+| HarmonyOS | 网页版 2.4.0 | 用系统浏览器打开创作工坊，按浏览器菜单提示添加到桌面。 |
 
 [官网的云端解析和下载](https://shwann.neighborlyhatch10.chatgpt.site/#downloads)按站点设置验证邀请码。使用云端解析无需自行配置第三方 API Key。小红书等平台可能限制云端请求，解析结果取决于原平台的访问条件。
 

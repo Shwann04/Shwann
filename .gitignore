@@ -21,6 +21,7 @@ ios-tools/
 *.dmg
 *.apk
 !release-files/Shwann-2.3-Android.apk
+!release-files/Shwann-2.4-Android.apk
 *.idsig
 *.tar.gz
 *.class

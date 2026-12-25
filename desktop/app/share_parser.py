@@ -105,6 +105,12 @@ def douyin_id(url):
     return ""
 
 
+def preferred_playback(video):
+    entry=video.get("play_addr")
+    choices=[address(x) for x in seq(obj(entry).get("url_list"))[:16]]
+    return next((u for u in choices if u and not re.search(r"/playwm(?:/|\?|$)|[?&](?:watermark|wm)=1(?:&|$)",u,re.I)),address(entry))
+
+
 def douyin(page,ident):
     # Decode the entire array, including an empty array on unavailable posts.
     for match in re.finditer(r'"item_list"\s*:\s*(?=\[)',page):
@@ -120,7 +126,7 @@ def douyin(page,ident):
             if images and not all(images):
                 raise ShareError("这条抖音图集缺少部分图片地址，请重新复制作品链接。")
             found=result("抖音",item.get("desc"),obj(item.get("author")).get("nickname"),
-                         "" if images else address(video.get("play_addr")),images,address(video.get("cover")))
+                         "" if images else preferred_playback(video),images,address(video.get("cover")))
             if found:
                 return found
     return None

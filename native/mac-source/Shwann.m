@@ -42,7 +42,7 @@ static NSString *safeName(NSString *raw) {
     CGRect rect={{0,0},{1000,720}};
     self.window=[[NSWindow alloc] initWithContentRect:rect styleMask:15 backing:2 defer:NO];
     self.window.releasedWhenClosed=NO;
-    self.window.title=@"Shwann · 小帅子 2.3";
+    self.window.title=@"Shwann · 小帅子 2.4";
     self.window.minSize=(CGSize){430,520};
     WKWebViewConfiguration *configuration=[WKWebViewConfiguration new];
     [configuration.userContentController addScriptMessageHandlerWithReply:self contentWorld:[WKContentWorld pageWorld] name:@"shwann"];
@@ -140,7 +140,8 @@ static NSString *safeName(NSString *raw) {
     BOOL media=[op isEqualToString:@"download"];
     if (![body[@"url"] isKindOfClass:[NSString class]]) {reply(nil,@"Invalid address");return;}
     NSURL *url=[NSURL URLWithString:body[@"url"]];
-    if (!allowed(url,media)) {reply(nil,@"Blocked address");return;}
+    BOOL bookLink=[op isEqualToString:@"open"] && ([body[@"url"] isEqualToString:@"https://www.gutenberg.org/ebooks/24264"] || [body[@"url"] isEqualToString:@"https://www.qidian.com/book/1209977/"] || [body[@"url"] isEqualToString:@"https://www.zongheng.com/detail/672340?tabsName=catalogue"]);
+    if (!bookLink && !allowed(url,media)) {reply(nil,@"Blocked address");return;}
     if ([op isEqualToString:@"open"]) {
         [[NSWorkspace sharedWorkspace] openURL:url];
         reply(@"opened",nil);return;

@@ -44,7 +44,7 @@ def public_share(text):
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("WANWAN_PORT", "8765"))
 LOCAL_CODE_ENABLED = os.environ.get("WANWAN_TRUST_LOCAL_CODE") == "1"
-PUBLIC_FILES = {"/locale.js", "/experience.js", "/experience.css", "/studio.css", "/studio.js", "/coast.svg", "/mark.svg", "/", "/index.html", "/admin.html", "/code.html", "/styles.css", "/app.js", "/dayu.png"}
+PUBLIC_FILES = {"/hub.js", "/hub.css", "/locale.js", "/experience.js", "/experience.css", "/studio.css", "/studio.js", "/coast.svg", "/mark.svg", "/", "/index.html", "/admin.html", "/code.html", "/styles.css", "/app.js", "/dayu.png"}
 SETUP_LOCK = threading.Lock()
 DB_LOCK = threading.Lock()
 LOGIN_CODES = {}

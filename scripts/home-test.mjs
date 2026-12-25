@@ -31,7 +31,10 @@ for(const path of ['/', '/app','/app/','/index.html']){
   assert.equal(link.origin,url);assert.equal((await req(link.pathname)).status,200,link.pathname);
   if(link.hash){
    const dest=await (await req(link.pathname)).text();
-   assert(dest.includes('id="'+link.hash.slice(1)+'"'),raw);
+   if(link.pathname==='/app'&&['#books','#create','#saved','#me'].includes(link.hash)){
+    const router=await (await req('/hub.js')).text();
+    assert(dest.includes('/hub.js"')&&router.includes("'"+link.hash+"'"),raw);
+   }else assert(dest.includes('id="'+link.hash.slice(1)+'"'),raw);
   }
  }
 }
