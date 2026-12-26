@@ -28,7 +28,7 @@ for(const path of ['/', '/app','/app/','/index.html']){
  for(const [,raw] of page.matchAll(/(?:src|href)="([^"]+)"/g)){
   if(raw.startsWith('#i-'))continue;
   const link=new URL(raw,url+path);
-  if(link.href==='https://github.com/Shwann04/Shwann/releases/tag/v2.4.1')continue;
+  if(link.href==='https://github.com/Shwann04/Shwann/releases/tag/v2.4.2')continue;
   assert.equal(link.origin,url);assert.equal((await req(link.pathname)).status,200,link.pathname);
   if(link.hash){
    const dest=await (await req(link.pathname)).text();

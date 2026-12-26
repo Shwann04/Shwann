@@ -80,7 +80,9 @@ let dispose=()=>{},version=0,current='';let active=false;
 function setup(){
  const h=$('quickStudio');h.replaceChildren();
  tiles(h,['clip','audio','gif','collage','story','edit','album','import']);
- btn(h,L('全部创作工具','All creative tools'),()=>open('studio'),'all-tools');
+ const all=btn(h,L('创作工坊','All tools'),()=>open('studio'),'all-tools');
+ all.setAttribute('aria-label',L('创作工坊 · 剪辑、拼图、GIF','Studio · Video, collage and GIF'));
+ all.insertAdjacentHTML('beforeend','<span aria-hidden="true">→</span>');
  $('studioNav').innerHTML=art('studio');$('profileNav').innerHTML=art('profile');
  $('studioLabel').textContent=L('创作','Create');$('profileLabel').textContent=L('我的','Me');
  $('heroCaption').textContent=L('创作、收藏，记录每一刻。','Make, collect and remember.');
@@ -88,7 +90,7 @@ function setup(){
   const c=modal();el(c,'h2',L('第一次用小帅子？','Welcome to Shwann'));
   for(const [title,body] of [
    [L('选择素材','Choose media'),L('在工作台解析公开分享链接，或从手机导入图片、音频和视频。','Open public share links or import photos, audio and video.')],
-   [L('开始创作','Make something'),L('打开「创作」，从设备或素材库选取内容。视频按实际时长导出，请保持前台。','Open Create and choose from your device or library. Keep videos in the foreground during export.')],
+   [L('开始创作','Make something'),L('打开「创作工坊」，从设备或素材库选取内容。导出视频时请保持前台。','Open the studio and choose from your device or library. Keep videos in the foreground during export.')],
    [L('保存与隐私','Save and protect'),L('导出可保存到系统，加入素材库只保存在本机。先在「我的」注册，再导入私人照片。卸载前请导出原件。','Export to your device or keep work in the local library. Create a profile before importing private photos. Export files before uninstalling.')]
   ]){el(c,'b',title);para(c,body)}
   btn(c,L('去创作','Start creating'),()=>open('studio'),'primary');
@@ -117,7 +119,12 @@ function catalogue(h){
  }
 
 }
+// The book, card and saved screens sit above the studio. Keep an active edit
+// mounted when returning via the tab bar or browser history.
+let editing=()=>false;
 function route(key){
+ if(editing()&&!pending&&(key===current||(!key&&['#books','#create','#saved','#me'].includes(location.hash))))return;
+ editing=()=>false;
  dispose();dispose=()=>{};const ver=++version;current=key;active=false;
  const h=$('deskBody');h.replaceChildren();
  if(!key)return;
@@ -300,7 +307,16 @@ async function editor(job){
  const pick=box(h),stage=box(h,'panel');stage.hidden=true;
  const deck=box(pick,'flex-tools'),hint=para(pick,multi?L('最多 9 张。点击缩略图调整顺序。','Up to 9 photos. Tap a thumbnail to reorder.'):L('单个文件最多 80 MB。','Up to 80 MB per file.'));
  const pad=box(pick,'photo-order');
+ const arrange=box(pick,'arrange-actions');arrange.hidden=true;
+ hint.setAttribute('aria-live','polite');
  let source=[],media,link,pictures=[],rev=0,previewFrame=0,mode=0;
+ const settingsCache={};
+ editing=()=>live()&&(source.length>0||artwork);
+ function rememberControl(field,key){
+  if(key in settingsCache)field.value=settingsCache[key];
+  const remember=()=>{if(field.checkValidity()&&(field.type!=='number'||field.value!==''))settingsCache[key]=field.value};
+  field.addEventListener('input',remember);field.addEventListener('change',remember)
+ }
  const run=transform(h,job);
  const cleanup=()=>{
   if(media){media.pause();media.removeAttribute('src');media.load();media=null}
@@ -315,13 +331,13 @@ async function editor(job){
   if(!multi)files=files.slice(0,1);
   if(files.length+(append?pictures.length:0)>9)throw Error('limit');
   const ticket=++rev;
-  cleanup();hideResult();stage.hidden=true;
   if(multi){
    const add=[];
    for(const f of files){add.push(await M.photo(f));if(!live()||ticket!==rev)return}
    pictures=append?pictures.concat(add):add;
    source=append?source.concat(files):files;photos();
   }else{
+   cleanup();hideResult();stage.hidden=true;
    source=files;await video(files[0]);
   }
  }
@@ -348,15 +364,39 @@ async function editor(job){
  const showCanvas=(w,h)=>{const c=M.canvas(w,h);stage.append(c);return c};
  function photos(){
   cancelAnimationFrame(previewFrame);stage.replaceChildren();pad.replaceChildren();hideResult();
-  let cursor=-1;
+  let cursor=-1,drag=-1;
+  const idle=L('点选照片调整顺序，也可以拖动互换。','Select a photo to reorder or drag to swap.');
+  hint.textContent=pictures.length?idle:L('最多选择 9 张照片。','Select up to 9 photos.');
+  arrange.hidden=true;arrange.replaceChildren();
+  function change(from,to){
+   if(job.controller||from<0||from>=pictures.length||to>=pictures.length||from===to)return;
+   for(const list of [pictures,source]){
+    if(to<0)list.splice(from,1);
+    else [list[to],list[from]]=[list[from],list[to]]
+   }
+   photos();
+   const next=to<0?Math.min(from,pictures.length-1):to;
+   pad.children[next]?.focus({preventScroll:true});
+   pad.children[next]?.scrollIntoView({block:'nearest',inline:'nearest'})
+  }
+  const left=btn(arrange,L('← 前移','← Move'),()=>cursor>0&&change(cursor,cursor-1));
+  const right=btn(arrange,L('后移 →','Move →'),()=>change(cursor,cursor+1));
+  btn(arrange,L('移除','Remove'),()=>change(cursor,-1),'remove-shot');
   pictures.forEach((im,i)=>{
    const b=btn(pad,'',()=>{
-    if(cursor<0){cursor=i;b.classList.add('picked');hint.textContent=L('再点另一张交换位置。点同一张移除。','Tap another to swap. Tap again to remove.');return}
-    if(cursor===i){pictures.splice(i,1);source.splice(i,1)}
-    else for(const a of [pictures,source])[a[i],a[cursor]]=[a[cursor],a[i]];
-    hint.textContent=L('点击缩略图调整顺序。','Tap to reorder.');photos();
+    if(cursor>=0&&cursor!==i){change(cursor,i);return}
+    cursor=cursor===i?-1:i;
+    b.classList.toggle('picked',cursor>=0);b.setAttribute('aria-pressed',String(cursor>=0));
+    arrange.hidden=cursor<0;left.disabled=i===0;right.disabled=i===pictures.length-1;
+    hint.textContent=cursor<0?idle:L('点另一张互换位置，再点本张取消。','Select another to swap or tap again to cancel.')
    });
-   b.setAttribute('aria-label',L('调整第 ','Arrange ')+(i+1));b.append(im);el(b,'span',String(i+1));
+   b.draggable=true;
+   b.ondragstart=e=>{drag=i;e.dataTransfer.setData('text/plain',String(i+1));e.dataTransfer.effectAllowed='move'};
+   b.ondragover=e=>{if(drag>=0){e.preventDefault();b.classList.add('over')}};
+   b.ondragleave=()=>b.classList.remove('over');
+   b.ondragend=()=>{drag=-1;for(const item of pad.children)item.classList.remove('over')};
+   b.ondrop=e=>{if(drag<0)return;e.preventDefault();b.classList.remove('over');change(drag,i);drag=-1};
+   b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',L('调整第 ','Arrange ')+(i+1));b.append(im);el(b,'span',String(i+1));
   });
   if(!pictures.length){stage.hidden=true;return}
   if(story){film();return}
@@ -364,7 +404,8 @@ async function editor(job){
   const layout=select(stage,L('拼图布局','Layout'),[['grid',L('智能网格','Grid')],['row',L('横向','Horizontal')],['strip',L('竖向','Vertical')]]);
   layout.value=['grid','row','strip'][mode];
   const settings=box(stage,'flex-tools'),gap=num(settings,L('间距','Gap'),8,0,36,1),color=field(settings,L('底色','Color'),'color','#ffffff');
-  const holder=box(stage,'montage');let image;
+  rememberControl(gap,'gap');rememberControl(color,'color');
+   const holder=box(stage,'montage');let image;
   const draw=()=>{
    if(!gap.checkValidity()||!gap.value)return;
    mode=layout.selectedIndex;image=M.grid(pictures,layout.value,val(gap),color.value);holder.replaceChildren(image);hideResult();
@@ -380,6 +421,7 @@ async function editor(job){
   const row=box(stage,'flex-tools');
   const style=select(row,L('风格','Style'),artwork?[['rose',L('玫瑰星尘','Rose')],['iris',L('星河','Galaxy')]]:[['night',L('夜色胶片','Midnight')],['pink',L('粉色来信','Blush')]]);
   const seconds=num(row,artwork?L('秒数','Seconds'):L('每张秒数','Seconds/photo'),artwork?4:2,1,8,.5);
+  rememberControl(text,'caption');rememberControl(style,'style');rememberControl(seconds,'seconds');
   const paint=(c,t)=>artwork?M.heart(c.getContext('2d'),t,style.value,text.value):M.scene(c.getContext('2d'),pictures,t,style.value,text.value);
   const dur=()=>val(seconds)*(artwork?1:pictures.length);
   paint(c,artwork ? .13 : 0);
@@ -509,6 +551,6 @@ async function editor(job){
  }
 }
 window.shwannLog=Pocket.log;
-window.shwannDesk={lang:en,route,setup,label,open,get current(){return current},allowed:k=>['clip','gif','audio','collage','story','album','glow','love','history','admin','profile','studio'].includes(k)};
+window.shwannDesk={lang:en,route,setup,label,open,get current(){return current},get editing(){return editing()},allowed:k=>['clip','gif','audio','collage','story','album','glow','love','history','admin','profile','studio'].includes(k)};
 setup();
 })();

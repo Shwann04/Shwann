@@ -19,8 +19,8 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>CFBundleExecutable</key><string>Shwann</string>
 <key>CFBundleIdentifier</key><string>studio.shwann.mac</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>2.4.1</string>
-<key>CFBundleVersion</key><string>20401</string>
+<key>CFBundleShortVersionString</key><string>2.4.2</string>
+<key>CFBundleVersion</key><string>20402</string>
 <key>NSPrincipalClass</key><string>NSApplication</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>LSMinimumSystemVersion</key><string>11.0</string>

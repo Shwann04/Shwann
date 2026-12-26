@@ -233,3 +233,10 @@ body.night{color-scheme:dark;--text:#f3f2ff;--muted:#c1bed5;--faint:#adaac5;--ca
 #cue-list time{color:var(--gold);font-variant-numeric:tabular-nums;flex-shrink:0}
 #cue-list :is(button:hover,.playing){background:var(--soft)}
 .status-modal{position:sticky;bottom:5px;background:#292744;color:white;padding:9px 15px;font-size:13px;border-radius:10px;margin-top:8px}
+/* Keep the four companion screens beside the existing media workspace. */
+.switchRooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:5px 0;border-radius:12px;background:#ffffff0d}
+.rail .switchRooms button{flex-direction:column;gap:4px;align-items:center;padding:6px 1px;font-size:12px;letter-spacing:0;line-height:1.3;border-radius:9px;color:#e5e3fa}
+.rail .switchRooms button:hover,.rail .switchRooms button:focus-visible{background:#ffffff20;color:white}
+.rail .switchRooms svg{width:18px;height:18px}
+@media(min-width:901px){.rail:has(.switchRooms){gap:12px}}
+@media(max-width:900px){.rail .switchRooms{display:none}#app{padding-bottom:125px}}

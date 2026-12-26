@@ -178,12 +178,15 @@ export function createStudio(host){
     const d=host.current().display;
     return d['show_'+(key==='duo'?'couple':key)]!==false;
   }
+  const rooms=[['shelf','书架','Books','library'],['create','创意','Create','image'],['saved','收藏','Saved','star'],['me','我的','Me','settings']];
+  const roomButton=([k,zh,en,art])=>'<button type="button" data-room="'+k+'">'+icon(art)+'<span>'+zh+'</span></button>';
   function menu(){
     const group=(heading,keys)=>'<div class="group"><small>'+heading+'</small>'+keys.filter(visible).map(k=>
       '<button data-go="'+k+'" class="rail-link '+(k===page?'on':'')+'">'+icon(k)+labels[k]+(k==='jobs'?'<span id="job-count" hidden></span>':'')+'</button>').join('')+'</div>';
-    rail.innerHTML='<button class="logo" data-go="home"><img src="/mark.svg" alt=""><b>Shwann<small>小帅子　/　2.3</small></b></button>'+
+    rail.innerHTML='<button class="logo" data-go="home"><img src="/mark.svg" alt=""><b>Shwann<small>小帅子　/　2.4.2</small></b></button>'+
+      '<div class="switchRooms">'+rooms.map(roomButton).join('')+'</div>'+
       group('工作区',['home','library','jobs','history'])+group('创作工具',['link','image','video','audio','collage','code'])+group('我的空间',['space','duo','couple'])+
-      '<div class="railfoot"><i></i> 本地工作区 <span>v2.3</span></div>';
+      '<div class="railfoot"><i></i> 本地工作区 <span>v2.4.2</span></div>';
     counter();
   }
   function counter(){
@@ -239,7 +242,7 @@ export function createStudio(host){
   });
   document.addEventListener('keydown',e=>{
     if(!user||$('app').hidden)return;
-    if(e.ctrlKey&&e.key.toLowerCase()==='k'){e.preventDefault();if(!view.open)search();}
+    if(!e.defaultPrevented&&!e.isComposing&&!$('app').inert&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!view.open)search();}
     if(view.open&&playingId&&['ArrowLeft','ArrowRight'].includes(e.key)&&!e.target.closest('input,textarea,audio,video,select')){
       const list=filtered(),i=list.findIndex(x=>x.id===playingId);
       if(i>=0&&list.length>1)openAsset(list[(i+(e.key==='ArrowRight'?1:-1)+list.length)%list.length].id);
@@ -254,9 +257,14 @@ export function createStudio(host){
       const q=input.value;
       const results=host.tools().filter(t=>match(q,t.title,labels[t.kind],t.desc,window.languageUI.translate(t.title),window.languageUI.translate(labels[t.kind]),window.languageUI.translate(t.desc))).sort((a,b)=>Number(pinned.includes(b.id))-Number(pinned.includes(a.id)));
       const hits=assets.filter(a=>match(q,a.name,a.note,a.album,a.tags)).slice(0,6);
-      $('matches').innerHTML=(q?hits.map(a=>'<button data-asset="'+a.id+'">'+icon(a.kind)+esc(a.name)+'<small>素材</small></button>').join(''):'')+
+      const sections=rooms.filter(([,zh,en])=>match(q,zh,en));
+      $('matches').innerHTML=sections.map(roomButton).join('')+(q?hits.map(a=>'<button data-asset="'+a.id+'">'+icon(a.kind)+esc(a.name)+'<small>素材</small></button>').join(''):'')+
         results.map(t=>'<div class="flex"><button data-go="'+t.kind+'" data-tool-id="'+t.id+'">'+icon(t.kind)+esc(t.title)+'<small>'+labels[t.kind]+'</small></button><button title="固定或取消固定" data-pin="'+t.id+'" class="flat '+(pinned.includes(t.id)?'fav':'')+'">'+icon('star')+'</button></div>').join('');
-      if(!$('matches').children.length)$('matches').textContent='没有找到匹配的工具或素材';
+      if(q.trim()){
+        const more=document.createElement('button');more.type='button';more.dataset.room='find';
+        more.innerHTML=icon('search')+'<span>查找书籍和作品</span>';
+        $('matches').append(more)
+      }
       $('matches').querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{
         const id=b.dataset.pin;
         if(pinned.includes(id))pinned=pinned.filter(x=>x!==id);else pinned=[id,...pinned].slice(0,6);
@@ -275,7 +283,7 @@ export function createStudio(host){
   }
   function home(){
     const h=new Date().getHours(),greet=h<6?'夜深了':h<12?'早上好':h<18?'下午好':'晚上好';
-    pane.innerHTML='<div class="hero"><small>SHWANN　 /　 STUDIO 2.3</small><h2>'+greet+'，'+esc(user.name)+'</h2>'+
+    pane.innerHTML='<div class="hero"><small>SHWANN　 /　 STUDIO 2.4.2</small><h2>'+greet+'，'+esc(user.name)+'</h2>'+
       (visible('link')?'<p>直接粘贴分享文案，支持批量解析，无需 API Key。</p><form id="hero-form">'+icon('link')+'<input id="hero-url" placeholder="抖音、小红书、快手分享链接" aria-label="分享链接"><button class="primary">解析链接 '+icon('arrow')+'</button></form>':'<p>从本地素材开始，完成今天的创作。</p>'+nav('jobs','添加素材','primary'))+
       '</div><div class="rowhead"><h3>常用工具</h3><button class="quiet" id="pin-tools">'+icon('settings')+' 自定义</button></div><div id="shortcuts"></div>'+
       '<div class="rowhead"><h3>最近素材</h3>'+nav('library','查看全部 →','quiet')+'</div><div id="recent" class="grid-v"></div>'+

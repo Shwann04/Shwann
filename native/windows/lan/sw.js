@@ -1,4 +1,4 @@
-const cacheName='shwann-2.4.1-a',files=['hub.js','hub.css','./','index.html','mobile.css','parser.js','mobile.js','mark.svg','coast.svg','manifest.webmanifest','icon192.png','icon512.png','touch.png'];
+const cacheName='shwann-2.4.2-a',files=['hub.js','hub.css','./','index.html','mobile.css','parser.js','mobile.js','mark.svg','coast.svg','manifest.webmanifest','icon192.png','icon512.png','touch.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(files)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{

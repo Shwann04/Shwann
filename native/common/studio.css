@@ -82,3 +82,111 @@ footer button{min-width:0}
 #studio .date-banner p{white-space:pre-wrap}
 #studio,#start{scroll-margin-top:95px}
 @media(min-width:981px) and (max-width:1080px){footer button{padding-inline:7px}}
+
+/* Media workspace: keep the editor and the download page separate. */
+html.hubOpen,html.hubOpen body{overflow:hidden}
+.workspace body{padding-bottom:calc(108px + env(safe-area-inset-bottom))!important}
+.workspace #actions #findTools{display:grid;place-items:center;padding:0;border-radius:50%}
+.mediaTitle{display:none}
+#start>.hero{min-height:0;padding:34px 40px 36px;background-position:58% 54%;border-radius:24px;isolation:isolate;position:relative;overflow:hidden}
+#start>.hero:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(95deg,#1e163c70,transparent 79%)}
+#start>.hero h1{font-size:clamp(28px,3.05vw,44px);letter-spacing:-.04em;line-height:1.24;margin:12px 0 9px}
+#start>.hero #heroCaption{font-size:15px;line-height:1.65;letter-spacing:.04em;margin:0;max-width:70%;color:#f7f4ff}
+.startNow,.jumpList,.chooseDevice{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.startNow{margin-top:24px}
+.startNow button,.jumpList button,#homeTools{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;border-radius:13px;font-weight:620;box-shadow:none;transition:transform .18s,background .18s}
+.startNow button{background:white;color:#392777;border:none;padding:11px 19px}
+.startNow button+button{background:#35285959;color:white;border:1px solid #ffffff73;backdrop-filter:blur(8px)}
+.startNow svg,.jumpList svg,#homeTools svg{width:20px;height:20px}
+#start>.float{margin:14px 0 0;border-radius:19px;padding:18px 23px;box-shadow:0 3px 12px #43337b04}
+#workarea:has(#localFirst:not([hidden])):has(#join[hidden]){display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:center}
+#workarea:has(#join[hidden]) #localFirst:not([hidden]){display:contents}
+#workarea:has(#join[hidden]) #localHint{grid-column:1;font-size:14px;color:var(--text)}
+#workarea:has(#join[hidden]) #openInvite{grid-column:2;grid-row:1/3}
+#workarea #openInvite{background:var(--tint);color:var(--brand);box-shadow:none}
+#workarea .access-line{color:var(--ink);font-size:15px}
+#start .section-head{margin:24px 0 13px}
+#start #quickStudio{padding:0;background:none;border:0;box-shadow:none;margin-bottom:0}
+#start #quickStudio .studio-tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#quickStudio .studio-tiles button.tool{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;min-height:80px;gap:13px;font-size:15px;padding:14px 16px;background:var(--paper);border:1px solid var(--line);border-radius:18px;transition:box-shadow .18s,transform .18s}
+#quickStudio button.tool span{overflow-wrap:anywhere;min-width:0;text-align:left;font-weight:600}
+#quickStudio .tool i{height:44px;width:44px;flex:none;border-radius:15px}
+#quickStudio .tool i svg{height:23px;width:23px}
+#quickStudio button.all-tools{display:flex;gap:9px;align-items:center;justify-content:center;margin:8px 0 14px;width:auto;margin-inline:auto;border:none;min-height:39px;padding-inline:15px;border-radius:12px}
+#quickStudio .all-tools span{font-weight:400;font-size:20px}
+.jumpList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 23px}
+.jumpList button{font-size:15px;padding:13px 8px;border:0;background:#e2f4ef;color:#186956}
+.jumpList button:nth-child(2){background:#faecdc;color:#955624}
+.jumpList button:last-child{background:#ebe5ff;color:#5834b9}
+#homeTools{background:transparent;color:var(--brand);padding:0 0 8px}
+.chooseDevice{border-top:1px solid var(--line);padding:22px 0 3px;gap:14px}
+.chooseDevice .direct{margin:0;flex-wrap:wrap}
+.chooseDevice #package,.chooseDevice #switchOS{background:var(--paper);color:var(--brand);box-shadow:none;border:1px solid var(--line)}
+.chooseDevice #compat{margin:0;color:var(--text);font-size:13px}
+.chooseDevice:has(.direct[hidden]){display:none}
+#start #get{margin-top:16px}
+.dark .jumpList button{background:#203e3c;color:#99eed1}
+.dark .jumpList button:nth-child(2){background:#49372f;color:#ffcd91}
+.dark .jumpList button:last-child{background:#372959;color:#d1c3ff}
+@media(hover:hover){
+ #quickStudio button.tool:hover,.startNow button:hover,.jumpList button:hover{transform:translateY(-3px);box-shadow:0 9px 16px #28145712}
+ #quickStudio button.all-tools:hover{background:var(--tint)}
+}
+@media(min-width:1000px){
+ html.workspace{padding-left:218px;background:var(--bg)}
+ .workspace body{max-width:1170px;min-width:0;padding-inline:clamp(28px,3.4vw,56px);padding-bottom:44px!important}
+ .workspace header{height:88px}
+ .workspace #logo,.workspace #actions #findTools,.workspace #actions #theme{display:none}
+ .workspace .mediaTitle{display:block;font-size:25px;line-height:1.35;font-weight:720;letter-spacing:-.035em}
+}
+@media(max-width:800px),(min-width:1000px) and (max-width:1130px){
+ #quickStudio .studio-tiles button.tool{padding:12px;gap:10px;font-size:14px}
+ #quickStudio .tool i{height:38px;width:38px}
+}
+@media(max-width:680px){
+ #start>.hero{padding:22px 21px 23px;border-radius:21px;background-position:66% center}
+ #start>.hero h1{font-size:clamp(22px,6.45vw,30px);margin:9px 0 5px}
+ #start>.hero #heroCaption{font-size:13px;max-width:91%;line-height:1.5}
+ .startNow{margin-top:17px}
+ .startNow button{padding:9px 14px;font-size:14px;gap:6px;min-height:41px}
+ #start>.float{margin-top:12px;padding:13px 14px}
+ #workarea .access-line{font-size:13px}
+ #workarea:has(#join[hidden]) #localHint{font-size:12px}
+ #workarea #openInvite{font-size:13px;padding-inline:12px}
+ #start .section-head{margin:17px 0 9px}
+ #start .section-head h2{font-size:19px}
+ #start #quickStudio .studio-tiles{gap:8px}
+ #quickStudio .studio-tiles button.tool{flex-direction:column;min-height:87px;padding:11px 2px;gap:8px;justify-content:flex-start;border-radius:16px}
+ #quickStudio .studio-tiles button.tool span{font-size:clamp(12px,3.2vw,14px);text-align:center;line-height:1.3}
+ #quickStudio .tool i{width:38px;height:38px;border-radius:12px}
+ #quickStudio .tool i svg{width:21px;height:21px}
+ #quickStudio button.all-tools{margin:5px auto 8px;font-size:14px}
+ .jumpList{gap:8px;margin-bottom:15px}
+ .jumpList button{font-size:13px;gap:6px;padding:11px 3px;line-height:1.3}
+ .jumpList svg{width:17px;height:17px}
+ .chooseDevice{padding-top:16px;gap:8px}
+ .chooseDevice #package,.chooseDevice #switchOS{padding:10px 13px;font-size:14px}
+ .workspace #actions{gap:6px}
+ .workspace #actions #findTools{width:36px;height:36px}
+ .workspace #actions #findTools svg{width:18px;height:18px}
+}
+@media(max-width:405px){
+ .workspace #actions #theme{display:none}
+ .workspace #actions #install{font-size:13px;padding-inline:10px}
+ .workspace #logo{gap:6px}
+ .workspace #logo b{font-size:18px}
+ .workspace #logo img{width:32px;height:32px}
+}
+@media(max-width:360px){.jumpList button{font-size:12px}.startNow button{font-size:13px;padding-inline:11px}#start>.hero{padding-inline:16px}.workspace #actions #install{max-width:76px}.workspace #actions #findTools{width:32px}}
+@media(prefers-reduced-motion:reduce){.workspace *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media(max-width:360px){
+ .workspace #logo small{display:none}
+ .workspace #actions #install{white-space:nowrap;max-width:none;padding-inline:8px;font-size:12px}
+ .workspace #actions{gap:5px}
+}
+#studio .photo-order button{cursor:grab;touch-action:manipulation}
+#studio .photo-order button.over{border-color:#efab68}
+#studio .photo-order button.picked{border-color:#8a68fc}
+#studio .arrange-actions:not([hidden]){display:flex;align-items:center;gap:8px;margin-top:10px}
+#studio .arrange-actions button{font-size:14px;padding:8px 13px;min-height:42px;border-radius:12px}
+#studio .arrange-actions .remove-shot{margin-left:auto;background:#fbe9ee;color:#973747}
