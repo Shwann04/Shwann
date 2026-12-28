@@ -26,7 +26,7 @@ py -3.12 -m venv .venv
 
 默认监听 `127.0.0.1:8765`。本机数据默认保存在 `desktop/app/data/`。请先备份再升级。视频转码和音频提取需要 FFmpeg 与 FFprobe。打包时将它们放到 `desktop/media/`，直接启动 Python 服务时请确保两个程序都在当前终端的 PATH 中。
 
-构建安装器还需 .NET Framework 4.x 的 x64 C# 编译器、WebView2 SDK 1.0.3537.50（解压 NuGet 包到 `native/windows/SDK/`），以及可独立运行的 Python 3.12 嵌入式环境（含 site-packages）放入 `desktop/runtime/`。请保留各组件的许可和来源文件。运行 `native/windows/build.ps1`，产物在 `native/releases/`。Windows 安装器内置 2.4.2 安卓包。请先执行 python native/prepare.py 同步各端共用的阅读、创意和收藏模块。
+构建安装器还需 .NET Framework 4.x 的 x64 C# 编译器、WebView2 SDK 1.0.3537.50（解压 NuGet 包到 `native/windows/SDK/`），以及可独立运行的 Python 3.12 嵌入式环境（含 site-packages）放入 `desktop/runtime/`。请保留各组件的许可和来源文件。运行 `native/windows/build.ps1`，产物在 `native/releases/`。Windows 安装器内置 2.4.3 安卓包。请先执行 python native/prepare.py 同步各端共用的阅读、创意和收藏模块。
 
 ## macOS 11+
 
@@ -41,3 +41,7 @@ sh native/build-macos.sh
 ## iPhone、iPad 与鸿蒙
 
 使用网页工作台或添加到主屏幕，参阅[项目说明](../README.md)。此版本没有提供 IPA 或 HAP。
+
+## AI 创作中心
+
+在仓库根目录运行 `python native/prepare.py`，将 `client/ai.js`、`client/ai-online.js` 和提示词画廊合入各端工作台。打包前再执行 `python native/prepare.py --check`。Windows 使用本地 WebView2 页面，Mac 使用 WKWebView，安卓仅放行指定的 HTTPS 模型接口。安装包无需内置模型权重。联网推理每次都需在确认页同意，离线工具不会调用远程模型。

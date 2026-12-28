@@ -1,10 +1,10 @@
-const releaseVersion='2.4.2';
-const cacheName='shwann-242-REVISION',files=/*LIST*/[];
+const releaseVersion='2.4.3';
+const cacheName='shwann-243-REVISION',files=/*LIST*/[];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName);await cache.addAll(files);await self.skipWaiting();
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
- const names=await caches.keys();await Promise.all(names.filter(n=>/^shwann-(22|23|241|242)-/.test(n)&&n!==cacheName).map(n=>caches.delete(n)));
+ const names=await caches.keys();await Promise.all(names.filter(n=>/^shwann-(22|23|241|242|243)-/.test(n)&&n!==cacheName).map(n=>caches.delete(n)));
  await self.clients.claim();
 })()));
 self.addEventListener('fetch',event=>{

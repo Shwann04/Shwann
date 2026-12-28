@@ -9,10 +9,10 @@ Object.assign(words,{
  dy:['抖音','Douyin'],red:['小红书','Xiaohongshu'],ks:['快手','Kuaishou'],get:['安装应用','Install'],send:['分享应用','Share'],tools:['常用工具','Tools'],
  resize:['修改尺寸和格式','Resize and convert'],addSub:['照片、视频和音频','Photos, video and audio'],libSub:['查看收藏和本地文件','Saved files and favorites'],
  pair:['电脑和手机共用一个网址','One link for every device'],pairText:['扫码打开，或把安装链接分享给朋友。','Scan the code or share the install link with friends.'],
- notice:['仅处理有权保存的公开作品。本机导入的素材不会上传。','Only save content you have permission to use. Imported files stay on this device.'],
+ notice:['仅处理有权保存的公开作品。本机编辑不上传素材。在线 AI 每次发送前会先确认。','Only save content you have permission to use. Local edits stay here. Online AI asks before each request.'],
  privacyTitle:['数据与网络','Data and network'],details:['仅在解析或下载时把作品链接发送至云端，由云端访问原平台。抖音和快手的下载地址会在服务器内存中短暂复用，最长 90 秒。预览和下载可直接连接原平台，连接失败时可由云端中转下载。无需 API Key。素材库仅保存在当前浏览器或应用内，建议先安装再导入。\n\n链接失效、平台验证或地区限制可能导致解析失败。小于 80 MB 的支持格式可尝试在线保存，其他文件请用原平台允许的方式保存。','Only share links are sent to the cloud for lookup and download. Douyin and Kuaishou media addresses may be reused in server memory for up to 90 seconds. Previews and downloads can load directly from the source, with cloud fallback for failed connections. No API key is needed. Install before importing files. The library is specific to this browser or app.\n\nPlatform restrictions, verification or expired links may affect results. Online saves support compatible files up to 80 MB.'],
  installTitle:['安装 Shwann','Install Shwann'],thisDevice:['当前设备','This device'],chooseDevice:['选择你的设备','Choose your device'],viewing:['安装指引','Setup guide'],
- appType:['云端版 2.4.2','Cloud 2.4.2'],webInstall:['浏览器会安装网页应用，无需另下安装包。','Your browser installs the web app. No separate installer is needed.'],
+ appType:['云端版 2.4.3','Cloud 2.4.3'],webInstall:['浏览器会安装网页应用，无需另下安装包。','Your browser installs the web app. No separate installer is needed.'],
  installHere:['在本机安装','Install here'],deviceGuide:['选择平台查看安装步骤','Select a platform for instructions'],
  winEdge:['用 Edge 打开网址，点地址栏的安装图标。也可在菜单中选择「更多工具」「应用」「将此站点安装为应用」。','Open in Edge and select the install icon in the address bar. Or open More tools, then Apps, then Install this site as an app.'],
  desktopChrome:['用 Chrome 打开网址，在菜单中选择「投放、保存和分享」，再选「将网页安装为应用」。','In Chrome, open Cast, save, and share in the menu and choose Install page as app.'],
@@ -27,7 +27,7 @@ Object.assign(words,{
  direct:['打开媒体','View media'],manual:['无法直接保存，请使用原平台提供的保存功能。','Cannot save this file directly. Use the original platform’s save controls.'],limit:['每次最多提交 10 条链接。','Paste up to 10 links at a time.'],
  limited:['平台限制了此链接的访问。请在原平台查看作品。','This link is restricted. Open it on the original platform.'],missing:['分享页未提供可下载的文件。可以打开原作品，按平台提示保存，再导入素材库。','No downloadable file was available. Open the original, save it if permitted, then import it here.'],
  redBlocked:['小红书暂时没有向云端提供这条笔记。请打开原链接，按平台提示保存，再导入素材库。','Xiaohongshu did not make this note available to the cloud service. Open the original post and import the file after saving it.'],
- timeout:['响应时间过长，请重试或打开原链接。','The request timed out. Try again or open the original post.'],retry:['重试下载','Retry download'],
+ timeout:['响应时间过长，请重试或打开原链接。','The request timed out. Try again or open the original post.'],retryLink:['重试解析','Retry'],retry:['重试下载','Retry download'],
  processing:['正在准备文件…','Preparing file…'],installed:['安装完成，可从主屏幕打开。','Installed. Open from your home screen.'],saveNow:['保存到手机','Save file'],
  chooseFile:['文件已就绪，请选择保存位置。','Your file is ready. Choose where to save it.'],useBrowser:['在微信或其他应用内打开时，请通过菜单选择「在浏览器打开」。','In an in-app browser, choose Open in browser from its menu.']
 });
@@ -57,7 +57,7 @@ function locale(){
  $('theme').ariaLabel=en?'Change theme':'切换主题';$('dismiss').ariaLabel=en?'Close':'关闭';$('share').ariaLabel=t('link');
  document.querySelector('meta[name="theme-color"]').content=dark?'#171625':'#f6f6fc';
  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));document.querySelectorAll('[data-ph]').forEach(el=>el.placeholder=t(el.dataset.ph));
- updateInstallHelp();window.localizeGate?.();
+ updateInstallHelp();window.localizeGate?.();shareForm.paint();
  if(tab==='library')render();
  if(window.shwannDesk){
   const d=window.shwannDesk;
@@ -179,11 +179,14 @@ function install(){
 function expose(c){let a=$('copyarea');if(!a){a=node('input',null,c);a.id='copyarea';a.readOnly=true;a.value=appUrl}a.select()}
 $('install').onclick=$('helpInstall').onclick=install;
 $('send').onclick=guard(async()=>{
- try{if(navigator.share){await navigator.share({title:'Shwann 小帅子 2.4.2',url:appUrl});return}}catch(e){if(e.name==='AbortError')return}
+ try{if(navigator.share){await navigator.share({title:'Shwann 小帅子 2.4.3',url:appUrl});return}}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(appUrl);note(t('copied'))}catch{const c=modal();node('h2',t('send'),c);expose(c)}
 });
-$('paste').onclick=async()=>{try{const value=await navigator.clipboard.readText();if(!value)throw Error();$('share').value=value.slice(0,12000);$('clear').hidden=false;$('share').focus()}catch{$('share').focus();note(t('failedPaste'))}};
-$('share').oninput=()=>$('clear').hidden=!$('share').value;
+async function exportFile(blob,name){
+    const f=new File([blob],name,{type:blob.type});
+    if(navigator.canShare?.({files:[f]})&&navigator.maxTouchPoints>0){try{await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return false;return downloadBlob(blob,name)}return}
+    const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),45000);
+}
 function downloadBlob(blob,name){
  const anchor=document.createElement('a');anchor.href=URL.createObjectURL(blob);anchor.download=name;document.body.appendChild(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(anchor.href),60000)
 }
@@ -260,12 +263,15 @@ async function getFile(url,index,raw,signal){
 function saveButton(host,url,index,raw,preferred=raw){
  const btn=button('down',async()=>{
    if(!navigator.onLine)return note(t('offline'));
-   if(window.permitMedia&&!await window.permitMedia(directMedia(preferred)))return;
-   btn.disabled=true;btn.setAttribute('aria-busy','true');note(t('processing'));
+   if(btn.disabled)return;
+   const session=shareForm.signal;
+   btn.disabled=true;btn.setAttribute('aria-busy','true');
    try{
-     const active=batch;
-     const blob=await getFile(url,index,preferred,cancel?.signal);
-     if(active!==batch||!btn.isConnected)return;
+     if(!window.permitMedia||!await window.permitMedia(directMedia(preferred)))return;
+     if(session?.aborted||!btn.isConnected)return;
+     note(t('processing'));
+     const blob=await getFile(url,index,preferred,session);
+     if(session?.aborted||!btn.isConnected)return;
      if(!blob.size||blob.size>80*1024**2)throw Error();
      const filename='Shwann-'+Date.now()+'.'+(blob.type.split('/')[1]?.replace('jpeg','jpg')||'bin');
      $('toast').hidden=true;
@@ -284,39 +290,9 @@ function saveButton(host,url,index,raw,preferred=raw){
  if(index>=0){delete btn.dataset.t;btn.textContent='';btn.ariaLabel=t('down')+' '+(index+1);const img=node('img',null,btn);img.loading='lazy';img.alt=String(index+1);img.src=raw;btn.insertAdjacentHTML('beforeend',icon('install'))}
  return btn;
 }
-function card(data,url){
- const marked=/\/playwm(?:\/|\?|$)|[?&](?:watermark|wm)=1(?:&|$)/i.test(data.video_url||'');
- window.shwannLog?.('parse',!!(data.video_url||data.image_list?.length));
- const c=node('article',null,$('results'));c.className='card';node('b',data.title||data.platform,c);
- if(marked)node('p',document.documentElement.lang==='en'?'Only a potentially watermarked version is available. Check before saving.':'平台仅提供可能含标识的版本，请预览后决定是否保存。',c);
- if(data.video_url){const v=node('video',null,c);v.controls=true;v.playsInline=true;v.preload='none';v.src=data.direct_video||data.video_url;if(data.cover_url)v.poster=data.cover_url}
- if(data.image_list?.length){const g=node('div',null,c);g.className='pictures';data.image_list.forEach((u,i)=>saveButton(g,url,i,u,data.direct_images?.[i]||u))}
- const row=node('div',null,c);row.className='row';external(row,url,'open');
- if(data.video_url)saveButton(row,url,-1,data.video_url,data.direct_video||data.video_url).className='primary';
-}
-let batch=0,cancel;
-$('links').onreset=()=>{batch++;cancel?.abort();$('results').replaceChildren();$('clear').hidden=true;$('parse').disabled=false;$('parse').textContent=t('parse')};
-$('links').onsubmit=guard(async e=>{
- e.preventDefault();if(window.allowCloud&&!await window.allowCloud())return;if(!navigator.onLine)return note(t('offline'));const items=splitLinks($('share').value);
- if(!items.length)return note(t('invalid'));if(items.length>10)return note(t('limit'));
- const n=++batch;cancel?.abort();cancel=new AbortController();
- $('results').replaceChildren();$('parse').disabled=true;
- try{for(const [i,url] of items.entries()){
-  if(batch!==n)return;
-  $('parse').textContent=(i+1)+' / '+items.length;
-  try{const result=await fetchResult('parse',{url},cancel.signal);if(batch===n)card(result,url)}
-  catch(e){
-   if(batch!==n||['invite','paused'].includes(e.message))return;
-   window.shwannLog?.('parse',false);const c=node('div',null,$('results'));c.className='card';
-   const host=new URL(url).hostname;
-   const source=/(?:^|\.)(?:ies)?douyin\.com$/.test(host)?'dy':/(?:^|\.)(?:xiaohongshu|xhslink|rednote)\.com$/.test(host)?'red':'ks';
-   node('b',t(source),c,source);
-   const message=source==='red'&&['absent','private','redBlocked'].includes(e.message)?'redBlocked':({wait:'waiting',private:'limited',absent:'missing',timeout:'timeout'})[e.message]||'fail';
-   node('p',t(message),c,message);
-   const row=node('div',null,c);row.className='row';
-   external(row,url,'open').className='primary';button('import',()=>$('files').click(),row);
-  }
- }}finally{if(n===batch){$('parse').disabled=false;$('parse').textContent=t('parse')}}
+const shareForm=bindShareForm({
+ authorize:()=>window.allowCloud?.()??false,
+ parse:(url,signal)=>fetchResult('parse',{url},signal)
 });
 window.addEventListener('offline',()=>note(t('offline')));
 document.addEventListener('DOMContentLoaded',()=>{

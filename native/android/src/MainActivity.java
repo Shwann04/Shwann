@@ -15,6 +15,10 @@ import java.util.*;
 import org.json.JSONObject;
 
 public final class MainActivity extends Activity {
+    private static boolean isGalleryPage(Uri uri){
+        String url=uri.toString(), page="https://prompt.qqsrc.com/gallery?seed=5622029109";
+        return url.equals(page) || url.startsWith(page+"&q=") || url.startsWith(page+"&cat=");
+    }
     static final String HOST="appassets.androidplatform.net", START="https://"+HOST+"/index.html";
     static final String UA="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148";
     WebView web; ValueCallback<Uri[]> pending;
@@ -25,6 +29,19 @@ public final class MainActivity extends Activity {
     }
     static boolean valid(Uri u){
        return "https".equals(u.getScheme()) && u.getUserInfo()==null && u.getHost()!=null && u.getPort()==-1;
+    }
+    static boolean modelRequest(Uri uri,String method){
+       if(!valid(uri)||uri.getQuery()!=null||uri.getPath()==null)return false;
+       String host=uri.getHost(),path=uri.getPath(),op;
+       if("tongyi-mai-z-image-turbo.hf.space".equals(host)){
+          if("GET".equals(method)&&path.matches("/gradio_api/file=/tmp/gradio/[a-f0-9]{32,128}/image\\.(png|webp|jpg)"))return true;
+          op="generate";
+       }else if("hugging-apps-qwen-image-2-1-prompt-enhancer.hf.space".equals(host))op="enhance";
+       else if("prithivmlmods-qwen3-vl-outpost.hf.space".equals(host))op="run_router";
+       else return false;
+       String endpoint="/gradio_api/call/"+op;
+       return ("POST".equals(method)||"OPTIONS".equals(method))&&endpoint.equals(path)
+          ||"GET".equals(method)&&path.matches(endpoint+"/[a-f0-9]{32}");
     }
     static boolean mediaHost(String host){
        if("v5-dy-ov-experiment.zjcdn.com".equals(host))return true;
@@ -52,7 +69,10 @@ public final class MainActivity extends Activity {
           @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest req){
               Uri uri=req.getUrl();
               if(!valid(uri))return response(403,"blocked");
-              if(!req.isForMainFrame() && "https://shwann.neighborlyhatch10.chatgpt.site/books/24264.txt".equals(uri.toString()))return null;
+              if(!req.isForMainFrame() && "GET".equals(req.getMethod()) &&
+                 ("https://shwann.neighborlyhatch10.chatgpt.site/books/24264.txt".equals(uri.toString()) ||
+                  "https://api.github.com/repos/Shwann04/Shwann/releases/latest".equals(uri.toString())))return null;
+              if(!req.isForMainFrame() && modelRequest(uri,req.getMethod()))return null;
               if(!HOST.equals(uri.getHost()))return !req.isForMainFrame() && mediaHost(uri.getHost())?null:response(403,"blocked");
               if(!req.getMethod().equals("GET"))return response(405,"method");
               String path=uri.getPath();
@@ -61,14 +81,14 @@ public final class MainActivity extends Activity {
                  if(path==null || !path.matches("/(index\\.html|hub\\.js|hub\\.css|studio\\.css|studio\\.js|pocket\\.js|cut\\.js|cloud\\.css|install\\.png|links\\.js|library\\.js|mobile\\.css|mobile\\.js|parser\\.js|coast\\.svg|mark\\.svg|touch\\.png|icon192\\.png|icon512\\.png|manifest\\.webmanifest)"))return response(404,"missing");
                  String mime=path.endsWith(".html")?"text/html":path.endsWith(".js")?"application/javascript":path.endsWith(".css")?"text/css":path.endsWith(".svg")?"image/svg+xml":path.endsWith(".png")?"image/png":"application/manifest+json";
                  Map<String,String> headers=new HashMap<>();
-                 headers.put("Content-Security-Policy","default-src 'self'; img-src 'self' https: blob: data:; style-src 'self'; media-src https: blob:; connect-src 'self' https://shwann.neighborlyhatch10.chatgpt.site; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
+                 headers.put("Content-Security-Policy","default-src 'self'; img-src 'self' https: blob: data:; style-src 'self'; media-src https: blob:; connect-src 'self' https://tongyi-mai-z-image-turbo.hf.space https://hugging-apps-qwen-image-2-1-prompt-enhancer.hf.space https://prithivmlmods-qwen3-vl-outpost.hf.space https://shwann.neighborlyhatch10.chatgpt.site https://api.github.com/repos/Shwann04/Shwann/releases/latest; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
                  headers.put("Referrer-Policy","no-referrer");
                  return new WebResourceResponse(mime,"UTF-8",200,"OK",headers,getAssets().open(path.substring(1)));
               }catch(Exception ex){return response(502,"failed");}
           }
           @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req){
               Uri u=req.getUrl();if(START.equals(u.buildUpon().fragment(null).build().toString()))return false;
-              if(req.isForMainFrame()&&req.hasGesture()&&valid(u)&&(pageHost(u.getHost())||"https://www.gutenberg.org/ebooks/24264".equals(u.toString())||"https://www.qidian.com/book/1209977/".equals(u.toString())||"https://www.zongheng.com/detail/672340?tabsName=catalogue".equals(u.toString())||("cleverutils.com".equals(u.getHost())&&u.getPath()!=null&&u.getPath().matches("/(image-to-text|remove-background|enhance-photo|upscale-image|colorize-photo|restore-old-photo|noise-reduction|vocal-remover|speech-to-text|audio-converters|video-converters|merge-videos)"))))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}
+              if(req.isForMainFrame()&&req.hasGesture()&&valid(u)&&(pageHost(u.getHost())||isGalleryPage(u)||"https://github.com/Shwann04/Shwann/releases/latest".equals(u.toString())||"https://www.gutenberg.org/ebooks/24264".equals(u.toString())||"https://www.qidian.com/book/1209977/".equals(u.toString())||"https://www.zongheng.com/detail/672340?tabsName=catalogue".equals(u.toString())||("cleverutils.com".equals(u.getHost())&&u.getPath()!=null&&u.getPath().matches("/(image-to-text|remove-background|enhance-photo|upscale-image|colorize-photo|restore-old-photo|noise-reduction|vocal-remover|speech-to-text|audio-converters|video-converters|merge-videos)"))))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}
               return true;
           }
           @Override public void onPageFinished(WebView v,String url){

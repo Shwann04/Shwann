@@ -56,6 +56,15 @@ async function limit(db,id,category,max,seconds,now){
  const r=json({error:'wait'},429);r.headers.set('Retry-After',String(Math.max(1,Math.ceil(((slot+1)*duration-now)/1000))));return r;
 }
 const cleanCode=x=>typeof x==='string'?x.toUpperCase().replace(/[\s-]/g,''):'';
+// Existing 20-digit invitations remain valid until an authenticated rotation.
+// A stored short code verifier is keyed and cannot be checked from a database export alone.
+const validInvitation=code=>/^[A-Z0-9]{6,32}$/.test(code);
+async function inviteVerifier(code,env){
+ const utf8=new TextEncoder();
+ const key=await crypto.subtle.importKey('raw',utf8.encode(env.SHWANN_INVITE_DIGEST),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const mac=await crypto.subtle.sign('HMAC',key,utf8.encode('shwann/invite/v2/'+code));
+ return 'v2.'+Array.from(new Uint8Array(mac),n=>n.toString(16).padStart(2,'0')).join('')
+}
 async function invite(req,db,env,p,id,now,form=false){
  if(p.paused)return json({error:'paused'},503);
  const throttle=await limit(db,id,'invite',8,600,now);
@@ -69,7 +78,10 @@ async function invite(req,db,env,p,id,now,form=false){
   }else data=await input(req);
  }catch{return json({error:'invalid'},400)}
  const code=cleanCode(data.code);
- if(!/^[0-9A-F]{20}$/.test(code)||await fingerprint(code)!==(p.code_hash||env.SHWANN_INVITE_DIGEST)){
+ const expected=p.code_hash||env.SHWANN_INVITE_DIGEST;
+ const valid=expected.startsWith('v2.')?validInvitation(code)&&await inviteVerifier(code,env)===expected:
+   /^[0-9A-F]{20}$/.test(code)&&await fingerprint(code)===expected;
+ if(!valid){
   await countSQL(db,'bad_invite',now).run();
   return json({error:'incorrect'},403);
  }
@@ -99,8 +111,8 @@ async function control(req,db,env,id,now){
   const old=await policy(db);
   if(!Number.isInteger(data.revision)||data.revision!==old.revision)return json({error:'stale'},409);
   const code=cleanCode(data.code);
-  if(op==='rotate'&&!/^[0-9A-F]{20}$/.test(code))return json({error:'invalid'},400);
-  const digest=op==='rotate'?await fingerprint(code):old.code_hash;
+  if(op==='rotate'&&!validInvitation(code))return json({error:'invalid'},400);
+  const digest=op==='rotate'?await inviteVerifier(code,env):old.code_hash;
   const revoke=['lock','open','rotate'].includes(op);
   const locked=op==='open'?0:['lock','rotate'].includes(op)?1:old.locked;
   const paused=op==='pause'?1:op==='resume'?0:old.paused;
@@ -162,5 +174,5 @@ async function secureEndpoint(req,env,path){
 }
 function noticePage(kind,status,android=false){
  const msg=kind==='paused'?'云端服务已暂停，请稍后再试。':'请在下载中心选择对应设备，输入好友邀请码后继续下载。';
- return new Response('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shwann 2.4.2</title><link rel="stylesheet" href="/mobile.css"><body><main class="card"><h1>Shwann · 小帅子</h1><p>'+msg+'</p>'+(android?'<a href="/android">验证并下载安卓版</a> · ':'')+'<a href="/#downloads">打开下载中心</a></main></body></html>',{status,headers:{...sec,'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"}});
+ return new Response('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shwann 2.4.3</title><link rel="stylesheet" href="/mobile.css"><body><main class="card"><h1>Shwann · 小帅子</h1><p>'+msg+'</p>'+(android?'<a href="/android">验证并下载安卓版</a> · ':'')+'<a href="/#downloads">打开下载中心</a></main></body></html>',{status,headers:{...sec,'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"}});
 }

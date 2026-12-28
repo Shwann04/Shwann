@@ -1,6 +1,6 @@
 const packages=/* RELEASES */{};
 Object.assign(words,{
- get:['下载应用','Get app'],installTitle:['下载与安装','Download and install'],appType:['SHWANN　/　2.4.2','SHWANN　/　2.4.2'],
+ get:['下载应用','Get app'],installTitle:['下载与安装','Download and install'],appType:['SHWANN　/　2.4.3','SHWANN　/　2.4.3'],
  installHere:['安装网页版','Install web app'],webChoice:['使用网页版','Use web app'],
  chooseBuild:['其他平台','Other devices'],chooseAll:['选择设备','Choose a device'],installIOS:['添加到主屏幕','Add to Home Screen'],
  otherBuild:['全部版本','All versions'],directDownload:['下载','Download'],
@@ -42,7 +42,7 @@ function guideFor(key,panel){
  if(!f)return panel;
  const block=node('div',null,panel);block.className='download-box';
  const a=node('a',null,block);installerLink(a,key);a.className='primary';
- node('small','2.4.2'+' · '+fileSize(f),block);
+ node('small','2.4.3'+' · '+fileSize(f),block);
  node('p',t(key+'Guide'),block);
  const check=node('details',null,block);node('summary','SHA-256',check);
  node('code',f.name+'\n'+f.sha256,check);

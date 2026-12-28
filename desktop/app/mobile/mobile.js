@@ -90,10 +90,8 @@ async function exportFile(blob,name){
     if(!window.Mobile.finish())throw Error();note(t('done'))}catch(err){window.Mobile.abort();throw err}
   }else{
     const f=new File([blob],name,{type:blob.type});
-    if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')throw e}return}
-    const link=document.createElement('a');link.href=URL.createObjectURL(blob);if(url.startsWith('media/')){
-      link.href=url+'?download';link.target='_self';link.download='';
-    }else link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),45000);
+    if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')throw e;return false}return}
+    const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),45000);
   }
 }
 async function output(keep){

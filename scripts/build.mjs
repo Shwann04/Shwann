@@ -5,14 +5,14 @@ const files={};
 const packages=JSON.parse(fs.readFileSync('releases.json','utf8').replace(/^\uFEFF/,''));
 for(const [os,ext] of Object.entries({windows:'exe',android:'apk',mac:'dmg'})){
  const f=packages[os];
- if(!/^[a-f\d]{64}$/.test(f.sha256)||!Number.isSafeInteger(f.size)||f.size<=0||!/^Shwann-2\.4\.2-[\w-]+\.\w+$/.test(f.name)||!f.name.endsWith('.'+ext))throw Error('Invalid package '+os);
+ if(!/^[a-f\d]{64}$/.test(f.sha256)||!Number.isSafeInteger(f.size)||f.size<=0||!/^Shwann-2\.4\.3-[\w-]+\.\w+$/.test(f.name)||!f.name.endsWith('.'+ext))throw Error('Invalid package '+os);
 }
 // This small signed installer is bundled on the server only. Never include it in FILES or SW.
 const apk=fs.readFileSync('release-files/'+packages.android.name);
 if(apk.length!==packages.android.size||createHash('sha256').update(apk).digest('hex')!==packages.android.sha256)throw Error('Android manifest mismatch');
 const releaseSource=fs.readFileSync('worker/releases.js','utf8').replace("/* PRIVATE_APK */''",()=>JSON.stringify(apk.toString('base64')));
 const addPackages=s=>s.replace('/* RELEASES */{}',()=>JSON.stringify(packages));
-for(const name of ['home.html','home.js','home.css','hub.js','hub.css','android.css','folder.webp','folder-legacy.jpg','Shwann-2.4-cover.webp','Shwann-2.4-wide.jpg','Shwann-2.4-poster.webp','Shwann-2.3-wide.webp','Shwann-2.3-poster.webp','Shwann-2.3.pdf','index.html','admin.html','admin.js','admin.css','gate.js','gate.css','coast.svg','mark.svg','mobile.css','cloud.css','links.js','mobile.js','library.js','cut.js','pocket.js','studio.js','studio.css','icon192.png','icon512.png','touch.png','install.png','manifest.webmanifest','sw.js']){
+for(const name of ['home.html','home.js','home.css','hub.js','hub.css','android.css','folder.webp','gallery.webp','folder-legacy.jpg','Shwann-2.4-cover.webp','Shwann-2.4-wide.jpg','Shwann-2.4-poster.webp','Shwann-2.3-wide.webp','Shwann-2.3-poster.webp','Shwann-2.3.pdf','index.html','admin.html','admin.js','admin.css','gate.js','gate.css','coast.svg','mark.svg','mobile.css','cloud.css','links.js','mobile.js','library.js','cut.js','pocket.js','studio.js','studio.css','icon192.png','icon512.png','touch.png','install.png','manifest.webmanifest','sw.js']){
  const suffix=name.split('.').at(-1);
  const data=fs.readFileSync('client/'+name),binary=['png','jpg','webp','pdf'].includes(suffix);
  files['/'+name]=[types[suffix],binary?data.toString('base64'):data.toString('utf8').replace(/^\uFEFF/,'').replace(/\r\n/g,'\n'),binary];
@@ -29,11 +29,15 @@ files['/home.js'][1]=addPackages(files['/home.js'][1].replace('/* PLATFORM */',(
 const access=fs.readFileSync('client/access.js','utf8').replace(/\r\n/g,'\n');
 for(const name of ['/gate.js','/home.js'])files[name][1]=files[name][1].replace('/* READ ACCESS */',()=>access);
 for(const name of ['/studio.css','/mobile.css','/cloud.css'])files[name][1]=files[name][1].replaceAll('url(coast.svg)','url(/coast.svg)');
+const gallery=fs.readFileSync('client/gallery.js','utf8').replace(/\r\n/g,'\n');
+files['/hub.js'][1]=files['/hub.js'][1].replace('// GALLERY_MODULE',()=>gallery);
+files['/hub.js'][1]=files['/hub.js'][1].replace('// AI_MODULE',()=>fs.readFileSync('client/ai.js','utf8').replace('// AI_ONLINE_MODULE',()=>fs.readFileSync('client/ai-online.js','utf8')).replace(/\r\n/g,'\n'));
 const hash=createHash('sha256').update(JSON.stringify(files)).digest('hex').slice(0,14);
+files['/hub.js'][1]=files['/hub.js'][1].replace("'/gallery.webp'", "'/assets/"+hash+"/gallery.webp'");
 // Old PWA clients fetch fresh HTML but cache scripts by pathname. Give each
 // release its own asset paths, retaining the original paths for existing pages.
 const aliases={};
-for(const name of ['home.js','home.css','hub.js','hub.css','folder-legacy.jpg','gate.js','gate.css','mobile.js','cloud.css','mobile.css','library.js','cut.js','pocket.js','studio.js','studio.css','links.js']){
+for(const name of ['home.js','home.css','hub.js','hub.css','gallery.webp','folder-legacy.jpg','gate.js','gate.css','mobile.js','cloud.css','mobile.css','library.js','cut.js','pocket.js','studio.js','studio.css','links.js']){
  const path='/'+name,versioned='/assets/'+hash+path;
  aliases[versioned]=path;
  for(const html of ['/index.html','/home.html'])files[html][1]=files[html][1].replaceAll('"'+path+'"','"'+versioned+'"');
@@ -44,4 +48,4 @@ fs.mkdirSync('dist/server',{recursive:true});fs.mkdirSync('dist/.openai',{recurs
 fs.copyFileSync('.openai/hosting.json','dist/.openai/hosting.json');
 fs.cpSync('drizzle','dist/drizzle',{recursive:true});
 fs.writeFileSync('dist/server/index.js',worker+'\n'+fs.readFileSync('worker/security.js','utf8')+'\n'+addPackages(releaseSource)+'\n'+fs.readFileSync('worker/android.js','utf8'));
-console.log('Shwann 2.4.2',hash,Buffer.byteLength(worker));
+console.log('Shwann 2.4.3',hash,Buffer.byteLength(worker));

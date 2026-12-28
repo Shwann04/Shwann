@@ -14,3 +14,7 @@
 [发行附件](https://github.com/Shwann04/Shwann/releases)提供 FFmpeg [上游提交 bf1b838f2a](https://github.com/FFmpeg/FFmpeg/commit/bf1b838f2ab88b4f8fd83443325c782ea0e0f7fa) 的源码、pygame 源码和 `Third-Party-Notices.zip`。这些文件供核对依赖和许可，普通安装不需要逐一下载。FFmpeg 归档为上游源码，第三方构建所用的外部库见构建配置。
 
 第三方平台、用户导入的素材以及其他权利人的图形、商标不因本项目的源码许可而获得额外授权。
+
+## 在线 AI 服务
+
+用户可选择在确认后直接访问 Hugging Face Spaces 上的 [Z-Image Turbo](https://huggingface.co/spaces/Tongyi-MAI/Z-Image-Turbo)、[Qwen Image Prompt Enhancer](https://huggingface.co/spaces/hugging-apps/qwen-image-2-1-prompt-enhancer) 及 [Qwen3-VL Outpost](https://huggingface.co/spaces/prithivMLmods/Qwen3-VL-Outpost)。服务提供者的条款、可用性和配额适用。这些模型的权重未随安装包分发。

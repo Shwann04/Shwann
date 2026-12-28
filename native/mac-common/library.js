@@ -48,11 +48,20 @@ const photoTools=(()=>{
 })();
 photoTools.setup();
 function paint(){photoTools.draw()}
-$('source').onchange=guard(async e=>{const f=e.target.files[0];if(!f)return;const img=new Image(),url=URL.createObjectURL(f);try{img.src=url;await img.decode();photo=img;photoTools.reset();rotation=0;flipped=false;paint()}finally{URL.revokeObjectURL(url);e.target.value=''}});
+async function loadPhoto(file){
+ const img=new Image(),url=URL.createObjectURL(file);
+ try{
+  img.src=url;await img.decode();photo=img;
+  photoTools.reset();rotation=0;flipped=false;paint()
+ }finally{URL.revokeObjectURL(url)}
+}
+$('source').onchange=guard(async e=>{
+ const f=e.target.files[0];e.target.value='';
+ if(f)await loadPhoto(f)
+});
 $('pixels').onchange=$('format').onchange=paint;
 $('quality').oninput=e=>$('qval').textContent=e.target.value+'%';
 $('rotate').onclick=()=>{rotation=(rotation+90)%360;paint()};$('flip').onclick=()=>{flipped=!flipped;paint()};
-
 async function output(keep){
   if(!photo)return note(t('pick'));
   const fmt=$('format').value.toLowerCase(),mime='image/'+fmt,blob=await new Promise(resolve=>$('preview').toBlob(resolve,mime,Number($('quality').value)/100));
@@ -63,96 +72,128 @@ async function output(keep){
 }
 $('export').onclick=guard(()=>output(false));$('keep').onclick=guard(()=>output(true));
 function database(){return new Promise((resolve,reject)=>{const r=indexedDB.open('shwann-mobile',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>resolve(r.result);r.onerror=reject})}
+async function db(method,...args){
+ const vault=typeof Pocket!=='undefined'&&Pocket.user;
+ const guest=typeof nativeGuestFiles==='function'?nativeGuestFiles:browserDB;
+ const result=await (vault?Pocket.files(method,...args):guest(method,...args));
+ if(method==='add'||method==='delete')window.shwannLog?.(method==='add'?'save':'delete');
+ return result;
+}
 async function browserDB(method,...args){
  const d=await database();try{return await new Promise((resolve,reject)=>{const tx=d.transaction('files',method==='getAll'?'readonly':'readwrite'),r=tx.objectStore('files')[method](...args);tx.oncomplete=()=>resolve(r.result);tx.onabort=tx.onerror=reject})}finally{d.close()}
 }
 async function storeFile(file,name){if(file.size>80*1024**2)throw Error();return db('add',{name,blob:file,fav:false})}
 $('add').onclick=$('add2').onclick=()=>$('files').click();
+const libraryText=(zh,eng)=>en?eng:zh;
+let importing=false;
+window.addEventListener('hashchange',()=>{
+ const report=$('importReport');
+ if(report&&location.hash!=='#library')report.hidden=true
+});
 $('files').onchange=guard(async e=>{
- const files=[...e.target.files];e.target.value='';let count=0;
- for(const f of files){if(f.size<=80*1024**2 && /^(image|audio|video)\//.test(f.type)){await storeFile(f,f.name);count++}}
- if(location.hash!=='#library')location.hash='library';else go('library');note(t('done')+' '+count+'/'+files.length+(count!==files.length?' · '+t('tooBig'):''));
+ const field=e.target,files=Array.from(field.files),entry=location.hash,owner=Pocket.user;
+ field.value='';
+ if(!files.length||importing)return;
+ let count=0,large=0,invalid=0,failed=0;
+ importing=field.disabled=true;
+ try{
+  for(const [i,f] of files.entries()){
+   if(Pocket.user!==owner)return;
+   if(!f.size||!/^(image|audio|video)\//.test(f.type)){invalid++;continue}
+   if(f.size>80*1024**2){large++;continue}
+   if(files.length>1)note(libraryText('正在导入 ','Importing ')+(i+1)+' / '+files.length);
+   try{await storeFile(f,f.name);count++}
+   catch(err){
+    failed++;
+    if(err.name==='QuotaExceededError'){failed+=files.length-i-1;break}
+   }
+  }
+ }finally{importing=field.disabled=false}
+ if(Pocket.user!==owner)return;
+ const notes=[libraryText('已导入 ','Imported ')+count+' / '+files.length];
+ if(large)notes.push(libraryText('超过 80 MB','Over 80 MB')+' × '+large);
+ if(invalid)notes.push(libraryText('空文件或格式不支持','Empty or unsupported')+' × '+invalid);
+ if(failed)notes.push(libraryText('未能保存，请检查可用空间','Check available storage')+' × '+failed);
+ const message=notes.join(' · ');
+ if(!count||location.hash!==entry){note(message);return}
+ window.shwannDesk.clearFilters();
+ let report=$('importReport');
+ if(!report){
+  report=node('div',null,$('library'));report.id='importReport';report.setAttribute('role','status');
+  $('library').firstElementChild.after(report)
+ }
+ report.replaceChildren();report.hidden=false;
+ node('span',message,report);
+ const dismiss=node('button','×',report);
+ dismiss.setAttribute('aria-label',libraryText('关闭导入结果','Dismiss import summary'));
+ dismiss.onclick=()=>{report.hidden=true};
+ $('toast').hidden=true;
+ if(location.hash!=='#library')location.hash='library';else go('library')
 });
 function preview(item,host,small=false){
- let type=item.blob.type.split('/')[0];if(small&&type==='audio'){node('i','♫',host);return}
- const el=node(type==='image'?'img':type,null,host),url=URL.createObjectURL(item.blob);el.src=url;if(type==='video'||type==='audio'){el.controls=!small;el.playsInline=true;el.preload='metadata'}
- if(small)urls.push(url);else currentFile=url;
+ const type=item.blob.type.split('/')[0];
+ if(small&&type==='audio'){node('i','♫',host);return}
+ const player=node(type==='image'?'img':type,null,host);
+ if(type==='image'){player.alt=small?'':item.name;player.decoding='async';if(small)player.loading='lazy'}
+ else{player.controls=!small;player.playsInline=true;player.preload='metadata'}
+ if(small&&previewObserver){previewFiles.set(player,item.blob);previewObserver.observe(player)}
+ else{
+  const url=URL.createObjectURL(item.blob);player.src=url;
+  if(small)urls.push(url);else currentFile=url
+ }
 }
+// Bound the number of open media resources while scrolling through a large library.
+const previewFiles=new WeakMap();
+const previewObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+ for(const {target, isIntersecting} of entries){
+  if(!target.isConnected)continue;
+  const old=target.getAttribute('src');
+  if(isIntersecting&&!old){
+   const url=URL.createObjectURL(previewFiles.get(target));
+   urls.push(url);target.src=url
+  }else if(!isIntersecting&&old){
+   target.removeAttribute('src');if(target.tagName==='VIDEO')target.load();
+   URL.revokeObjectURL(old);const i=urls.indexOf(old);if(i>=0)urls.splice(i,1)
+  }
+ }
+},{rootMargin:'300px'}):null;
 async function openFile(item){
- if(item.disk)item.blob=await Pocket.blob(item);
- const c=modal();node('h2',item.name,c);preview(item,c);node('p',(item.blob.size/1048576).toFixed(2)+' MB',c);
- button(item.fav?'unfav':'favorite',async()=>{item.fav=!item.fav;await db('put',item);$('detail').close();if(tab==='library')render();else if(window.shwannDesk?.current==='album')window.shwannDesk.route('album')},c);
- button('down',()=>exportFile(item.blob,item.name),c);
- button('delete',async()=>{if(confirm(t('confirm'))){await db('delete',item.id);$('detail').close();if(tab==='library')render();else if(window.shwannDesk?.current==='album')window.shwannDesk.route('album')}},c);
+ const owner=Pocket.user;
+ const blob=await Pocket.blob(item);
+ if(owner!==Pocket.user)return;
+ const c=modal(),box=node('div',null,c);box.className='mediaSheet';
+ node('h2',item.name,box);preview({...item,blob},box);
+ const type=blob.type.split('/')[0],tool=type==='image'?'edit':type==='video'?'clip':'audio';
+ const size=blob.size<1048576?Math.ceil(blob.size/1024)+' KB':(blob.size/1048576).toFixed(2)+' MB';
+ node('p',size+' · '+blob.type,box);
+ const edit=node('button',window.shwannDesk.label(tool),box);edit.className='primary editMedia';
+ edit.onclick=guard(async()=>{
+  if(edit.disabled||Pocket.user!==owner)return;
+  edit.disabled=true;
+  try{
+   if(tool==='edit')await loadPhoto(blob);
+   if(!box.isConnected||!$('detail').open||owner!==Pocket.user)return;
+   $('detail').close();
+   window.shwannDesk.editItem(tool,blob,item.name)
+  }finally{edit.disabled=false}
+ });
+ const actions=node('div',null,box);actions.className='mediaActions';
+ button(item.fav?'unfav':'favorite',async()=>{
+  await db('put',{...item,fav:!item.fav});
+  $('detail').close();if(tab==='library')render();else if(window.shwannDesk.current==='album')window.shwannDesk.route('album')
+ },actions);
+ button('down',()=>exportFile(blob,item.name),actions);
+ button('delete',async()=>{
+  if(!confirm(t('confirm')))return;
+  await db('delete',item.id);$('detail').close();
+  if(tab==='library')render();else if(window.shwannDesk.current==='album')window.shwannDesk.route('album')
+ },actions).className='removeMedia'
 }
 let gen=0;
 const render=guard(async()=>{
- const n=++gen,list=(await db('getAll')).reverse().filter(f=>(!star||f.fav)&&f.name.toLowerCase().includes($('query').value.toLowerCase()));
+ const n=++gen,list=(await db('getAll')).reverse();
  if(n!==gen||tab!=='library')return;
- urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('grid').replaceChildren();if(!list.length)node('p',t('none'),$('grid'));
- list.forEach(item=>{const b=node('button',null,$('grid'));if(item.disk)node('i',item.type.startsWith('image')?'▧':'▷',b);else preview(item,b,true);node('span',(item.fav?'★ ':'')+item.name,b);b.onclick=()=>openFile(item)});
+ window.shwannDesk.showLibrary(list)
 });
-$('query').oninput=render;$('fav').onclick=()=>{star=!star;$('fav').classList.toggle('on',star);render()};
-
-// Some iOS file origins do not permit IndexedDB. Never drop already saved records on a failed read.
-let fileDB=null,mutateFiles=Promise.resolve();
-const onDisk=(key,value)=>sendMessage('file',value===undefined?{key}:{key,value});
-async function fileIndex(){
- const raw=await onDisk('index');
- const rows=JSON.parse(raw||'[]');
- if(!Array.isArray(rows))throw Error('invalid list');
- return rows;
-}
-async function fileOperation(method,item){
- const rows=await fileIndex();
- if(method==='getAll')return rows.map(x=>({...x,disk:true,blob:{type:x.type,size:x.size}}));
- if(method==='add'){
-   const id=Date.now().toString(36)+Math.random().toString(36).slice(2);
-   const {name,fav,blob}=item;
-   if(!/^(image|audio|video)\//.test(blob.type))throw Error('type');
-   await onDisk(id,await readB64(blob));
-   rows.push({name,fav,id,size:blob.size,type:blob.type});
-   try{await onDisk('index',JSON.stringify(rows))}catch(err){await onDisk(id,'');throw err}
-   return id;
- }
- const index=rows.findIndex(r=>r.id===(method==='delete'?item:item.id));
- if(index<0)throw Error('Missing item');
- if(method==='delete')rows.splice(index,1);
- else if(method==='put')rows[index].fav=!!item.fav;
- else throw Error('Invalid action');
- await onDisk('index',JSON.stringify(rows));
- if(method==='delete')await onDisk(item,'');
-}
-async function db(method,...args){
- const vault=typeof Pocket!=='undefined'&&Pocket.user;
- const result=await (vault?Pocket.files(method,...args):guestFiles(method,...args));
- if(method==='add'||method==='delete')window.shwannLog?.(method==='add'?'save':'delete');
- return result;
-}
-async function guestFiles(method,...a){
- if(isDroid)return browserDB(method,...a);
- if(fileDB===null){
-   fileDB=(async()=>{
-     try{
-       if(await onDisk('index'))return true;
-     }catch{}
-     try{
-       const probe=await database();probe.close();return false;
-     }catch{return true}
-   })();
- }
- if(!await fileDB)return browserDB(method,...a);
- const op=mutateFiles.then(()=>fileOperation(method,...a));mutateFiles=op.catch(()=>{});return op;
-}
-async function readLocalBlob(item){
- const encoded=await onDisk(item.id);
- if(!encoded)throw Error('not found');
- const pieces=[];
- for(let i=0;i<encoded.length;i+=262144){
-   const s=atob(encoded.slice(i,i+262144));
-   const bytes=new Uint8Array(s.length);
-   for(let j=0;j<s.length;j++)bytes[j]=s.charCodeAt(j);
-   pieces.push(bytes);
- }
- return new Blob(pieces,{type:item.type});
-}
+$('query').oninput=()=>window.shwannDesk.filterLibrary();
+$('fav').onclick=()=>{star=!star;window.shwannDesk.filterLibrary()};

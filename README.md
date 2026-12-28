@@ -1,4 +1,4 @@
-# Shwann 小帅子 2.4.2
+# Shwann 小帅子 2.4.3
 
 **把喜欢的，留在手边。** 手机和电脑都能整理影视素材、阅读电子书、创作图文卡片。
 
@@ -8,7 +8,12 @@
 
 **2.4 高清素材**　[横版封面](docs/media/Shwann-2.4-wide.png) · [竖版海报](docs/media/Shwann-2.4-poster.png) · [透明插画](docs/media/Shwann-2.4-cover.png)
 
-## 2.4.2 更新
+## 2.4.3 更新
+
+安卓、Windows、macOS 和[网页版](https://shwann.neighborlyhatch10.chatgpt.site/app#ai)现在都能在「创意」中使用 AI 生图、提示词优化和图片反推。打开提示词画廊可直接带入文字，生成结果能下载或继续做成卡片。本机创作历史保留最近 30 条，随工作区备份导出，请保管好明文备份。
+
+在线 AI 由设备直连 Hugging Face Spaces，无需填写 API Key 或连接另一台电脑。每次确认后才向所示第三方发送提示词和参数，图片反推发送缩小的图片及描述指令。第三方可能保存请求或生成文件，请勿提交私密内容。使用受服务可用性、网络和免费额度限制，优化可能输出英文，反推描述需自行核对。独立离线 HTML 提供模板、画面色彩分析和历史管理。另有可选的[本地模型工作站](local-ai/README.md)。
+
 
 电脑使用侧栏，手机使用底部导航。按 Ctrl + K 或点击搜索可查找工具、图书和卡片。选中书中文字即可摘录成卡，支持多行排版、撤销、重做和导出。拼图与短片重排照片时保留设置。
 
@@ -18,11 +23,11 @@
 
 保留原安装和浏览器站点数据。升级前在「我的」导出备份，原素材库另行保存。新版能读取 2.4 的书架、草稿和备份文件。两端合并相同版本的书籍时，保留本机阅读进度，补入另一端的书签。换设备仍需手动导出和合并。
 
-## 2.4.2 的五个入口
+## 2.4.3 的五个入口
 
 - **[影视](https://shwann.neighborlyhatch10.chatgpt.site/app#start)** 保留创作工坊和公开作品解析。抖音图集优先保存已预览的版本，不主动改用单独的下载图。不会擦除画面里已有的作者署名。
 - **[书籍](https://shwann.neighborlyhatch10.chatgpt.site/app#books)** 在本机导入 20 MB 以内的 TXT 或未加密 EPUB 正文。可加书签、搜索正文、调节行距、切换夜读和续读。左右滑动或用方向键切换章节。有匹配本机语音的浏览器可朗读。相同书名及作者的新版本若完整保留原章节，可追加新章。
-- **[创意](https://shwann.neighborlyhatch10.chatgpt.site/app#create)** 写一段感想，选照片或风景配色，导出 4∶5、1∶1、9∶16 或 16∶9 PNG。切换作品时，未完成的编辑会保留在草稿箱。
+- **[AI 创作中心](https://shwann.neighborlyhatch10.chatgpt.site/app#create)** 用提示词生成图片，也可以写一段感想，选照片或风景配色，导出 4∶5、1∶1、9∶16 或 16∶9 PNG。切换作品时，未完成的编辑会保留在草稿箱。
 - **[收藏](https://shwann.neighborlyhatch10.chatgpt.site/app#saved)** 搜索作品和书签，继续编辑或导出。误删的卡片和草稿可在回收站恢复，清空后无法撤销。原素材库仍可独立使用。
 - **[我的](https://shwann.neighborlyhatch10.chatgpt.site/app#me)** 查看保存状态、草稿数和备份日期，调整阅读偏好，导出或合并本地书架、书签和卡片。回收站不计入备份。备份是明文 JSON，需妥善保管。设备之间手动迁移，影视素材另行保存。
 
@@ -56,13 +61,13 @@
 
 | 平台 | 版本 | 安装与使用 |
 | --- | --- | --- |
-| Windows 10 / 11 x64 | 2.4.2 | 运行 EXE，选择安装目录。首次启动时设置本地管理员密码。 |
-| Android 10 及以上 | 2.4.2 | 在系统浏览器下载 APK，用系统安装器打开。可独立运行。 |
-| macOS 11 及以上 | 2.4.2 测试版 | 打开通用 DMG，把 Shwann 拖入「应用程序」。支持 Apple 芯片和 Intel 架构。 |
-| iPhone / iPad | 网页版 2.4.2 | 用 Safari 打开[工作台](https://shwann.neighborlyhatch10.chatgpt.site/app)，选择「分享 → 添加到主屏幕」。 |
-| HarmonyOS | 网页版 2.4.2 | 用系统浏览器打开创作工坊，按浏览器菜单提示添加到桌面。 |
+| Windows 10 / 11 x64 | 2.4.3 | 运行 EXE，选择安装目录。首次启动时设置本地管理员密码。 |
+| Android 10 及以上 | 2.4.3 | 在系统浏览器下载 APK，用系统安装器打开。可独立运行。 |
+| macOS 11 及以上 | 2.4.3 测试版 | 打开通用 DMG，把 Shwann 拖入「应用程序」。支持 Apple 芯片和 Intel 架构。 |
+| iPhone / iPad | 网页版 2.4.3 | 用 Safari 打开[工作台](https://shwann.neighborlyhatch10.chatgpt.site/app)，选择「分享 → 添加到主屏幕」。 |
+| HarmonyOS | 网页版 2.4.3 | 用系统浏览器打开创作工坊，按浏览器菜单提示添加到桌面。 |
 
-[官网的云端解析和下载](https://shwann.neighborlyhatch10.chatgpt.site/#downloads)按站点设置验证邀请码。使用云端解析无需自行配置第三方 API Key。小红书等平台可能限制云端请求，解析结果取决于原平台的访问条件。
+[官网的在线 AI 入口、云端解析和下载](https://shwann.neighborlyhatch10.chatgpt.site/#downloads)按站点设置验证邀请码。使用云端解析无需自行配置第三方 API Key。小红书等平台可能限制云端请求，解析结果取决于原平台的访问条件。
 
 Windows 安装包尚未做发布者签名。macOS 测试版未经 Apple 公证，尚未在 Mac 真机验证启动。下载后可对照[版本清单](releases.json)核对 SHA-256。遇到系统拦截时可使用网页版。
 

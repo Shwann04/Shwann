@@ -291,6 +291,7 @@ export default {
     const [mime,data,b64]=FILES[key];
     const headers={...sec,'Content-Type':mime,'Cache-Control':key.startsWith('/admin')?'private, no-store':'no-cache',
       'Content-Security-Policy':"default-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://v5-dy-ov-experiment.zjcdn.com https://*.douyinvod.com https://*.douyinpic.com https://*.kwimgs.com https://*.yximgs.com; object-src 'none'; base-uri 'none'; frame-src 'none'; frame-ancestors 'none'; form-action 'self'"};
+    if(key==='/index.html')headers['Content-Security-Policy']=headers['Content-Security-Policy'].replace("connect-src 'self'", "connect-src 'self' https://tongyi-mai-z-image-turbo.hf.space https://hugging-apps-qwen-image-2-1-prompt-enhancer.hf.space https://prithivmlmods-qwen3-vl-outpost.hf.space");
     if(ASSET_PATHS[path])headers['Cache-Control']='public, max-age=31536000, immutable';
     if(key.startsWith('/Shwann-')){
       headers['Content-Disposition']='inline; filename="'+key.slice(1)+'"';

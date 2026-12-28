@@ -157,7 +157,7 @@ const ShwannMedia=(()=>{
  }
  // Video and audio rendering is local and real time. Suspend instead of exporting a truncated file.
  async function record({c,v,ac,draw,signal,progress,start=0,dur,mute=false,rate=1,sound=false,gain=1}){
-  let stream,rec,timeout,frame,failed,watchdog;
+  let stream,rec,timeout,frame,failed,watchdog,onAbort;
   const chunks=[];let bytes=0;
   try{
    if(sound)stream=new MediaStream();
@@ -192,6 +192,8 @@ const ShwannMedia=(()=>{
       else frame=requestAnimationFrame(step);
      }catch(e){reject(e)}
     }
+    onAbort=()=>reject(Error('cancel'));
+    signal.addEventListener('abort',onAbort,{once:true});
     watchdog=setTimeout(()=>reject(Error('format')),dur/rate*1000+12000);
     step();
    });
@@ -200,6 +202,7 @@ const ShwannMedia=(()=>{
    const mime=(chunks[0].type||rec.mimeType).split(';')[0];
    return new Blob(chunks,{type:mime});
   }finally{
+   if(onAbort)signal.removeEventListener('abort',onAbort);
    if(frame)cancelAnimationFrame(frame);clearTimeout(timeout);clearTimeout(watchdog);
    if(rec&&rec.state!=='inactive')rec.stop();
    if(v)v.pause();if(stream)stream.getTracks().forEach(t=>t.stop());

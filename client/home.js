@@ -35,14 +35,14 @@ const getName=k=>k==='harmony'?t('打开鸿蒙工作台','Open web studio'):k===
 function translate(){
  document.documentElement.lang=t('zh-CN','en');
  if(artwork)artwork.alt=t('紫色文件夹里装着一本书、日落视频、海浪照片和一支创作笔','A book, sunset video, beach print and stylus inside a lilac folder');
- document.title=t('Shwann 小帅子 2.4.2 · 影视、阅读与自由创意','Shwann 2.4.2 · Media, books and creative cards');
+ document.title=t('Shwann 小帅子 2.4.3 · 影视、阅读与 AI 创作','Shwann 2.4.3 · Media, books and AI Studio');
  for(const [el,zh] of labels)el.textContent=t(zh,el.dataset.en);
  const androidLink=t('/android','/android?lang=en');
  for(const a of document.querySelectorAll('[data-device="android"]'))a.href=androidLink;
  if(device==='android')$('get').href=androidLink;
  if(device==='harmony')$('get').href='/app#studio';
  $('ctaText').textContent=external?t('在浏览器打开','Open in browser'):getName(device);
- $('auto').textContent=external?t('微信 / QQ 等内置浏览器','In-app browser'):device==='harmony'?t('HarmonyOS · 在浏览器菜单中添加到桌面','HarmonyOS · Add this page to your home screen'):isFile(device)?'v2.4.2  ·  '+ext[device]+'  ·  '+(files[device].size>=1048576?(files[device].size/1048576).toFixed(1)+' MB':Math.round(files[device].size/1024)+' KB'):device==='ios'?'Safari  ·  '+t('网页应用','Web app'):t('适用于手机和电脑','Mobile and desktop');
+ $('auto').textContent=external?t('微信 / QQ 等内置浏览器','In-app browser'):device==='harmony'?t('HarmonyOS · 在浏览器菜单中添加到桌面','HarmonyOS · Add this page to your home screen'):isFile(device)?'v2.4.3  ·  '+ext[device]+'  ·  '+(files[device].size>=1048576?(files[device].size/1048576).toFixed(1)+' MB':Math.round(files[device].size/1024)+' KB'):device==='ios'?'Safari  ·  '+t('网页应用','Web app'):t('适用于手机和电脑','Mobile and desktop');
 }
 $('lang').onclick=()=>{en=!en;translate();try{localStorage.setItem('shwann-mobile-lang',t('zh','en'))}catch{}};
 translate();

@@ -28,11 +28,11 @@ for(const path of ['/', '/app','/app/','/index.html']){
  for(const [,raw] of page.matchAll(/(?:src|href)="([^"]+)"/g)){
   if(raw.startsWith('#i-'))continue;
   const link=new URL(raw,url+path);
-  if(link.href==='https://github.com/Shwann04/Shwann/releases/tag/v2.4.2')continue;
+  if(link.href==='https://github.com/Shwann04/Shwann/releases/tag/v2.4.3')continue;
   assert.equal(link.origin,url);assert.equal((await req(link.pathname)).status,200,link.pathname);
   if(link.hash){
    const dest=await (await req(link.pathname)).text();
-   if(link.pathname==='/app'&&['#books','#create','#saved','#me'].includes(link.hash)){
+   if(link.pathname==='/app'&&['#books','#create','#ai','#saved','#me'].includes(link.hash)){
     const router=await (await req('/hub.js')).text();
     assert(dest.includes('/hub.js"')&&router.includes("'"+link.hash+"'"),raw);
    }else assert(dest.includes('id="'+link.hash.slice(1)+'"'),raw);

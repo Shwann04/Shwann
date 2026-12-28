@@ -183,10 +183,10 @@ export function createStudio(host){
   function menu(){
     const group=(heading,keys)=>'<div class="group"><small>'+heading+'</small>'+keys.filter(visible).map(k=>
       '<button data-go="'+k+'" class="rail-link '+(k===page?'on':'')+'">'+icon(k)+labels[k]+(k==='jobs'?'<span id="job-count" hidden></span>':'')+'</button>').join('')+'</div>';
-    rail.innerHTML='<button class="logo" data-go="home"><img src="/mark.svg" alt=""><b>Shwann<small>小帅子　/　2.4.2</small></b></button>'+
+    rail.innerHTML='<button class="logo" data-go="home"><img src="/mark.svg" alt=""><b>Shwann<small>小帅子　/　2.4.3</small></b></button>'+
       '<div class="switchRooms">'+rooms.map(roomButton).join('')+'</div>'+
       group('工作区',['home','library','jobs','history'])+group('创作工具',['link','image','video','audio','collage','code'])+group('我的空间',['space','duo','couple'])+
-      '<div class="railfoot"><i></i> 本地工作区 <span>v2.4.2</span></div>';
+      '<div class="railfoot"><i></i> 本地工作区 <span>v2.4.3</span></div>';
     counter();
   }
   function counter(){
@@ -283,7 +283,7 @@ export function createStudio(host){
   }
   function home(){
     const h=new Date().getHours(),greet=h<6?'夜深了':h<12?'早上好':h<18?'下午好':'晚上好';
-    pane.innerHTML='<div class="hero"><small>SHWANN　 /　 STUDIO 2.4.2</small><h2>'+greet+'，'+esc(user.name)+'</h2>'+
+    pane.innerHTML='<div class="hero"><small>SHWANN　 /　 STUDIO 2.4.3</small><h2>'+greet+'，'+esc(user.name)+'</h2>'+
       (visible('link')?'<p>直接粘贴分享文案，支持批量解析，无需 API Key。</p><form id="hero-form">'+icon('link')+'<input id="hero-url" placeholder="抖音、小红书、快手分享链接" aria-label="分享链接"><button class="primary">解析链接 '+icon('arrow')+'</button></form>':'<p>从本地素材开始，完成今天的创作。</p>'+nav('jobs','添加素材','primary'))+
       '</div><div class="rowhead"><h3>常用工具</h3><button class="quiet" id="pin-tools">'+icon('settings')+' 自定义</button></div><div id="shortcuts"></div>'+
       '<div class="rowhead"><h3>最近素材</h3>'+nav('library','查看全部 →','quiet')+'</div><div id="recent" class="grid-v"></div>'+

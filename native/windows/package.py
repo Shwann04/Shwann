@@ -2,7 +2,7 @@ from pathlib import Path
 import shutil,zipfile,hashlib,re
 src=Path('../../desktop').resolve()
 Path('../releases').mkdir(exist_ok=True)
-shutil.copyfile('../../release-files/Shwann-2.4.2-Android.apk','lan/Shwann.apk')
+shutil.copyfile('../../release-files/Shwann-2.4.3-Android.apk','lan/Shwann.apk')
 mobile=['hub.js','hub.css','mark.svg','coast.svg','index.html','mobile.js','mobile.css','parser.js','touch.png','icon192.png','icon512.png','manifest.webmanifest','sw.js']
 with zipfile.ZipFile('payload.zip','w',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
  for name in ['manage.py','Backup.bat','Restore.bat']:
@@ -23,7 +23,7 @@ with zipfile.ZipFile('payload.zip','w',zipfile.ZIP_DEFLATED,compresslevel=5) as 
   if name.endswith('.py'):compile(t,name,'exec')
   if name=='index.html': t=re.sub(r'<details>\s*<summary data-i18n="mcpSummary".*?</details>','',t,flags=re.S)
   z.writestr('app/'+name,t.encode('utf8'))
- z.writestr('share-edition','Shwann/小帅子 2.4.2')
+ z.writestr('share-edition','Shwann/小帅子 2.4.3')
  z.write('studio.ico')
  z.write('使用说明.txt')
  for root in ('runtime','media'):

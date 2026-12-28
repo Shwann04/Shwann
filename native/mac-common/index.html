@@ -3,24 +3,25 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6f6fc"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shwann">
 <meta name="mobile-web-app-capable" content="yes"><meta name="referrer" content="no-referrer">
-<title>Shwann 小帅子 · 2.4.2 独立版</title>
+<title>Shwann 小帅子 · 2.4.3 独立版</title>
 <meta name="description" content="在手机上解析公开分享链接，处理照片、整理本机素材。适用于 Windows、Mac、安卓、iPhone 和 iPad。">
 <link rel="apple-touch-icon" href="touch.png"><link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="mobile.css"><link rel="stylesheet" href="cloud.css"><link rel="stylesheet" href="studio.css"></head>
 <body>
-<header><button type="button" id="logo" data-tab="start"><img src="mark.svg" width="43" height="43" alt=""><b>Shwann<small>小帅子　/　2.4.2</small></b></button>
+<header><button type="button" id="logo" data-tab="start"><img src="mark.svg" width="43" height="43" alt=""><b>Shwann<small>小帅子　/　2.4.3</small></b></button>
 <div id="actions"><button id="theme" aria-label="深色模式" data-icon="moon"></button><button id="language">EN</button><button class="primary" id="install" hidden data-icon="install"><span data-t="get">安装应用</span></button></div></header>
 <main>
 <section id="start">
-<div class="hero"><small id="version"><span></span>SHWANN　 /　 STUDIO 2.4.2</small>
+<div class="hero"><small id="version"><span></span>SHWANN　 /　 STUDIO 2.4.3</small>
 <h1 data-t="hero">把喜欢的，留在手边。</h1>
 <p id="heroCaption">从一条分享链接开始，收藏你的灵感。</p>
 </div>
 <form id="links" class="card float">
 <div class="row formtitle"><b data-icon="link"><span data-t="link">链接解析</span></b><button id="paste" type="button" data-icon="clipboard"><span data-t="paste">粘贴</span></button></div>
-<textarea id="share" rows="2" required maxlength="12000" data-ph="placeholder" aria-label="公开作品链接" placeholder="粘贴分享文案或链接，支持批量解析"></textarea>
+<textarea aria-describedby="shareInfo" spellcheck="false" autocapitalize="off" autocomplete="off" id="share" rows="2" required maxlength="12000" data-ph="placeholder" aria-label="公开作品链接" placeholder="粘贴分享文案或链接，支持批量解析"></textarea>
+<div id="shareInfo" role="status"></div>
 <div class="submitrow"><div class="brands"><span><i>♪</i><span data-t="dy">抖音</span></span><span><i>小红书</i><span data-t="red">小红书</span></span><span><i data-icon="ks"></i><span data-t="ks">快手</span></span></div>
-<button type="reset" class="plain" data-t="clear" id="clear" hidden>清空</button><button type="submit" class="primary" id="parse" data-t="parse">解析链接</button></div>
+<button type="button" id="stopBatch" class="plain" hidden>停止</button><button type="reset" class="plain" data-t="clear" id="clear" hidden>清空</button><button type="submit" class="primary" id="parse" data-t="parse">解析链接</button></div>
 </form>
 <div id="results" aria-live="polite"></div>
 <div class="row section-head"><h2 data-t="tools">常用工具</h2><button class="plain" id="tips" data-icon="help"><span data-t="tour">新手指引</span></button></div>
@@ -31,7 +32,7 @@
 <button data-tab="library"><i data-icon="folder"></i><b data-t="library">素材库</b><small data-t="libSub">查看收藏和本地文件</small></button>
 </div>
 <section id="get" class="invite"><div class="pair"><img src="install.png" alt="安装二维码" width="96" height="96" id="qr"><div><b data-t="pair">电脑和手机共用一个网址</b><p data-t="pairText">扫码打开，或将安装链接分享给朋友。</p></div></div><button id="send" data-icon="share"><span data-t="send">分享应用</span></button></section>
-<p id="privacy" data-t="notice">仅处理有权保存的公开作品。你的本机素材不会上传。</p>
+<p id="privacy" data-t="notice">仅处理有权保存的公开作品。本机编辑不上传素材，在线 AI 发送前会先确认。</p>
 </section>
 <section id="studio" hidden><div class="desk-head"><h1 id="deskName"></h1><button id="deskBack" type="button"></button></div><div id="deskBody"></div></section>
 <section id="edit" hidden><h1 data-t="convert">图片转换</h1><p data-t="privacy">图片仅在本机处理。</p>

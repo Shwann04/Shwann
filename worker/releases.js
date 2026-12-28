@@ -22,14 +22,14 @@ async function releaseFile(req,env,kind){
  const match=req.headers.get('If-Range');
  const range=rangeOf(match&&match!==tag?null:req.headers.get('Range'),file.size);
  if(range===false)return new Response(null,{status:416,headers:{...options,'Content-Range':'bytes */'+file.size}});
- const key='release/2.4.2/'+kind+'/'+file.sha256;
+ const key='release/2.4.3/'+kind+'/'+file.sha256;
  const head=req.method==='HEAD';
  try{
   // Only called after secureEndpoint has checked the policy, session and download limits.
   const obj=kind==='android'?privateAndroid(head,range,file.size):head?await env.BUCKET.head(key):await env.BUCKET.get(key,range?{range}:undefined);
   if(!obj&&kind!=='android'){
     // Public, version-pinned installers. Request has passed the original access checks.
-    const url='https://github.com/Shwann04/Shwann/releases/download/v2.4.2/'+encodeURIComponent(file.name);
+    const url='https://github.com/Shwann04/Shwann/releases/download/v2.4.3/'+encodeURIComponent(file.name);
     return new Response(null,{status:302,headers:{...sec,...options,Location:url,'X-Checksum-SHA256':file.sha256}});
   }
   if(!obj||obj.size!==file.size)throw Error('object absent');

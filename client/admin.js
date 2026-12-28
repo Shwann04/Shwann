@@ -83,7 +83,7 @@
   run('rotate',random.match(/.{4}/g).join('-'));
  };
  $('hide').onclick=()=>{$('newCode').hidden=true;$('invite').textContent=''};
- $('copy').onclick=async()=>{try{await navigator.clipboard.writeText('Shwann 2.4.2\n'+location.origin+'/\n邀请码 '+$('invite').textContent);msg('邀请已复制')}catch{msg('请手动复制上方邀请码')}};
+ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText('Shwann 2.4.3\n'+location.origin+'/\n邀请码 '+$('invite').textContent);msg('邀请已复制')}catch{msg('请手动复制上方邀请码')}};
  const expire=()=>{if(secret&&Date.now()-last>=900000){blank();msg('已自动退出，请重新验证')}};
  for(const event of ['pointerdown','keydown','wheel'])window.addEventListener(event,()=>{expire();last=Date.now()},{passive:true,capture:true});
  window.addEventListener('pagehide',blank);
