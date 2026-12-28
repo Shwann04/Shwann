@@ -1,5 +1,6 @@
 // Run scripts/build.mjs to include the parser and static files in this Worker.
 const ASSET_PATHS=/* ALIASES */{};
+const VERSIONED_FILES=new Set([...Object.values(ASSET_PATHS),'/folder.webp']);
 const FILES=/* ASSETS */{};
 const PUBLIC_PATHS=new Map([
   ['/', '/home.html'], ['/app','/index.html'], ['/app/','/index.html'],
@@ -280,9 +281,10 @@ export default {
     }
     if(!['GET','HEAD'].includes(req.method))return json({error:'method'},405);
     // Older workspaces loaded the QR relative to /app/ instead of the site root.
-    // An older landing page can outlive its hashed resources in the browser.
-    const legacy=path.match(/^\/assets\/[a-f0-9]{14}\/(folder\.webp|folder-legacy\.jpg|home\.css|home\.js)$/);
-    const key=PUBLIC_PATHS.get(path)||ASSET_PATHS[path]||(legacy?'/'+legacy[1]:path);
+    // During rollout an older HTML response may still point at the previous build.
+    // Only supply public versioned files, with revalidation for these old URLs.
+    const legacy=path.match(/^\/assets\/[a-f0-9]{14}(\/[^/]+)$/)?.[1];
+    const key=PUBLIC_PATHS.get(path)||ASSET_PATHS[path]||(VERSIONED_FILES.has(legacy)?legacy:path);
     if((key==='/home.html'||key==='/index.html')&&req.method==='GET'&&env?.DB){
       const visit=Promise.resolve().then(()=>countSQL(env.DB,'views',Date.now()).run()).catch(()=>{});
       if(ctx?.waitUntil)ctx.waitUntil(visit);else await visit;

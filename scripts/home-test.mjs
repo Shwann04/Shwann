@@ -50,6 +50,17 @@ assert.equal(previous.status,200);
 assert(!previous.headers.get('Cache-Control')?.includes('immutable'));
 assert(Buffer.from(await previous.arrayBuffer()).equals(fs.readFileSync('client/folder.webp')));
 assert.equal((await req('/assets/0123456789abcd/unknown.png')).status,404);
+const appAssets=Array.from(app.matchAll(/(?:src|href)="(\/assets\/[0-9a-f]{14}\/[^"]+)"/g),m=>m[1]);
+assert(appAssets.some(path=>path.endsWith('/hub.js')));
+for(const path of [...appAssets,'/assets/00000000000000/gallery.webp']){
+ const old=await req(path.replace(/\/[0-9a-f]{14}\//,'/0123456789abcd/'));
+ assert.equal(old.status,200,path);
+ assert.equal(old.headers.get('Cache-Control'),'no-cache');
+ assert.deepEqual(await old.arrayBuffer(),await (await req(path.slice(path.lastIndexOf('/')))).arrayBuffer());
+}
+for(const name of ['admin.js','index.html','sw.js','download/android','unknown.png']){
+ assert.equal((await req('/assets/0123456789abcd/'+name)).status,404,name);
+}
 const fresh=Array.from(home.matchAll(/(?:src|href)="(\/assets\/\w+\/[^"]+)"/g),m=>m[1]);
 assert.equal(fresh.length,3);
 for(const path of fresh){assert(sw.includes(path));assert.equal((await req(path)).status,200)}
