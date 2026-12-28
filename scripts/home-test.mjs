@@ -56,7 +56,13 @@ for(const path of [...appAssets,'/assets/00000000000000/gallery.webp']){
  const old=await req(path.replace(/\/[0-9a-f]{14}\//,'/0123456789abcd/'));
  assert.equal(old.status,200,path);
  assert.equal(old.headers.get('Cache-Control'),'no-cache');
- assert.deepEqual(await old.arrayBuffer(),await (await req(path.slice(path.lastIndexOf('/')))).arrayBuffer());
+ const freshAsset=await req(path.slice(path.lastIndexOf('/')));
+ if(path.endsWith('/mobile.js')){
+  const compat=await old.text();
+  assert(compat.endsWith(await freshAsset.text()));
+  assert(compat.includes('upgradeLegacyForm')&&compat.includes('function bindShareForm('));
+  new vm.Script(compat);
+ }else assert.deepEqual(await old.arrayBuffer(),await freshAsset.arrayBuffer());
 }
 for(const name of ['admin.js','index.html','sw.js','download/android','unknown.png']){
  assert.equal((await req('/assets/0123456789abcd/'+name)).status,404,name);

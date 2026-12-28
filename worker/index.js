@@ -6,6 +6,30 @@ const PUBLIC_PATHS=new Map([
   ['/', '/home.html'], ['/app','/index.html'], ['/app/','/index.html'],
   ['/admin','/admin.html'], ['/app/install.png','/install.png']
 ]);
+// The 2.4.2 shell can survive a rollout without the controls required by bindShareForm.
+// Supply these before mobile.js initializes, without reloading or clearing typed text.
+function upgradeLegacyForm(version){
+ const get=id=>document.getElementById(id);
+ if(!get('share')||!get('clear'))return;
+ if(!get('shareInfo')){
+  const status=document.createElement('div');
+  status.id='shareInfo';
+  status.setAttribute('role','status');
+  get('share').after(status);
+  get('share').setAttribute('aria-describedby',status.id);
+ }
+ if(!get('stopBatch')){
+  const button=document.createElement('button');
+  Object.assign(button,{id:'stopBatch',type:'button',hidden:true,className:'plain',textContent:'停止'});
+  get('clear').before(button);
+ }
+ if(get('inviteCode'))Object.assign(get('inviteCode'),{placeholder:'6–32 · A–Z / 0–9',autocapitalize:'none'});
+ if(version){
+  for(const el of document.querySelectorAll('title,#logo small,#version')){
+   for(const n of el.childNodes)if(n.nodeType===3)n.data=n.data.replace(/\d+\.\d+\.\d+/,version);
+  }
+ }
+}
 /* PARSER */
 const POST=/^(?:[a-z0-9-]+\.)*(?:douyin|iesdouyin|kuaishou|gifshow|chenzhongtech|xiaohongshu|xhslink|rednote)\.com$/;
 const CDN=/^v5-dy-ov-experiment\.zjcdn\.com$|^(?:[a-z0-9-]+\.)*(?:douyinpic|douyinvod|douyin|iesdouyin|snssdk|bytecdn|byteimg|ixigua|365yg|xhscdn|xiaohongshu|rednote|kwimgs|yximgs|gifshow|kuaishou|kwai|ksapisrv|kwaicdn|kwaivideo|kspkg|douyincdn|bytevcloud|douyincdn|douyinstatic)\.(?:com|net|cn)$/;
@@ -301,6 +325,12 @@ export default {
       if(mime==='application/pdf')headers['Content-Security-Policy']="frame-ancestors 'none'; base-uri 'none'";
     }
     if(key==='/sw.js')headers['Service-Worker-Allowed']='/';
+    if(key==='/mobile.js'&&legacy&&!ASSET_PATHS[path]){
+      const version=FILES['/index.html'][1].match(/<title>[^<]*?(\d+\.\d+\.\d+)/)?.[1]||'';
+      // The links script may still be cached from before bindShareForm existed.
+      const adapter="'use strict';\n"+FILES['/links.js'][1]+"\n;("+upgradeLegacyForm.toString()+")('"+version+"');\n";
+      return new Response(req.method==='HEAD'?null:adapter+data,{headers});
+    }
     // Embed the cover in the HTML response, keeping one copy in the Worker bundle.
     const value=key==='/home.html'?data.replace('{{COVER_24}}',()=>FILES['/Shwann-2.4-cover.webp'][1]):data;
     return new Response(req.method==='HEAD'?null:b64?decodeAsset(value):value,{headers});
