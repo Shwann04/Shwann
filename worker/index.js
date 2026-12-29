@@ -37,6 +37,9 @@ const UA='Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605
 const limits=new Map();
 const sec={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Permissions-Policy':'geolocation=(), microphone=(), camera=()'};
 function json(data,status=200){return Response.json(data,{status,headers:{...sec,'Cache-Control':'private, no-store'}})}
+// This edge is selected by the public player in some hosting regions.
+// Never expose the server-region URL to the browser or accept it as a submitted URL.
+const PLAYER_EDGE=/^v5-hl-mly-ov\.zjcdn\.com$/;
 const PLAYBACK_MIRROR=/^vbbhbguhvujhid\.jspcdn\.cn$/;
 function checked(raw,pattern){
   if(typeof raw!=='string'||raw.length>16384||!/^https:\/\//i.test(raw)||/[\s\\]/.test(raw))throw Error('invalid');
@@ -55,7 +58,8 @@ async function requestUpstream(raw,pattern,headers,timeout=12500,stop){
       const to=new URL(raw);
       const mirror=pattern===CDN&&/^[a-z0-9-]+\.douyinvod\.com$/i.test(from)&&
         PLAYBACK_MIRROR.test(to.hostname)&&to.pathname.startsWith('/'+from+'/');
-      url=checked(raw,mirror?PLAYBACK_MIRROR:pattern);
+      const edge=pattern===CDN&&from==='aweme.snssdk.com'&&PLAYER_EDGE.test(to.hostname);
+      url=checked(raw,mirror?PLAYBACK_MIRROR:edge?PLAYER_EDGE:pattern);
       from=to.hostname;
     }catch{throw Error('restricted')}
     const remaining=deadline-Date.now();

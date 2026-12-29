@@ -66,6 +66,7 @@ const api=path=>worker.fetch(new Request(origin+'/api/'+path,{
 }),env);
 const mirror=redirectCases()[0][0],original=globalThis.fetch;
 try{
+  const edge='https://v5-hl-mly-ov.zjcdn.com/file.mp4';
   let redirect=mirror,initial=clean;
   const calls=[];
   globalThis.fetch=async u=>{
@@ -73,7 +74,7 @@ try{
     if(u===url)return new Response('window._ROUTER_DATA='+JSON.stringify({loaderData:{item:{item_list:[{video:video(marked)}]}}}));
     if(u===normal)return Response.redirect(initial);
     if(u===clean)return Response.redirect(redirect);
-    if(u===mirror)return new Response(Uint8Array.of(0,0,1,0),{headers:{'content-type':'video/mp4','content-length':'4'}});
+    if(u===mirror||u===edge)return new Response(Uint8Array.of(0,0,1,0),{headers:{'content-type':'video/mp4','content-length':'4'}});
     throw Error('Unexpected destination');
   };
   const preview=await (await api('parse')).json();
@@ -88,6 +89,20 @@ try{
     assert.ok(!calls.includes(target));
   }
   calls.length=0;
+  initial=edge;
+  assert.equal((await (await api('parse')).json()).direct_video,undefined);
+  assert.equal((await api('download')).status,200);
+  assert.deepEqual(calls,[url,normal,normal,edge]);
+  for(const next of [edge.replace('.com/','.com.example.net/'),edge.replace('.com/','.com:20443/')]){
+    initial=next;
+    assert.equal((await (await api('download')).json()).error,'restricted');
+    assert.ok(!calls.includes(next));
+  }
+  calls.length=0;
+  initial=clean;
+  redirect=edge;
+  assert.equal((await (await api('download')).json()).error,'restricted');
+  assert.ok(!calls.includes(edge));
   initial=mirror;
   assert.equal((await (await api('download')).json()).error,'restricted');
   assert.ok(!calls.includes(mirror));
