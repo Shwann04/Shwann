@@ -5,7 +5,7 @@ import re
 import socket
 from http.client import HTTPException
 from urllib.error import HTTPError, URLError
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlsplit, urlencode
 from urllib.request import Request
 
 HOSTS = {"douyin":"抖音","iesdouyin":"抖音","xiaohongshu":"小红书","xhslink":"小红书","rednote":"小红书",
@@ -106,9 +106,37 @@ def douyin_id(url):
 
 
 def preferred_playback(video):
-    entry=video.get("play_addr")
-    choices=[address(x) for x in seq(obj(entry).get("url_list"))[:16]]
-    return next((u for u in choices if u and not re.search(r"/playwm(?:/|\?|$)|[?&](?:watermark|wm)=1(?:&|$)",u,re.I)),address(entry))
+    """Prefer an explicitly supplied playback stream. Never fall back to playwm."""
+    entry = video.get("play_addr")
+    options = [entry] + [obj(x).get("play_addr") for x in seq(video.get("bit_rate"))[:12]]
+    normal = ""
+    for playback in options:
+        refs = seq(obj(playback).get("url_list")) or [playback]
+        for ref in refs[:16]:
+            raw = address(ref)
+            if not raw:
+                continue
+            url = urlsplit(raw)
+            q = parse_qs(url.query, keep_blank_values=True)
+            if not re.search(r"/playwm(?:/|$)", url.path, re.I) and not any(
+                    k.lower() in ("watermark", "wm", "water_mark") and any(x.lower() in ("1","true") for x in v)
+                    for k,v in q.items()):
+                return raw
+            if (normal or url.scheme != "https" or url.netloc.lower() != "aweme.snssdk.com"
+                    or url.path not in ("/aweme/v1/playwm", "/aweme/v1/playwm/")
+                    or not set(q).issubset({"video_id","line","ratio","logo_name","wm","watermark","water_mark"})
+                    or len(q.get("video_id",[])) != 1):
+                continue
+            ident = q["video_id"][0]
+            if not re.fullmatch(r"[A-Za-z0-9_-]{8,128}", ident) or obj(playback).get("uri") not in (None,"",ident):
+                continue
+            args = {"video_id":ident}
+            for name,pattern in (("ratio",r"\d{3,4}p"), ("line",r"\d{1,2}")):
+                val = q.get(name, [""])[0]
+                if re.fullmatch(pattern,val,re.ASCII):
+                    args[name]=val
+            normal = "https://aweme.snssdk.com/aweme/v1/play/?" + urlencode(args)
+    return normal
 
 
 def douyin(page,ident):

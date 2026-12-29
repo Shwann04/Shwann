@@ -68,12 +68,18 @@ public final class MainActivity extends Activity {
        web.setWebViewClient(new WebViewClient(){
           @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest req){
               Uri uri=req.getUrl();
+              if(!req.isForMainFrame()&&"GET".equals(req.getMethod())&&"https".equals(uri.getScheme())
+                      &&uri.getUserInfo()==null&&"vbbhbguhvujhid.jspcdn.cn".equals(uri.getHost())
+                      &&(uri.getPort()==-1||uri.getPort()==443||uri.getPort()==20443)
+                      &&uri.getEncodedPath()!=null&&uri.getEncodedPath().matches("/[a-zA-Z0-9-]+\\.douyinvod\\.com/.*"))return null;
               if(!valid(uri))return response(403,"blocked");
               if(!req.isForMainFrame() && "GET".equals(req.getMethod()) &&
                  ("https://shwann.neighborlyhatch10.chatgpt.site/books/24264.txt".equals(uri.toString()) ||
                   "https://api.github.com/repos/Shwann04/Shwann/releases/latest".equals(uri.toString())))return null;
               if(!req.isForMainFrame() && modelRequest(uri,req.getMethod()))return null;
-              if(!HOST.equals(uri.getHost()))return !req.isForMainFrame() && mediaHost(uri.getHost())?null:response(403,"blocked");
+              if(!HOST.equals(uri.getHost())){
+                 return !req.isForMainFrame()&&mediaHost(uri.getHost())?null:response(403,"blocked");
+              }
               if(!req.getMethod().equals("GET"))return response(405,"method");
               String path=uri.getPath();
               try{

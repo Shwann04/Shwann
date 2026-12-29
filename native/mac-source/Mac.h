@@ -32,6 +32,9 @@ __attribute__((objc_root_class))
 -(BOOL)isKindOfClass:(Class)c;
 -(id)mutableCopy;
 @end
+@interface NSNumber:NSObject
+@property(readonly) NSInteger integerValue;
+@end
 @interface NSArray:NSObject
 +(id)arrayWithObjects:(const id[])objects count:(NSUInteger)n;
 -(NSString *)componentsJoinedByString:(NSString *)s;
@@ -66,7 +69,7 @@ __attribute__((objc_root_class))
 @end
 @interface NSURL:NSObject
 @property(readonly) NSString *host,*user,*scheme,*password,*absoluteString,*path;
-@property(readonly) id port;
+@property(readonly) NSNumber *port;
 @property(readonly) BOOL isFileURL;
 @property(readonly) NSURL *URLByDeletingLastPathComponent;
 +(instancetype)URLWithString:(NSString *)s;

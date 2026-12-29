@@ -1,6 +1,12 @@
 #import "Mac.h"
 typedef void (^Reply)(id, NSString *);
 static NSString *const AppUA=@"Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148";
+static BOOL playbackMirror(NSURL *u) {
+    return u && !u.user && !u.password && (!u.port || u.port.integerValue==443 || u.port.integerValue==20443) && u.absoluteString.length<=16384 &&
+        [u.scheme.lowercaseString isEqualToString:@"https"] &&
+        [u.host.lowercaseString isEqualToString:@"vbbhbguhvujhid.jspcdn.cn"] &&
+        [[NSPredicate predicateWithFormat:@"SELF MATCHES %@",@"^/[a-zA-Z0-9-]+\\.douyinvod\\.com/.*$"] evaluateWithObject:u.path];
+}
 static BOOL allowed(NSURL *u, BOOL media) {
     if (!u || ![u.scheme.lowercaseString isEqualToString:@"https"] || u.user || u.password || u.port ||
         !u.host.length || u.absoluteString.length>16384) return NO;
@@ -94,7 +100,9 @@ static NSString *safeName(NSString *raw) {
     }
     [next setValue:@"*/*" forHTTPHeaderField:@"Accept"];
     [next setValue:AppUA forHTTPHeaderField:@"User-Agent"];
-    completion(allowed(next.URL,media)?next:nil);
+    BOOL mirror=media && playbackMirror(next.URL) && response.URL.host.length &&
+        [next.URL.path hasPrefix:[[@"/" stringByAppendingString:response.URL.host.lowercaseString] stringByAppendingString:@"/"]];
+    completion((allowed(next.URL,media)||mirror)?next:nil);
 }
 - (NSURL *)tempFile:(NSString *)name {
     NSURL *folder=[[NSURL fileURLWithPath:NSTemporaryDirectory()] URLByAppendingPathComponent:NSUUID.UUID.UUIDString];
@@ -161,7 +169,7 @@ static NSString *safeName(NSString *raw) {
         [req setValue:ref forHTTPHeaderField:@"Referer"];
     }
     NSURLSessionDownloadTask *task=[self.session downloadTaskWithRequest:req completionHandler:^(NSURL *tmp,NSURLResponse *response,NSError *error){
-        if (!tmp || error || !allowed(response.URL,media) || [(NSHTTPURLResponse *)response statusCode]!=200) {reply(nil,@"Unavailable");return;}
+        if (!tmp || error || !(allowed(response.URL,media)||(media&&playbackMirror(response.URL))) || [(NSHTTPURLResponse *)response statusCode]!=200) {reply(nil,@"Unavailable");return;}
         if (!media) {
             NSData *data=[NSData dataWithContentsOfURL:tmp options:NSDataReadingMappedIfSafe error:NULL];
             if (!data.length || data.length>4000000) {reply(nil,@"Invalid page");return;}

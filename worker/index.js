@@ -37,18 +37,27 @@ const UA='Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605
 const limits=new Map();
 const sec={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Permissions-Policy':'geolocation=(), microphone=(), camera=()'};
 function json(data,status=200){return Response.json(data,{status,headers:{...sec,'Cache-Control':'private, no-store'}})}
+const PLAYBACK_MIRROR=/^vbbhbguhvujhid\.jspcdn\.cn$/;
 function checked(raw,pattern){
   if(typeof raw!=='string'||raw.length>16384||!/^https:\/\//i.test(raw)||/[\s\\]/.test(raw))throw Error('invalid');
   const u=new URL(raw);
-  if(!pattern.test(u.hostname)||u.port||u.username||u.password||u.protocol!=='https:')throw Error('invalid');
+  if(!pattern.test(u.hostname)||(u.port&&!(pattern===PLAYBACK_MIRROR&&u.port==='20443'))||u.username||u.password||u.protocol!=='https:')throw Error('invalid');
   u.hash='';return u.href;
 }
 function cleanMedia(raw){try{return checked(raw,CDN)}catch{return ''}}
 async function requestUpstream(raw,pattern,headers,timeout=12500,stop){
   const deadline=Date.now()+timeout;
+  let from='';
   for(let step=0;step<6;step++){
     let url;
-    try{url=checked(raw,pattern)}catch{throw Error('restricted')}
+    try{
+      // This media mirror is only valid for a redirect from the matching Douyin CDN.
+      const to=new URL(raw);
+      const mirror=pattern===CDN&&/^[a-z0-9-]+\.douyinvod\.com$/i.test(from)&&
+        PLAYBACK_MIRROR.test(to.hostname)&&to.pathname.startsWith('/'+from+'/');
+      url=checked(raw,mirror?PLAYBACK_MIRROR:pattern);
+      from=to.hostname;
+    }catch{throw Error('restricted')}
     const remaining=deadline-Date.now();
     if(remaining<=0||stop?.aborted)throw Error('network');
     const control=new AbortController();

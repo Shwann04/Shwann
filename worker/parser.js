@@ -26,11 +26,30 @@ function media(v,n=0){
   for(const e of a){const u=media(e,n+1);if(u)return u}
   return '';
 }
-// Only choose playback URLs the platform supplied for this work.
+// Keep the platform's first normal playback stream. Only reconstruct the standard
+// public player for an exact Douyin playwm response tied to this video.
 function preferredPlayback(video){
-  const entry=video?.play_addr, urls=Array.isArray(entry?.url_list)?entry.url_list:[entry];
-  const candidates=urls.slice(0,16).map(v=>media(v)).filter(Boolean);
-  return candidates.find(u=>!/\/playwm(?:\/|\?|$)|[?&](?:watermark|wm)=1(?:&|$)/i.test(u))||candidates[0]||entry;
+  const rates=Array.isArray(video?.bit_rate)?video.bit_rate.slice(0,12):[];
+  let normal='';
+  for(const entry of [video?.play_addr,...rates.map(x=>x?.play_addr)]){
+    const refs=Array.isArray(entry?.url_list)?entry.url_list:[entry];
+    for(const v of refs.slice(0,16)){
+      const raw=media(v);if(!raw)continue;
+      let u;try{u=new URL(raw)}catch{continue}
+      if(u.username||u.password||u.port||u.protocol!=='https:')continue;
+      const q=u.searchParams;
+      if(!/\/playwm(?:\/|$)/i.test(u.pathname)&&![...q].some(([k,v])=>/^(?:wm|water_?mark)$/i.test(k)&&/^(?:1|true)$/i.test(v)))return raw;
+      if(normal||u.hostname!=='aweme.snssdk.com'||!/^\/aweme\/v1\/playwm\/?$/.test(u.pathname)||
+         [...q.keys()].some(k=>!['video_id','line','ratio','logo_name','wm','watermark','water_mark'].includes(k))||q.getAll('video_id').length!==1)continue;
+      const id=q.get('video_id');
+      if(!/^[A-Za-z0-9_-]{8,128}$/.test(id)||(entry?.uri&&entry.uri!==id))continue;
+      const args=new URLSearchParams({video_id:id});
+      if(/^\d{3,4}p$/.test(q.get('ratio')))args.set('ratio',q.get('ratio'));
+      if(/^\d{1,2}$/.test(q.get('line')))args.set('line',q.get('line'));
+      normal='https://aweme.snssdk.com/aweme/v1/play/?'+args;
+    }
+  }
+  return normal;
 }
 function extractPage(html,kind,id){
   function make(title,video,cover,images){

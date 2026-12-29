@@ -13,26 +13,35 @@ PAGE=re.compile(r"(?:[a-z0-9-]+\.)*(?:douyin|iesdouyin|kuaishou|gifshow|chenzhon
 TYPES={'video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm',
        'image/jpeg':'jpg','image/png':'png','image/gif':'gif','image/webp':'webp','image/avif':'avif','image/heic':'heic'}
 MAX=256*1024*1024
+PLAYBACK_MIRROR=re.compile(r'vbbhbguhvujhid\.jspcdn\.cn')
 
 def allowed(url,pattern=CDN):
     parts=urlsplit(url)
-    if (parts.scheme!='https' or parts.username is not None or parts.port not in (None,443)
+    if (parts.scheme!='https' or parts.username is not None or (parts.port not in (None,443) and not (pattern is PLAYBACK_MIRROR and parts.port == 20443))
             or not pattern.fullmatch(parts.hostname or '') or '\\' in url or len(url)>16384):
         raise ValueError()
     return parts.hostname
 
 def check(url,pattern=CDN):
     host=allowed(url,pattern)
-    for address in socket.getaddrinfo(host,443,type=socket.SOCK_STREAM):
+    for address in socket.getaddrinfo(host,urlsplit(url).port or 443,type=socket.SOCK_STREAM):
         ip=ipaddress.ip_address(address[4][0])
         if not ip.is_global or ip.is_multicast:raise ValueError()
     return url
+
+def redirect_rule(previous, destination, pattern):
+    parent = urlsplit(previous).hostname or ''
+    target = urlsplit(destination)
+    if (pattern is CDN and re.fullmatch(r'[a-z0-9-]+\.douyinvod\.com', parent)
+            and target.hostname == 'vbbhbguhvujhid.jspcdn.cn' and target.path.startswith('/'+parent+'/')):
+        return PLAYBACK_MIRROR
+    return pattern
 
 class Guard(HTTPRedirectHandler):
     pattern=CDN
     def redirect_request(self,req,fp,code,msg,headers,newurl):
         if newurl.startswith('http://'):newurl='https://'+newurl[7:]
-        return super().redirect_request(req,fp,code,msg,headers,check(newurl,self.pattern))
+        return super().redirect_request(req,fp,code,msg,headers,check(newurl,redirect_rule(req.full_url,newurl,self.pattern)))
 class PageGuard(Guard):
     pattern=PAGE
 
