@@ -1,0 +1,38 @@
+name: Sync README downloads
+
+on:
+  release:
+    types: [published, released, edited, unpublished, deleted]
+  push:
+    branches: [main]
+    paths: [README.md, scripts/readme-downloads.mjs, .github/workflows/readme-downloads.yml]
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'
+
+permissions:
+  contents: write
+
+concurrency: readme-downloads
+
+jobs:
+  sync:
+    if: github.repository == 'Shwann04/Shwann'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+      - run: node --test scripts/readme-downloads-test.mjs
+      - run: node scripts/readme-downloads.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Commit only the download panel
+        run: |
+          git diff --quiet -- README.md && exit 0
+          git diff --check -- README.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync README downloads with the latest release" -- README.md
+          git push origin HEAD:main
