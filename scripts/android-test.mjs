@@ -36,7 +36,7 @@ const base='https://local.invalid';
 const {env,code,db}=localDatabase();
 const spec=JSON.parse(fs.readFileSync('releases.json','utf8')).android;
 env.BUCKET={get:async key=>{
- assert.equal(key,'release/2.4.3/android/'+spec.sha256);
+ assert.equal(key,'release/2.4.5/android/'+spec.sha256);
  return {size:spec.size,body:new Uint8Array(spec.size)};
 }};
 const get=(path,headers={},bindings=env)=>app.fetch(new Request(base+path,{headers}),bindings);

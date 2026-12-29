@@ -174,5 +174,5 @@ async function secureEndpoint(req,env,path){
 }
 function noticePage(kind,status,android=false){
  const msg=kind==='paused'?'云端服务已暂停，请稍后再试。':'请在下载中心选择对应设备，输入好友邀请码后继续下载。';
- return new Response('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shwann 2.4.3</title><link rel="stylesheet" href="/mobile.css"><body><main class="card"><h1>Shwann · 小帅子</h1><p>'+msg+'</p>'+(android?'<a href="/android">验证并下载安卓版</a> · ':'')+'<a href="/#downloads">打开下载中心</a></main></body></html>',{status,headers:{...sec,'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"}});
+ return new Response('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shwann 2.4.5</title><link rel="stylesheet" href="/mobile.css"><body><main class="card"><h1>Shwann · 小帅子</h1><p>'+msg+'</p>'+(android?'<a href="/android">验证并下载安卓版</a> · ':'')+'<a href="/#downloads">打开下载中心</a></main></body></html>',{status,headers:{...sec,'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"}});
 }

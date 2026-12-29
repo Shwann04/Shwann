@@ -113,7 +113,7 @@ nav#nav button{font-size:14px;min-height:56px}
 #area .wrap{width:min(1080px,91%)}.palette button{font-size:14px;padding:7px 10px}
 @media (min-width:1000px){#area main{padding-top:48px}.title{margin-bottom:30px}}
 @media(max-width:520px){.hero .info{width:auto}.hero .cover{flex:none}#area .title{flex-wrap:wrap}#area .title h1{font-size:26px}.row .error{flex:none}.choice{padding:11px 10px}.stat small{font-size:12px}}
-/* 2.4.3 · workspaces */
+/* 2.4.5 · workspaces */
 #area{background:radial-gradient(ellipse 64% 380px at 85% 0,#eee8ff99,transparent),linear-gradient(150deg,#fffcfa,#f6f5fc 43%,#f4f5fa)}
 #area .wrap{padding-top:clamp(24px,4vw,46px)}
 #area .title{margin:0 0 22px;gap:12px;flex-wrap:wrap}
@@ -550,3 +550,153 @@ kbd{font:500 12px/1.6 system-ui,sans-serif;color:var(--mute);border:1px solid va
 .aiReview .aiActions{position:sticky;bottom:0;background:var(--surface);padding:8px 0;z-index:1}
 .aiReview small{font-size:14px}
 #aiStudio .aiNote{font-size:14px}
+
+/* 2.4.5 · shared canvas and connected rooms */
+.mu{--muCard:#fff;--muField:#f6f5fb;--muRule:#e6e3f1;--muAccent:#6540da;--muHint:#68647d;--muTint:#f0ebff;color:var(--ink);font-size:14px;line-height:1.55;min-width:0}
+:host([night]) .mu,.dark .mu{--muCard:#262538;--muField:#1d1c30;--muRule:#413e5a;--muAccent:#bbaaff;--muHint:#c0bed8;--muTint:#3b305d;color:#f3f0ff}
+.mu *{min-width:0}
+.mu button,.mu input,.mu textarea,.muPrompt{font:inherit;color:inherit;min-height:40px;border-radius:12px;box-sizing:border-box}
+.mu button{font-size:13px;font-weight:600;gap:6px;padding:7px 12px;background:var(--muCard);border:1px solid var(--muRule);line-height:1.4;overflow-wrap:anywhere}
+.mu button:hover,.mu button[aria-pressed=true],.mu .lit button{background:var(--muTint);color:var(--muAccent);border-color:var(--muAccent)}
+.mu button:disabled{opacity:.4;pointer-events:none}
+.mu input:not([type=range]),.mu textarea,.muPrompt{background:var(--muField,#f7f5ff);padding:9px 12px;border:1px solid var(--muRule,#e6e2f2);width:100%;max-width:100%}
+.mu textarea,.muPrompt{display:block;resize:vertical;margin:10px 0;line-height:1.6;font-family:inherit}
+.mu [hidden]{display:none!important}
+.mu small,.mu p{font-size:13px;color:var(--muHint);margin:0}
+.mu svg{width:18px;height:18px;flex-shrink:0}
+.muTop,.muRow,.muInfo,.muStack button,.muMoment,.muMoment button,.muSlide,.muDoor button{display:flex;align-items:center;gap:9px}
+.muTop,.muSub,.muHead,.muBar,.muInfo,.muSlide{justify-content:space-between}
+.muTop,.muRow{flex-wrap:wrap}
+.muTop{margin-bottom:19px}
+.muTop>div>small{font-size:11px;letter-spacing:.15em;font-weight:750;color:var(--muAccent)}
+#area .mu h1{font-size:clamp(25px,3vw,34px);line-height:1.22;margin:3px 0}
+#area .mu h2{font-size:17px;line-height:1.4;margin:0}
+.mu button.muPrimary,.muPrimary{background:linear-gradient(118deg,#8053ef,#5c37d5);border-color:transparent;color:white;box-shadow:0 4px 12px #633fdc24}
+.mu button.muPrimary:hover{background:#5631c3;color:white}
+.mu button.glyph{width:37px;min-height:37px;padding:5px}
+.muWork,.muPartner{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(318px,1fr);align-items:start;gap:18px}
+.muPanel,.muDoor,.muMoment{border:1px solid var(--muRule);border-radius:21px;box-shadow:0 9px 26px #35276708;background:var(--muCard);padding:17px}
+.muMain{padding:13px}
+.muLeft{position:sticky;top:15px}
+.muHead,.muInfo{padding:0 2px 11px;flex-wrap:nowrap}
+.muHead .muRow{gap:5px;flex-wrap:nowrap;flex-shrink:0}
+#muEditor #muName{font-size:16px;font-weight:650;border:1px solid transparent;background:transparent;flex:1;width:0;padding:5px 8px;min-height:36px}
+#muName:hover{border-color:var(--muRule)!important}
+.muPaper{display:grid;place-items:center;background:radial-gradient(circle at center,#988ac14a 1px,transparent 1px) 0 0/14px 14px,var(--muField);border-radius:14px;overflow:hidden;min-height:clamp(235px,40vh,460px)}
+.muOver .muPaper{outline:3px dashed var(--muAccent)}
+#muStage{display:block;touch-action:none;max-width:100%;width:auto;height:auto;max-height:clamp(300px,54vh,660px);border-radius:4px;cursor:move;box-shadow:0 6px 20px #22164323}
+.muBar{padding:12px 1px}
+#muRatio{gap:4px}
+#muRatio button,.muSmall button,.muPaint button{font-size:12px;min-height:33px;padding:5px 9px;border-radius:9px}
+#muDims{font-size:11px;font-variant-numeric:tabular-nums}
+.muInputs{border-top:1px solid var(--muRule);padding-top:12px;gap:4px;display:grid;grid-template-columns:repeat(5,1fr)}
+.muInputs button{padding:7px 1px;flex-direction:column;gap:5px;border-color:transparent;background:var(--muField);font-size:12px}
+.muInputs svg,.muDoor svg,.muPartner svg,.muMoment svg{color:var(--muAccent)}
+.muInfo{padding:11px 2px}
+.muInfo button{white-space:nowrap;background:var(--muTint);color:var(--muAccent);border:0}
+.muInfo small{overflow-wrap:anywhere;font-size:12px}
+#muScenes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:13px 0}
+#muScenes button{padding:5px 5px 7px;flex-direction:column;overflow:hidden;gap:6px;font-size:12px}
+#muScenes button canvas{display:block;width:100%;aspect-ratio:2/1;border-radius:8px}
+.muSub .muBtn{border:0;background:var(--muTint);color:var(--muAccent);padding:6px 9px;min-height:34px}
+#muInspector,.muGroup{padding-top:13px;border-top:1px solid var(--muRule)}
+.muSmall,.muPaint{gap:5px;margin:0 0 9px}
+.muPaint{margin:10px 0 4px}
+.muPaint button[data-color]{width:26px;height:26px;min-height:26px;padding:3px;border-radius:50%;background:var(--tone);border:1px solid #8a819b66}
+.muPaint button[aria-pressed=true]{outline:2px solid var(--muAccent);outline-offset:1px}
+#muBy{width:0;flex:1}
+.muSlide{margin:2px 0;font-size:13px;color:var(--muHint)}
+.muSlide input{width:auto;flex:1;min-height:32px;accent-color:var(--muAccent);padding:0}
+.muGroup{margin-top:8px}
+.muGroup b{font-size:13px}
+#muLayers{display:grid;width:100%;gap:5px;margin-top:7px}
+#muLayers button{justify-content:flex-start;min-height:35px;padding:6px 10px}
+#muLayers span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.muMore{margin:14px 0 7px;gap:6px}
+.muMore button{font-size:12px;padding:6px;flex:1}
+.muDoor{padding:0;overflow:hidden;margin:0 0 18px}
+.muDoor button{width:100%;text-align:left;padding:10px 15px;gap:14px;border:0;justify-content:flex-start;background:linear-gradient(120deg,var(--muCard),var(--muTint))}
+.muDoor canvas{border-radius:11px;width:94px;height:52px;flex-shrink:0}
+.muDoor span,.muMoment span{flex:1}
+.muDoor small,.muMoment small,.muMoment b{display:block;font-weight:400}
+.muDoor b{font-size:16px}
+.muSky{position:relative;height:190px;border-radius:22px;background:radial-gradient(ellipse at 68% 120%,#8154b9,transparent 60%),linear-gradient(140deg,#172444,#35356f 75%,#211e54);overflow:hidden}
+.muSky canvas,#muStars{position:absolute;inset:0;width:100%;height:100%}
+.muSkyName{position:absolute;top:15px;left:18px;font-size:13px;letter-spacing:.1em;color:#ece8ff;display:flex;gap:7px;align-items:center;pointer-events:none}
+#muStars{display:grid;place-items:center;color:#f7f2ff}
+#muStars button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;height:41px;width:41px;color:#171734;background:var(--glint);border:0;box-shadow:0 0 0 5px #ffffff14,0 0 30px var(--glint)}
+#muStars button:hover{transform:translate(-50%,-50%) scale(1.1)}
+.muFilters{margin:18px 0}
+.muMoment{margin:8px 0;padding:7px;border-radius:16px}
+.muMoment button{border:0;justify-content:flex-start;flex:1;text-align:left}
+.muMoment .glyph{flex:none}
+.muMoment b{font-weight:600;overflow-wrap:anywhere}
+.muMoment img,.muMoment canvas{width:76px;height:47px;object-fit:cover;border-radius:8px;flex-shrink:0}
+.muPartner{grid-template-columns:1fr 1fr}
+.muStack{display:grid;gap:8px}
+.muStack button{justify-content:flex-start;text-align:left;padding:12px}
+.muStack button svg:last-child{margin-left:auto}
+.muPartner .muRow,.muFoot{margin:10px 0}
+.muRead{margin:12px 0 20px}
+.muRead button{font-size:14px}
+@media(max-width:1090px){
+ .muWork{grid-template-columns:1fr;gap:6px}
+ .muLeft{position:static}
+ .muRight{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+ .muRight .muSub,.muRight #muScenes,.muRight .muMore,.muRight>small{grid-column:1/-1}
+ .muRight #muScenes{margin:0}
+ .muRight #muScenes button{flex-direction:row}
+ .muRight #muScenes canvas{width:50px}
+ .muGroup{margin:0}
+}
+@media(max-width:760px){
+ .muPartner{grid-template-columns:1fr}
+ .muRight{display:block}
+ .muRight #muScenes{margin:10px 0}
+ .muRight #muScenes button{flex-direction:column}
+ .muRight #muScenes canvas{width:100%}
+ .muTop{margin-bottom:12px;gap:6px}
+ .muTop .muRow{gap:5px}
+ .muTop .muBtn{padding:7px 9px;font-size:12px}
+ #area .mu h1{font-size:23px}
+ .muPanel{padding:12px;border-radius:17px}
+ .muMain{padding:8px}
+ .muHead{padding:0 0 7px}
+ .muPaper{min-height:0;border-radius:10px}
+ #muStage{max-height:46vh}
+ .muBar{padding:8px 0}
+ .muInputs{padding-top:7px}
+ .muInputs button{min-height:48px;font-size:11px}
+ .mu input:not([type=range]),.mu textarea{font-size:16px}
+ .muInfo{padding:6px 2px}
+ .muDoor button{padding:9px;gap:9px}
+ .muDoor canvas{width:72px;height:42px}
+ .muDoor small{font-size:11px}
+ .muFilters{gap:5px}
+ .muFilters button{padding:6px 9px}
+ .muRead{gap:5px}
+ .muRead button{padding:6px 8px}
+ .muSlide input{min-height:39px}
+ .muPartner{gap:12px}
+}
+@media(max-width:390px){#muDims{display:none}.muTop .muBtn{padding:7px}.muTop .muRow svg{display:none}.muFilters button{font-size:12px;padding:5px 7px}}
+
+
+#muFinal{display:block;width:auto;height:auto;max-width:100%;max-height:58vh;margin:8px auto 18px;border-radius:9px}
+.muPartner .muPrimary svg{color:inherit}
+@media(max-width:999px){
+ #nav button.center.on svg{border:2px solid var(--surface,#fff);background:#6642df}
+ #nav button.center.on{background:var(--light);color:var(--brand)}
+ :host([night]) #nav button.center.on{background:#392f56}
+}
+@media(min-width:1000px){
+ :host([rail]) #nav button#goCanvas{background:linear-gradient(110deg,#7756f1,#6141df);color:#fff;min-height:44px;margin:5px 0 2px}
+}
+@media(max-width:375px){
+ .muHead .muRow{gap:0}
+ .muHead button.glyph{width:32px;min-height:35px}
+ #muInspector .muSmall{gap:4px}
+ #muInspector .muSmall button{padding:5px 6px;min-width:31px;width:auto}
+}
+.muMoment canvas{object-fit:contain;background:var(--muField)}
+.muStarTitle{position:absolute;bottom:12px;display:block;max-width:87%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;letter-spacing:.08em}

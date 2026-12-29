@@ -354,6 +354,8 @@ const aiCenter=(()=>{
    mode='draw';render();$('area').scrollTop=0;$('aiIdea').focus({preventScroll:true})
   };
   if(!r.photo)return;
+  const addCanvas=document.createElement('button');addCanvas.id='aiCanvas';addCanvas.className='primary';
+  addCanvas.textContent=L('放入画布','Add to canvas');addCanvas.onclick=()=>muse.fromPhoto(r.photo);$('aiDownload').before(addCanvas);
   $('aiDownload').onclick=async()=>{
    try{
     const buf=Uint8Array.from(atob(r.photo.split(',')[1]),x=>x.charCodeAt(0));

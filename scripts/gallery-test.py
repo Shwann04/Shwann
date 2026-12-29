@@ -13,7 +13,7 @@ def exercise(b,kind,w,h):
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)[:150]))
     p.set_default_timeout(4800)
-    p.route('https://api.github.com/**',lambda r:r.fulfill(json={'tag_name':'v2.4.3'}))
+    p.route('https://api.github.com/**',lambda r:r.fulfill(json={'tag_name':'v2.4.5'}))
     p.add_init_script("""Object.defineProperty(navigator,'clipboard',{value:{readText:async()=>'自用的摄影提示词',writeText:async text=>window.written=text}})""")
     url=web
     if kind=='native':

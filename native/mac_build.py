@@ -27,7 +27,7 @@ for i,(arch,cpu,sub) in enumerate([('x86_64',0x1000007,3),('arm64',0x100000c,0)]
  struct.pack_into('>IIIII',fat,8+i*20,cpu,sub,len(fat),len(data),14)
  fat+=data
 rc=next((tools/'rc').rglob('rcodesign.exe'))
-root=Path('Shwann 2.4.3')
+root=Path('Shwann 2.4.5')
 app=root/'Shwann.app'
 p=app/'Contents'
 exe=p/'MacOS/Shwann'
@@ -37,7 +37,7 @@ res=p/'Resources'
 shutil.copytree(here/'mac-common',res,dirs_exist_ok=True)
 icon=(res/'icon512.png').read_bytes()
 (res/'Shwann.icns').write_bytes(struct.pack('>4sI4sI',b'icns',len(icon)+16,b'ic09',len(icon)+8)+icon)
-(p/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleName='Shwann',CFBundleDisplayName='Shwann',CFBundleIdentifier='studio.shwann.mac',CFBundleExecutable='Shwann',CFBundleIconFile='Shwann.icns',CFBundleShortVersionString='2.4.3',CFBundleVersion='20403',CFBundleInfoDictionaryVersion='6.0',CFBundlePackageType='APPL',LSMinimumSystemVersion='11.0',NSHighResolutionCapable=True,NSPrincipalClass='NSApplication',CFBundleDevelopmentRegion='zh_CN',CFBundleLocalizations=['zh_CN','en'])))
+(p/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleName='Shwann',CFBundleDisplayName='Shwann',CFBundleIdentifier='studio.shwann.mac',CFBundleExecutable='Shwann',CFBundleIconFile='Shwann.icns',CFBundleShortVersionString='2.4.5',CFBundleVersion='20405',CFBundleInfoDictionaryVersion='6.0',CFBundlePackageType='APPL',LSMinimumSystemVersion='11.0',NSHighResolutionCapable=True,NSPrincipalClass='NSApplication',CFBundleDevelopmentRegion='zh_CN',CFBundleLocalizations=['zh_CN','en'])))
 subprocess.run([rc,'sign',app],check=True)
 assert (p/'_CodeSignature/CodeResources').exists()
 # Ad hoc signatures have no CMS certificate. Check included CodeDirectory hashes directly.
@@ -67,7 +67,7 @@ for h in archs:
  for idx,data in [(1,(p/'Info.plist').read_bytes()),(3,sealed)]:
   assert hashlib.sha256(data).digest()==cd[base-idx*sz:base-(idx-1)*sz]
  print('Mach-O CPU' ,h.header.cputype,'size',h.size)
-put(root/'Install.txt','''Shwann 小帅子 2.4.3 · macOS 11+ · Apple silicon / Intel
+put(root/'Install.txt','''Shwann 小帅子 2.4.5 · macOS 11+ · Apple silicon / Intel
 将 Shwann.app 拖到“应用程序”文件夹，然后推出磁盘映像。
 测试版采用本地签名，未经 Apple 开发者身份签名和公证。若 macOS 阻止启动，请使用网页版。
 Drag Shwann.app to Applications and eject this disk image.
@@ -75,7 +75,7 @@ This ad-hoc build has no Developer ID or Apple notarization. If macOS blocks it,
 https://shwann.neighborlyhatch10.chatgpt.site/
 ''')
 (here/'releases').mkdir(exist_ok=True)
-dmg=here/'releases/Shwann-2.4.3-macOS-Universal.dmg'
+dmg=here/'releases/Shwann-2.4.5-macOS-Universal.dmg'
 put(root/'Applications','/Applications')
 subprocess.run([tools/'make-shwann-dmg.exe',root,dmg],check=True)
 assert pydmg.verify_data_checksum(dmg)

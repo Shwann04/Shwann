@@ -163,7 +163,7 @@ public final class MainActivity extends Activity {
     public final class Save {
        OutputStream stream; Uri current; int written;
        @JavascriptInterface public synchronized void begin(String name,String type)throws IOException{
-           abort();if(!("application/json".equals(type)&&"Shwann-Backup.json".equals(name))&&!type.matches("(image|audio|video)/[a-zA-Z0-9.+_-]+"))throw new IOException();
+           abort();if(!("application/json".equals(type)&&("Shwann-Backup.json".equals(name)||(name!=null&&name.matches("Shwann-[0-9]{13}\\.shwann\\.json"))))&&!type.matches("(image|audio|video)/[a-zA-Z0-9.+_-]+"))throw new IOException();
            ContentValues values=new ContentValues();
            values.put(MediaStore.MediaColumns.DISPLAY_NAME,safeName(name));
            values.put(MediaStore.MediaColumns.MIME_TYPE,type);values.put(MediaStore.MediaColumns.IS_PENDING,1);

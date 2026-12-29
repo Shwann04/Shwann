@@ -5,7 +5,7 @@ const files={};
 const packages=JSON.parse(fs.readFileSync('releases.json','utf8').replace(/^\uFEFF/,''));
 for(const [os,ext] of Object.entries({windows:'exe',android:'apk',mac:'dmg'})){
  const f=packages[os];
- if(!/^[a-f\d]{64}$/.test(f.sha256)||!Number.isSafeInteger(f.size)||f.size<=0||!/^Shwann-2\.4\.3-[\w-]+\.\w+$/.test(f.name)||!f.name.endsWith('.'+ext))throw Error('Invalid package '+os);
+ if(!/^[a-f\d]{64}$/.test(f.sha256)||!Number.isSafeInteger(f.size)||f.size<=0||!/^Shwann-2\.4\.5-[\w-]+\.\w+$/.test(f.name)||!f.name.endsWith('.'+ext))throw Error('Invalid package '+os);
 }
 // This small signed installer is bundled on the server only. Never include it in FILES or SW.
 const apk=fs.readFileSync('release-files/'+packages.android.name);
@@ -32,6 +32,7 @@ for(const name of ['/studio.css','/mobile.css','/cloud.css'])files[name][1]=file
 const gallery=fs.readFileSync('client/gallery.js','utf8').replace(/\r\n/g,'\n');
 files['/hub.js'][1]=files['/hub.js'][1].replace('// GALLERY_MODULE',()=>gallery);
 files['/hub.js'][1]=files['/hub.js'][1].replace('// AI_MODULE',()=>fs.readFileSync('client/ai.js','utf8').replace('// AI_ONLINE_MODULE',()=>fs.readFileSync('client/ai-online.js','utf8')).replace(/\r\n/g,'\n'));
+files['/hub.js'][1]=files['/hub.js'][1].replace('// MUSE_MODULE',()=>fs.readFileSync('client/muse.js','utf8').replace(/\r\n/g,'\n'));
 const hash=createHash('sha256').update(JSON.stringify(files)).digest('hex').slice(0,14);
 files['/hub.js'][1]=files['/hub.js'][1].replace("'/gallery.webp'", "'/assets/"+hash+"/gallery.webp'");
 // Old PWA clients fetch fresh HTML but cache scripts by pathname. Give each
@@ -48,4 +49,4 @@ fs.mkdirSync('dist/server',{recursive:true});fs.mkdirSync('dist/.openai',{recurs
 fs.copyFileSync('.openai/hosting.json','dist/.openai/hosting.json');
 fs.cpSync('drizzle','dist/drizzle',{recursive:true});
 fs.writeFileSync('dist/server/index.js',worker+'\n'+fs.readFileSync('worker/security.js','utf8')+'\n'+addPackages(releaseSource)+'\n'+fs.readFileSync('worker/android.js','utf8'));
-console.log('Shwann 2.4.3',hash,Buffer.byteLength(worker));
+console.log('Shwann 2.4.5',hash,Buffer.byteLength(worker));

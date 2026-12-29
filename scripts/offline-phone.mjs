@@ -21,7 +21,7 @@ for(const [,path] of text.matchAll(/<script src="([^"]+)"><\/script>/g)){
  text=text.replace('<script src="'+path+'"></script>',()=>'<script>'+js.replace(/<\/script/gi,'<\\/script')+'</script>');
 }
 text=text.replace('<form id="links"','<form data-offline="true" id="links"').replace(/<link rel="(?:manifest|apple-touch-icon|icon)"[^>]+>/g,'').replace(/src="\/(mark.svg|install.png)"/g,(_,file)=>'src="'+image(file)+'"')
- .replace('2.4.3 云端版','2.4.3 离线工具').replace('CLOUD 2.4.3','OFFLINE 2.4.3')
+ .replace('2.4.5 云端版','2.4.5 离线工具').replace('CLOUD 2.4.5','OFFLINE 2.4.5')
  .replace('<div class="card float" id="workarea"', '<div class="card" id="offlineIntro"><b data-en="Offline edition">离线工具版</b><p>可直接使用下方创作工具。链接解析需要联网访问官网。建议立即导出作品，文件预览器可能不保留本地数据。</p><a href="https://shwann.neighborlyhatch10.chatgpt.site/app">访问官方工作台</a></div><div class="card float" id="workarea"')
  .replace('</head>', '<style>#install,#get,#legal,#workarea,.direct,#compat,#more .card:first-of-type,#more .card:last-of-type{display:none!important}</style></head>')
  .replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">');

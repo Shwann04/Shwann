@@ -34,6 +34,7 @@ def sync(check=False):
     gallery = (client / 'gallery.js').read_bytes().replace(b"'/gallery.webp'", b"'data:image/webp;base64," + art + b"'")
     hub = (client / 'hub.js').read_bytes().replace(b'// GALLERY_MODULE', gallery)
     hub = hub.replace(b'// AI_MODULE', (client / 'ai.js').read_bytes().replace(b'// AI_ONLINE_MODULE', (client / 'ai-online.js').read_bytes()))
+    hub = hub.replace(b'// MUSE_MODULE', (client / 'muse.js').read_bytes())
     count = 0
     for src, dest in resources():
         # Android assets are generated locally and absent on a clean checkout.
