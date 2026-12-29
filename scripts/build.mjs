@@ -29,7 +29,7 @@ for(const name of ['home.html','home.js','home.css','hub.js','hub.css','android.
  files['/'+name]=[types[suffix],binary?data.toString('base64'):data.toString('utf8').replace(/^\uFEFF/,'').replace(/\r\n/g,'\n'),binary];
 }
 const catalog=fs.readFileSync('client/catalog.js','utf8').replace(/\r\n/g,'\n');
-files['/mobile.js'][1]=addPackages(files['/mobile.js'][1].replace('/* DOWNLOAD UI */',()=>fs.readFileSync('client/release-ui.js','utf8')));
+files['/mobile.js'][1]=addPackages(files['/mobile.js'][1].replace('/* DOWNLOAD UI */',()=>fs.readFileSync('client/release-ui.js','utf8').replace(/\r\n/g,'\n')));
 // Share exactly the same device detection with the installed web app.
 const platform=files['/mobile.js'][1].match(/function detectPlatform\(nav\)\{[\s\S]+?\n\}/)?.[0];
 if(!platform)throw Error('Missing application device detection');
@@ -62,5 +62,5 @@ const worker=fs.readFileSync('worker/index.js','utf8').replace(/^\uFEFF/,'').rep
 fs.mkdirSync('dist/server',{recursive:true});fs.mkdirSync('dist/.openai',{recursive:true});
 fs.copyFileSync('.openai/hosting.json','dist/.openai/hosting.json');
 fs.cpSync('drizzle','dist/drizzle',{recursive:true});
-fs.writeFileSync('dist/server/index.js',worker+'\n'+fs.readFileSync('worker/security.js','utf8')+'\n'+addPackages(releaseSource)+'\n'+fs.readFileSync('worker/android.js','utf8'));
+fs.writeFileSync('dist/server/index.js',(worker+'\n'+fs.readFileSync('worker/security.js','utf8')+'\n'+addPackages(releaseSource)+'\n'+fs.readFileSync('worker/android.js','utf8')).replace(/\r\n/g,'\n'));
 console.log('Shwann',version,hash,Buffer.byteLength(worker));
