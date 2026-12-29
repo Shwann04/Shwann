@@ -169,7 +169,7 @@ $('recheck').onclick=refresh;
 $('forget').onclick=guard(async()=>{await requestGate('forget',{});pending='';$('links').reset();await refresh();note(t('inviteStatus'))});
 document.querySelectorAll('[data-policy]').forEach(b=>b.onclick=()=>{
  const key=b.dataset.policy,c=modal();node('h2',t(key==='privacy'?'policy':'terms'),c);
- node('small','Shwann 2.4.5  /  2026-12-24',c);
+ node('small','Shwann 2.4.5',c);
  legal[key].forEach((s,i)=>node(i%2?'p':'h3',s[+en],c));
 });
 function checkPackage(block,key){

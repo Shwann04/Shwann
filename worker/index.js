@@ -1,4 +1,5 @@
 // Run scripts/build.mjs to include the parser and static files in this Worker.
+const WEB_DEPLOYMENT=/* WEB_DEPLOYMENT */{};
 const ASSET_PATHS=/* ALIASES */{};
 const VERSIONED_FILES=new Set([...Object.values(ASSET_PATHS),'/folder.webp']);
 const FILES=/* ASSETS */{};
@@ -311,6 +312,11 @@ export default {
         if(!book.includes('END OF THE PROJECT GUTENBERG'))throw Error('invalid');
         return new Response(book,{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=86400','Access-Control-Allow-Origin':'*','X-Content-Type-Options':'nosniff'}});
       }catch{return json({error:'source_unavailable'},503)}
+    }
+    if(path==='/api/web-version'){
+      if(!['GET','HEAD'].includes(req.method))return json({error:'method'},405);
+      const result=json(WEB_DEPLOYMENT);
+      return req.method==='HEAD'?new Response(null,{headers:result.headers}):result;
     }
     if(path==='/api/releases'){
       if(!['GET','HEAD'].includes(req.method))return json({error:'method'},405);

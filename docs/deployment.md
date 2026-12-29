@@ -26,8 +26,15 @@
 
 2. 发布时，GitHub Actions 更新仓库首页。官网服务端按访问读取最新正式版，正常缓存 5 分钟，已打开的页面会定期复查。草稿和预发布版不参与同步。仅识别已上传、有有效 SHA-256 摘要、名称与下载地址均吻合的附件。若未上传完成，页面会隐藏对应的公开链接，稍后自动复查。
 3. 打开 [官网清单](https://shwann.neighborlyhatch10.chatgpt.site/api/releases) 核对 `version`、`files` 和 `source`。来源 `github` 表示已同步，`cached` 表示沿用上一次成功结果，`bundled` 表示暂用构建时的备用清单。R2 的 `release/catalog/github-v1.json` 仅保存已验证的公开元数据。GitHub 暂不可达时，官网会标记备用状态，公开附件仍需要用户网络可访问 GitHub。
-4. 原站 `/download/` 保留邀请码、暂停和限流检查。镜像不匹配时，验证通过后转到该版的 GitHub 附件。下载区另列 GitHub 公开链接。iPhone、iPad 和鸿蒙仍使用网页版。单独发布安装包不会部署新的工作台代码，也无需改动官网的备用清单。
+4. 原站 `/download/` 保留邀请码、暂停和限流检查。镜像不匹配时，验证通过后转到该版的 GitHub 附件。下载区另列 GitHub 公开链接。iPhone、iPad 和鸿蒙仍使用网页版。安装包清单和网页部署各自检查正式版，附件变化本身不触发网页重新构建。
 5. 构建后执行 `node scripts/release-sync-test.mjs` 模拟换版、缺包、并发加载与断网恢复。自行部署时请将 `worker/releases.js`、`client/home.html` 及客户端更新地址切换到自己的仓库，并保持一致的命名和校验规则。
+
+## 网页功能和界面的正式版发布
+
+1. 先把网页更改合并到 `main`，再对包含这些修改的提交创建新的数字版本标签，例如 `v2.4.6`。发布 GitHub 正式版并将它标记为 Latest。草稿、预发布、只推送到主分支、重复使用旧标签或降级均不会替换线上网页。
+2. [网页运行版本](https://shwann.neighborlyhatch10.chatgpt.site/api/web-version) 显示实际网页版本、GitHub 源码提交和静态资源标识。[下载清单](https://shwann.neighborlyhatch10.chatgpt.site/api/releases) 显示安装包版本。两者分别更新，安装包可能先出现。
+3. 原站的云端发布程序读取标签对应的 `client/`、`worker/` 和 `scripts/build.mjs`，校验提交属于主分支且继承线上版本。测试通过后通过原站的托管发布流程更新。根目录的 `web-deployment.json` 由托管端生成，不能从发布分支覆盖。托管配置、数据库迁移、凭据、原生安装包和发布程序自身不随网页发布替换。若更新需要新环境变量、绑定、数据库结构或发布工具，须单独安排。
+4. 提交前用 Node.js 24 在仓库根目录执行 `node scripts/web-checks.mjs build` 和 `node scripts/site-release-test.mjs`。后者在独立目录模拟网页与服务端功能更新及构建失败，不会发布。可用 `node scripts/site-release.mjs audit` 只读核对公开的正式版。发布后已打开工作台的用户可在「我的」检查更新，保存当前作品后刷新。
 
 ## 公开作品解析与下载
 

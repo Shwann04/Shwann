@@ -2,6 +2,15 @@ import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 const types={jpg:'image/jpeg',webp:'image/webp',pdf:'application/pdf',html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',png:'image/png',svg:'image/svg+xml',webmanifest:'application/manifest+json'};
 const files={};
+// The hosted deployer provides a pinned tag and commit. Local builds use the version in sw.js.
+const original=fs.readFileSync('client/sw.js','utf8').match(/releaseVersion='([0-9.]+)'/)?.[1];
+const state=fs.existsSync('web-deployment.json')?JSON.parse(fs.readFileSync('web-deployment.json','utf8')):null;
+const version=state?.version||original;
+if(!original||!/^\d+\.\d+\.\d+(?:\.\d+)?$/.test(version)||
+ (state&&(!/^[a-f0-9]{40}$/.test(state.commit)||!Number.isSafeInteger(state.releaseId)||
+ (state.tag!=='v'+version&&state.tag!==version))))throw Error('Invalid web version');
+const buildInfo={version,tag:state?.tag||null,commit:state?.commit||null,releaseId:state?.releaseId||null};
+
 const packages=JSON.parse(fs.readFileSync('releases.json','utf8').replace(/^\uFEFF/,''));
 const baseVersion=packages.android?.name?.match(/^Shwann-(\d+\.\d+(?:\.\d+){0,2})-Android\.apk$/)?.[1];
 if(!baseVersion)throw Error('Invalid bundled version');
@@ -33,6 +42,11 @@ const gallery=fs.readFileSync('client/gallery.js','utf8').replace(/\r\n/g,'\n');
 files['/hub.js'][1]=files['/hub.js'][1].replace('// GALLERY_MODULE',()=>gallery);
 files['/hub.js'][1]=files['/hub.js'][1].replace('// AI_MODULE',()=>fs.readFileSync('client/ai.js','utf8').replace('// AI_ONLINE_MODULE',()=>fs.readFileSync('client/ai-online.js','utf8')).replace(/\r\n/g,'\n'));
 files['/hub.js'][1]=files['/hub.js'][1].replace('// MUSE_MODULE',()=>fs.readFileSync('client/muse.js','utf8').replace(/\r\n/g,'\n'));
+// Stamp only application labels and update checks, never historical notes, installer URLs or parser literals.
+for(const name of ['/sw.js','/hub.js','/gate.js','/index.html','/admin.html']){
+ files[name][1]=files[name][1].replace(/(releaseVersion='|buildVersion='|Shwann |SHWANN　\/　|CLOUD |小帅子　\/　|小帅子 · |<small>)(\d+\.\d+\.\d+(?:\.\d+)?)/g,
+   (_,prefix)=>prefix+version);
+}
 const hash=createHash('sha256').update(JSON.stringify(files)).digest('hex').slice(0,14);
 files['/hub.js'][1]=files['/hub.js'][1].replace("'/gallery.webp'", "'/assets/"+hash+"/gallery.webp'");
 // Old PWA clients fetch fresh HTML but cache scripts by pathname. Give each
@@ -44,9 +58,9 @@ for(const name of ['home.js','home.css','hub.js','hub.css','gallery.webp','folde
  for(const html of ['/index.html','/home.html'])files[html][1]=files[html][1].replaceAll('"'+path+'"','"'+versioned+'"');
 }
 files['/sw.js'][1]=files['/sw.js'][1].replace('REVISION',hash).replace('/*LIST*/[]',JSON.stringify(['/','/app',...Object.keys(aliases),...Object.keys(files).filter(n=>n!=='/sw.js'&&n!=='/folder.webp'&&n!=='/android.css'&&!n.startsWith('/Shwann-')&&n!=='/home.html'&&!n.startsWith('/admin')&&!Object.values(aliases).includes(n))]));
-const worker=fs.readFileSync('worker/index.js','utf8').replace(/^\uFEFF/,'').replace('/* ALIASES */{}',()=>JSON.stringify(aliases)).replace('/* ASSETS */{}',()=>JSON.stringify(files)).replace('/* PARSER */',()=>fs.readFileSync('worker/parser.js','utf8'));
+const worker=fs.readFileSync('worker/index.js','utf8').replace(/^\uFEFF/,'').replace('/* WEB_DEPLOYMENT */{}',()=>JSON.stringify({...buildInfo,revision:hash})).replace('/* ALIASES */{}',()=>JSON.stringify(aliases)).replace('/* ASSETS */{}',()=>JSON.stringify(files)).replace('/* PARSER */',()=>fs.readFileSync('worker/parser.js','utf8'));
 fs.mkdirSync('dist/server',{recursive:true});fs.mkdirSync('dist/.openai',{recursive:true});
 fs.copyFileSync('.openai/hosting.json','dist/.openai/hosting.json');
 fs.cpSync('drizzle','dist/drizzle',{recursive:true});
 fs.writeFileSync('dist/server/index.js',worker+'\n'+fs.readFileSync('worker/security.js','utf8')+'\n'+addPackages(releaseSource)+'\n'+fs.readFileSync('worker/android.js','utf8'));
-console.log('Shwann 2.4.5',hash,Buffer.byteLength(worker));
+console.log('Shwann',version,hash,Buffer.byteLength(worker));
