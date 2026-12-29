@@ -1,5 +1,6 @@
 import {localDatabase} from './local-db.mjs';
 const {env}=localDatabase();
+delete env.SHWANN_OFFLINE_TEST;
 import http from 'node:http';
 import {Readable} from 'node:stream';
 import worker from '../dist/server/index.js';

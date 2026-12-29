@@ -182,3 +182,11 @@ html[lang=en] .cta{flex-wrap:wrap}html[lang=en] .cta .btn{font-size:.87rem;paddi
 @media(max-width:410px){.features h2{font-size:.875rem}}
 @media(max-width:350px){.visual{width:100%}.lead p{letter-spacing:-.03em}.features i{width:38px}}
 .publicRelease{color:var(--brand);font-weight:600;text-decoration:underline;text-underline-offset:4px;display:inline-block;padding:5px 3px}
+.githubFiles{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.35rem .75rem;margin:1.25rem 0;font-size:.9375rem}
+.githubFiles a{display:inline-flex;align-items:center;min-height:42px;border-radius:11px;padding:.45rem .8rem;font-weight:650;color:#5231b5;background:#f2efff}
+.githubFiles a[hidden]{display:none}
+.githubFiles a:hover,.githubFiles a:focus-visible{background:#e5dfff;color:#3c2188}
+.githubFiles .publicRelease{padding-inline:0;background:transparent;text-decoration:underline;text-underline-offset:4px}
+#releaseLabel{display:inline-block;margin-inline-end:.6em;color:#5636be}
+.platforms [disabled]{opacity:.62;cursor:not-allowed}
+@media(max-width:660px){.githubFiles{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}.githubFiles .publicRelease{grid-column:1/-1}.githubFiles a{justify-content:center;padding-inline:.25rem;font-size:.875rem}}

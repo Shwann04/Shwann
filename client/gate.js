@@ -191,8 +191,20 @@ function checkPackage(block,key){
 }
 window.checkPackage=checkPackage;
 $('verifyFiles').onclick=()=>{
- const c=modal();node('h2',t('verify'),c);node('p',t('saveTip'),c);
- for(const key of Object.keys(packages)){const tile=node('div',null,c);tile.className='checksum';node('b',packages[key].name,tile);node('code',packages[key].sha256,tile);checkPackage(tile,key)}
+ const c=node('div',null,modal());
+ c.dataset.checksums='';
+ c.refreshRelease=()=>{
+  c.replaceChildren();
+  node('h2',t('verify')+' · v'+installerCatalog.version,c);
+  node('p',t('saveTip'),c);
+  for(const key of Object.keys(packages)){
+   const tile=node('div',null,c);tile.className='checksum';
+   node('b',packages[key].name,tile);
+   node('code',packages[key].sha256,tile);
+   checkPackage(tile,key);
+  }
+ };
+ c.refreshRelease();
 };
 // Open the same local verifier from the download centre and the workspace.
 function openFileCheck(){

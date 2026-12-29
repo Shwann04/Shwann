@@ -5,13 +5,29 @@
 ## 构建前检查
 
 1. 在仓库根目录使用 Node.js 24。确认 `releases.json` 中各平台的文件名、字节数和 SHA-256 与准备分发的文件一致。
-2. 把已签名的 Android 安装包放入 `release-files/`，文件名须与清单相同。构建脚本校验 APK 后将其嵌入服务端代码。签名密钥留在本机。Windows 和 macOS 安装包放入 R2，分别使用 `release/2.4.5/windows/<sha256>` 和 `release/2.4.5/mac/<sha256>` 作为对象键。没有对应对象时，原站验证访问权限后跳转至 Shwann04/Shwann 的 v2.4.5 公开发行文件。自行部署时须改为自己的发行地址或禁用该回退。
+2. 把已签名的 Android 安装包放入 `release-files/`，文件名须与备用清单一致。构建脚本校验 APK 后将其嵌入服务端，签名密钥留在本机。Windows 和 macOS 可在 R2 提供同版镜像，对象键为 `release/<版本号>/<windows 或 mac>/<sha256>`。版本、文件名、大小和 SHA-256 全部匹配时才使用内置文件或镜像。
 3. 自行部署时使用自己的托管项目标识。绑定 D1 为 `DB`、R2 为 `BUCKET`，对目标数据库应用 [SQL 迁移](../drizzle/0000_shwann_security.sql)。先在测试环境验证，再更新正式环境。
 4. 在托管平台配置下面列出的两个摘要。不要把凭据原文、签名文件、本地数据库、浏览器会话或真实分享口令提交到仓库。
 
 运行 `node scripts/build.mjs`，再运行 `node scripts/validate-artifact.mjs`。服务入口为 `dist/server/index.js`。本地预览命令 `node scripts/dev.mjs` 只监听 `127.0.0.1`。
 
 更换域名时，重新生成 `client/install.png`，并检查 `client/home.html` 的社交分享图地址、`scripts/offline-phone.mjs` 的官网链接及宣传资料。浏览器按站点隔离数据，旧域名下的本机素材不会自动迁移。
+
+## GitHub 正式版与官网下载
+
+1. 在 [Shwann Releases](https://github.com/Shwann04/Shwann/releases) 创建草稿。以下以标签 `vX.Y.Z` 为例，文件名中的版本号不带 `v`。上传完整附件后再发布，确认它被标为最新正式版。
+
+   | 平台 | 附件名 |
+   | --- | --- |
+   | Windows x64 | `Shwann-X.Y.Z-Setup-x64.exe` |
+   | 安卓 | `Shwann-X.Y.Z-Android.apk` |
+   | macOS 通用版 | `Shwann-X.Y.Z-macOS-Universal.dmg` |
+   | 离线 HTML | `Shwann-X.Y.Z-Offline.html` |
+
+2. 发布时，GitHub Actions 更新仓库首页。官网服务端按访问读取最新正式版，正常缓存 5 分钟，已打开的页面会定期复查。草稿和预发布版不参与同步。仅识别已上传、有有效 SHA-256 摘要、名称与下载地址均吻合的附件。若未上传完成，页面会隐藏对应的公开链接，稍后自动复查。
+3. 打开 [官网清单](https://shwann.neighborlyhatch10.chatgpt.site/api/releases) 核对 `version`、`files` 和 `source`。来源 `github` 表示已同步，`cached` 表示沿用上一次成功结果，`bundled` 表示暂用构建时的备用清单。R2 的 `release/catalog/github-v1.json` 仅保存已验证的公开元数据。GitHub 暂不可达时，官网会标记备用状态，公开附件仍需要用户网络可访问 GitHub。
+4. 原站 `/download/` 保留邀请码、暂停和限流检查。镜像不匹配时，验证通过后转到该版的 GitHub 附件。下载区另列 GitHub 公开链接。iPhone、iPad 和鸿蒙仍使用网页版。单独发布安装包不会部署新的工作台代码，也无需改动官网的备用清单。
+5. 构建后执行 `node scripts/release-sync-test.mjs` 模拟换版、缺包、并发加载与断网恢复。自行部署时请将 `worker/releases.js`、`client/home.html` 及客户端更新地址切换到自己的仓库，并保持一致的命名和校验规则。
 
 ## 公开作品解析与下载
 

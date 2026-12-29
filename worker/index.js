@@ -312,6 +312,11 @@ export default {
         return new Response(book,{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=86400','Access-Control-Allow-Origin':'*','X-Content-Type-Options':'nosniff'}});
       }catch{return json({error:'source_unavailable'},503)}
     }
+    if(path==='/api/releases'){
+      if(!['GET','HEAD'].includes(req.method))return json({error:'method'},405);
+      const result=json(await getCatalog(env));
+      return req.method==='HEAD'?new Response(null,{headers:result.headers}):result;
+    }
     if(path==='/android'||path==='/android/')return androidPage(req,env);
     if(path.startsWith('/download/')||['/api/access','/api/control','/api/invite','/api/forget','/api/permit','/api/parse','/api/download'].includes(path)){
       try{return await secureEndpoint(req,env,path)}catch{return json({error:'unavailable'},503)}
@@ -345,7 +350,11 @@ export default {
       return new Response(req.method==='HEAD'?null:adapter+data,{headers});
     }
     // Embed the cover in the HTML response, keeping one copy in the Worker bundle.
-    const value=key==='/home.html'?data.replace('{{COVER_24}}',()=>FILES['/Shwann-2.4-cover.webp'][1]):data;
+    let value=data;
+    if(key==='/home.html'||key==='/index.html'){
+      value=renderCatalog(data,await getCatalog(env),key==='/home.html');
+      if(key==='/home.html')value=value.replace('{{COVER_24}}',()=>FILES['/Shwann-2.4-cover.webp'][1]);
+    }
     return new Response(req.method==='HEAD'?null:b64?decodeAsset(value):value,{headers});
   }
 };

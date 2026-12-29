@@ -3,9 +3,11 @@ import {createHash} from 'node:crypto';
 const types={jpg:'image/jpeg',webp:'image/webp',pdf:'application/pdf',html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',png:'image/png',svg:'image/svg+xml',webmanifest:'application/manifest+json'};
 const files={};
 const packages=JSON.parse(fs.readFileSync('releases.json','utf8').replace(/^\uFEFF/,''));
+const baseVersion=packages.android?.name?.match(/^Shwann-(\d+\.\d+(?:\.\d+){0,2})-Android\.apk$/)?.[1];
+if(!baseVersion)throw Error('Invalid bundled version');
 for(const [os,ext] of Object.entries({windows:'exe',android:'apk',mac:'dmg'})){
  const f=packages[os];
- if(!/^[a-f\d]{64}$/.test(f.sha256)||!Number.isSafeInteger(f.size)||f.size<=0||!/^Shwann-2\.4\.5-[\w-]+\.\w+$/.test(f.name)||!f.name.endsWith('.'+ext))throw Error('Invalid package '+os);
+ if(!/^[a-f\d]{64}$/.test(f.sha256)||!Number.isSafeInteger(f.size)||f.size<=0||!f.name.startsWith('Shwann-'+baseVersion+'-')||!/^Shwann-[\d.]+-[\w-]+\.\w+$/.test(f.name)||!f.name.endsWith('.'+ext))throw Error('Invalid package '+os);
 }
 // This small signed installer is bundled on the server only. Never include it in FILES or SW.
 const apk=fs.readFileSync('release-files/'+packages.android.name);
@@ -17,15 +19,13 @@ for(const name of ['home.html','home.js','home.css','hub.js','hub.css','android.
  const data=fs.readFileSync('client/'+name),binary=['png','jpg','webp','pdf'].includes(suffix);
  files['/'+name]=[types[suffix],binary?data.toString('base64'):data.toString('utf8').replace(/^\uFEFF/,'').replace(/\r\n/g,'\n'),binary];
 }
-files['/home.html'][1]=files['/home.html'][1]
- .replace('{{APK_KB}}',Math.round(packages.android.size/1024))
- .replace('{{MAC_KB}}',Math.round(packages.mac.size/1024))
- .replace('{{WINDOWS_MB}}',(packages.windows.size/1048576).toFixed(1));
+const catalog=fs.readFileSync('client/catalog.js','utf8').replace(/\r\n/g,'\n');
 files['/mobile.js'][1]=addPackages(files['/mobile.js'][1].replace('/* DOWNLOAD UI */',()=>fs.readFileSync('client/release-ui.js','utf8')));
 // Share exactly the same device detection with the installed web app.
 const platform=files['/mobile.js'][1].match(/function detectPlatform\(nav\)\{[\s\S]+?\n\}/)?.[0];
 if(!platform)throw Error('Missing application device detection');
 files['/home.js'][1]=addPackages(files['/home.js'][1].replace('/* PLATFORM */',()=>platform));
+for(const name of ['/mobile.js','/home.js'])files[name][1]=files[name][1].replace('/* LIVE CATALOG */',()=>catalog);
 const access=fs.readFileSync('client/access.js','utf8').replace(/\r\n/g,'\n');
 for(const name of ['/gate.js','/home.js'])files[name][1]=files[name][1].replace('/* READ ACCESS */',()=>access);
 for(const name of ['/studio.css','/mobile.css','/cloud.css'])files[name][1]=files[name][1].replaceAll('url(coast.svg)','url(/coast.svg)');
