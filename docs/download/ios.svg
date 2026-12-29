@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="174" height="56" viewBox="0 0 174 56" role="img" aria-labelledby="caption">
+  <title id="caption">iPhone / iPad · 打开网页版</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#F6F4FF"/>
+      <stop offset="1" stop-color="#EDEAFF"/>
+    </linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="173" height="55" rx="12" fill="url(#bg)" stroke="#D6D1FA"/>
+  <g color="#4533A5">
+    <g transform="translate(12 16)"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5.5" y="2" width="13" height="20" rx="3"/><path d="M10 5h4m-3.5 14h3"/></g></g>
+    <g font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif" fill="currentColor">
+      <text x="45" y="24" font-size="14" font-weight="700">iPhone / iPad</text>
+      <text x="45" y="42" font-size="12" font-weight="500">打开网页版</text>
+    </g>
+    <path d="M150 33l10-10m-9 0h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

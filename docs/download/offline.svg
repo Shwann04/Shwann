@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="174" height="56" viewBox="0 0 174 56" role="img" aria-labelledby="caption">
+  <title id="caption">离线网页版 · 下载 HTML</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#F6F4FF"/>
+      <stop offset="1" stop-color="#EDEAFF"/>
+    </linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="173" height="55" rx="12" fill="url(#bg)" stroke="#D6D1FA"/>
+  <g color="#4533A5">
+    <g transform="translate(12 16)"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M14 2H6a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7zM14 2v5h5m-9.5 5-2 2.5 2 2.5m5-5 2 2.5-2 2.5"/></g></g>
+    <g font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif" fill="currentColor">
+      <text x="45" y="24" font-size="14" font-weight="700">离线网页版</text>
+      <text x="45" y="42" font-size="12" font-weight="500">下载 HTML</text>
+    </g>
+    <path d="M155 20v11m-4-4 4 4 4-4m-10 5v3h12v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>
