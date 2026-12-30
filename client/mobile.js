@@ -100,6 +100,8 @@ function detectPlatform(nav){
  return '';
 }
 const os=detectPlatform(navigator);
+// A touchscreen Windows laptop is still a desktop browser.
+const phoneSave=['ios','android','harmony'].includes(os)||(!os&&navigator.maxTouchPoints>0);
 const devices={windows:'Windows',mac:'Mac',android:'Android',ios:'iPhone / iPad',harmony:'HarmonyOS'};
 function instructions(key,ua){
  const edge=['Edge','winEdge'],chrome=['Chrome','desktopChrome'];
@@ -185,9 +187,13 @@ $('send').onclick=guard(async()=>{
  try{if(navigator.share){await navigator.share({title:'Shwann 小帅子 '+installerCatalog.version,url:appUrl});return}}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(appUrl);note(t('copied'))}catch{const c=modal();node('h2',t('send'),c);expose(c)}
 });
+function shareableFile(blob,name){
+    if(!phoneSave||!navigator.share||!navigator.canShare)return false;
+    try{return navigator.canShare({files:[new File([blob],name,{type:blob.type})]})}catch{return false}
+}
 async function exportFile(blob,name){
     const f=new File([blob],name,{type:blob.type});
-    if(navigator.canShare?.({files:[f]})&&navigator.maxTouchPoints>0){try{await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return false;return downloadBlob(blob,name)}return}
+    if(shareableFile(blob,name)){try{await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return false;return downloadBlob(blob,name)}return}
     const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),45000);
 }
 function downloadBlob(blob,name){
@@ -278,9 +284,13 @@ function saveButton(host,url,index,raw,preferred=raw){
      if(!blob.size||blob.size>80*1024**2)throw Error();
      const filename='Shwann-'+Date.now()+'.'+(blob.type.split('/')[1]?.replace('jpeg','jpg')||'bin');
      $('toast').hidden=true;
-     if(navigator.maxTouchPoints>0){
+     if(phoneSave){
        const c=modal();node('h2',t('saveNow'),c);node('p',t('chooseFile'),c);
        button('saveNow',()=>exportFile(blob,filename),c).className='primary';
+       if(shareableFile(blob,filename)){
+         const direct=node('button',en?'Download file':'直接下载文件',c);
+         direct.type='button';direct.id='directSave';direct.onclick=()=>downloadBlob(blob,filename)
+       }
      }else downloadBlob(blob,filename);
    }catch(e){
      if(!btn.isConnected)return;

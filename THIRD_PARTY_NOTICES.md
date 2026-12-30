@@ -15,6 +15,12 @@
 
 第三方平台、用户导入的素材以及其他权利人的图形、商标不因本项目的源码许可而获得额外授权。
 
+## Windows 智能采集
+
+使用 Crawl4AI 0.8.9 的 html2text 转换组件，保留原始代码和许可，未加载完整模型依赖。浏览器由 Playwright Python 1.66.1 及其 Node 驱动管理，Chromium Headless Shell 161.0.8219.4（1260）随包提供。动态渲染与页面权限由本应用独立控制。还使用 Beautiful Soup、soupsieve、lxml、defusedxml、greenlet、typing_extensions、openpyxl 3.1.5 和 et_xmlfile 2.0.0。详见 [版本清单](native/windows/harvest.lock) 和 [模块说明](docs/harvest.md)。
+
+openpyxl Copyright (c) 2010-2024 openpyxl. et_xmlfile Copyright (c) 2010-2015 openpyxl. 两者均按 MIT 许可提供，许可正文随安装包附上。Playwright 驱动附带 LICENSE、NOTICE 与 ThirdPartyNotices.txt，浏览器附带 LICENSE.headless_shell，其余依赖的许可证位于各自的 dist-info 目录。
+
 ## 在线 AI 服务
 
 用户可选择在确认后直接访问 Hugging Face Spaces 上的 [Z-Image Turbo](https://huggingface.co/spaces/Tongyi-MAI/Z-Image-Turbo)、[Qwen Image Prompt Enhancer](https://huggingface.co/spaces/hugging-apps/qwen-image-2-1-prompt-enhancer) 及 [Qwen3-VL Outpost](https://huggingface.co/spaces/prithivMLmods/Qwen3-VL-Outpost)。服务提供者的条款、可用性和配额适用。这些模型的权重未随安装包分发。

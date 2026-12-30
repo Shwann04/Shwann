@@ -1,6 +1,7 @@
 function splitLinks(text){
   const clean=text.replace(/\\([:./?&=_#%+~-])/g,'$1').replace(/&amp;/gi,'&').replace(/[\u200b\ufeff]/g,'');
-  const arr=clean.match(/(?:https?:\/\/)?(?:[a-z0-9-]+\.)*(?:douyin|iesdouyin|kuaishou|gifshow|chenzhongtech|xiaohongshu|xhslink|rednote)\.com\/[a-z0-9_./?=&%+#~!$*:@-]+/gi)||[];
+  const pattern=/(?:^|[^a-z0-9_./@-])((?:https?:\/\/)?(?:[a-z0-9-]+\.)*(?:douyin|iesdouyin|kuaishou|gifshow|chenzhongtech|xiaohongshu|xhslink|rednote)\.com\/[a-z0-9_./?=&%+#~!$*:@-]+)/gi;
+  const arr=Array.from(clean.matchAll(pattern),m=>m[1]);
   return [...new Set(arr.map(u=>'https://'+u.replace(/^https?:\/\//i,'').replace(/[.!]+$/,'')))];
 }
 
@@ -21,7 +22,8 @@ function bindShareForm({authorize,parse}){
   const platforms=[...new Set(items.map(platform))].map(t).join(' · ');
   const stage=authorize&&$('accessLine')?.dataset.mode;
   const locked=stage==='locked';
-  input.placeholder=L('粘贴抖音、小红书或快手链接，可一次粘贴多条','Paste Douyin, Xiaohongshu or Kuaishou links');
+  input.placeholder=L(window.innerWidth<370?'粘贴分享链接':'抖音、小红书、快手链接','Paste a share link');
+  form.classList.toggle('hasText',!!text);
   const msg=invalid?t(count?'limit':'invalid'):count?L('已识别 '+count+' 条','Found '+count)+' · '+platforms:'';
   form.setAttribute('aria-busy',String(running));
   input.setAttribute('aria-invalid',String(invalid));
@@ -54,7 +56,7 @@ function bindShareForm({authorize,parse}){
  };
  input.oninput=change;
  input.onkeydown=e=>{
-  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&(e.ctrlKey||e.metaKey||!matchMedia('(pointer:coarse)').matches)){
    e.preventDefault();if(!submit.disabled)submit.click()
   }
  };

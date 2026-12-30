@@ -1,4 +1,4 @@
-// Shwann 2.4.5. This module lives inside the workspace closure in every client.
+// Shwann 2.4.6. This module lives inside the workspace closure in every client.
 // Coordinates are fractions of the output, independent of CSS pixels and zoom.
 const muse=(()=>{
  const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -580,7 +580,7 @@ const muse=(()=>{
   commit()
  }
  function render(){
-  root.innerHTML='<section id="muEditor" class="mu"><div class="muTop"><div><small>SHWANN　/　2.4.5</small><h1>'+L('灵感画布','Inspiration canvas')+'</h1></div><div class="muRow">'+btn('memory',L('作品夹','Projects'),'star')+btn('export',L('导出 PNG','Export PNG'),'save','muPrimary')+'</div></div>'+
+  root.innerHTML='<section id="muEditor" class="mu"><div class="muTop"><div><small>SHWANN　/　2.4.6</small><h1>'+L('灵感画布','Inspiration canvas')+'</h1></div><div class="muRow">'+btn('memory',L('作品夹','Projects'),'star')+btn('export',L('导出 PNG','Export PNG'),'save','muPrimary')+'</div></div>'+
   '<div class="muWork"><div class="muLeft"><div class="muPanel muMain"><div class="muRow muHead"><input id="muName" aria-label="'+L('项目名','Project name')+'" maxlength="36"><div class="muRow">'+btn('view',L('预览成品','Preview'),'eye','glyph')+btn('undo',L('撤销','Undo'),'undo','glyph')+btn('redo',L('重做','Redo'),'redo','glyph')+btn('new',L('新建画布','New canvas'),'add','glyph')+'</div></div>'+
   '<div class="muPaper"><canvas id="muStage" tabindex="0" aria-label="'+L('拖动图层，拖右下角缩放，方向键微调','Drag layers or their corner. Use arrows to nudge.')+'"></canvas></div>'+
   '<div class="muRow muBar"><div class="muRow" id="muRatio"></div><small id="muDims"></small></div><div class="muRow muInputs">'+
@@ -622,7 +622,7 @@ const muse=(()=>{
 
 
  function title(name,subtitle,button=''){
-  return '<div class="muTop"><div><small>SHWANN　/　2.4.5</small><h1>'+name+'</h1><p>'+subtitle+'</p></div>'+button+'</div>'
+  return '<div class="muTop"><div><small>SHWANN　/　2.4.6</small><h1>'+name+'</h1><p>'+subtitle+'</p></div>'+button+'</div>'
  }
  function memory(){
   const items=[...projects.map(b=>({type:0,id:b.id,title:b.title,time:b.time,run:()=>use(b),b})),
@@ -768,6 +768,12 @@ const muse=(()=>{
   if(desk)document.body.append(f);else anchor.append(b,f)
  }
  const saveStatus=()=>{if($('muStatus'))$('muStatus').textContent=stateText()};
+ function openTemplate(title,src){
+  const b=blank();b.title=title;b.shade=.32;
+  b.layers=[layer('image',{src,name:title,w:1,h:1,x:.5,y:.5,fill:true}),word(title)];
+  return use(b)
+ }
  return {load:reset,merge,snapshot,leave,memory,partner,render,entry,cinema,reader,save,fromPhoto,saveStatus,rate:()=>pace,
+  openTemplate,homeProjects:()=>[...(dirty?[board]:[]),...projects.filter(p=>!dirty||p.id!==board.id)].slice(0,12).map(p=>({title:p.title,time:p.time,photo:p.layers.find(l=>l.src&&!l.hidden)?.src,open:()=>use(p)})),
   undo:()=>travel(undo,redo),redo:()=>travel(redo,undo)}
 })();

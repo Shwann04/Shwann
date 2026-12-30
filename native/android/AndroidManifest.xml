@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="studio.shwann.mobile" android:versionName="2.4.5" android:versionCode="20405">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="studio.shwann.mobile" android:versionName="2.4.6" android:versionCode="20406">
  <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
  <uses-permission android:name="android.permission.INTERNET"/>
  <application android:label="Shwann 小帅子" android:icon="@drawable/launcher" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:hardwareAccelerated="true">

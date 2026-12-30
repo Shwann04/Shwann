@@ -41,7 +41,24 @@ def seq(v):
     return v if isinstance(v,list) else []
 
 
-def address(value,depth=0):
+def marked_media(parts):
+    return re.search(r"/(?:playwm|watermark)(?:/|$)",parts.path,re.I) or any(
+        k.lower() in ("watermark","wm","water_mark") and any(x.lower() in ("1","true") for x in v)
+        for k,v in parse_qs(parts.query).items())
+
+
+def original_note_image(entry):
+    raw=address(entry)
+    key=obj(entry).get("fileId") or obj(entry).get("traceId")
+    if not raw or not isinstance(key,str) or not re.fullmatch(r"[a-zA-Z0-9_-]{16,100}",key):
+        return raw
+    parts=urlsplit(raw)
+    if parts.hostname.endswith(".xhscdn.com") and parts.path.split("!",1)[0].rsplit("/",1)[-1]==key:
+        return "https://sns-img-qc.xhscdn.com/"+key
+    return raw
+
+
+def address(value,depth=0,inspect_marked=False):
     if depth>7:
         return ""
     if isinstance(value,str):
@@ -54,6 +71,8 @@ def address(value,depth=0):
             parts=urlsplit(value)
             if not parts.hostname or parts.username is not None or parts.port not in (None,80,443):
                 return ""
+            if not inspect_marked and marked_media(parts):
+                return ""
             if parts.scheme=="http" and parts.hostname.endswith((".xhscdn.com",".yximgs.com",".kwimgs.com",".douyinpic.com")):
                 return "https:" + value[5:]
             return value
@@ -62,7 +81,7 @@ def address(value,depth=0):
     if isinstance(value,dict):
         value=[value.get(k) for k in ("masterUrl","master_url","urlDefault","url","urlPre","url_list","urlList","infoList","backupUrls","backupUrl")]
     for part in seq(value):
-        url=address(part,depth+1)
+        url=address(part,depth+1,inspect_marked)
         if url:
             return url
     return ""
@@ -113,14 +132,12 @@ def preferred_playback(video):
     for playback in options:
         refs = seq(obj(playback).get("url_list")) or [playback]
         for ref in refs[:16]:
-            raw = address(ref)
+            raw = address(ref,inspect_marked=True)
             if not raw:
                 continue
             url = urlsplit(raw)
             q = parse_qs(url.query, keep_blank_values=True)
-            if not re.search(r"/playwm(?:/|$)", url.path, re.I) and not any(
-                    k.lower() in ("watermark", "wm", "water_mark") and any(x.lower() in ("1","true") for x in v)
-                    for k,v in q.items()):
+            if not marked_media(url):
                 return raw
             if (normal or url.scheme != "https" or url.netloc.lower() != "aweme.snssdk.com"
                     or url.path not in ("/aweme/v1/playwm", "/aweme/v1/playwm/")
@@ -177,12 +194,12 @@ def xhs(state,ident):
         info=obj(note.get("video"))
         streams=obj(obj(info.get("media")).get("stream") or info.get("stream"))
         video=address([streams.get(k) for k in ("h264","h265","av1")]+[info.get("masterUrl"),info.get("url")])
-        images=[address(i) for i in seq(note.get("imageList") or note.get("images"))]
+        images=[original_note_image(i) for i in seq(note.get("imageList") or note.get("images"))]
         if not video and (note.get("type")=="video" or not images):
             continue
         user=obj(note.get("user"))
         found=result("小红书",note.get("title") or note.get("desc"),user.get("nickname") or user.get("nickName"),
-                     video,[] if video else images,address(note.get("cover")) or next(iter(images),""))
+                     video,[] if video else images,next(iter(images),"") or address(note.get("cover")))
         if found:
             return found
     return None

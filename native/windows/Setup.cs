@@ -9,8 +9,8 @@ using System.Diagnostics;
 using Microsoft.Win32;
 using System.Threading.Tasks;
 [assembly:AssemblyTitle("Shwann/小帅子")]
-[assembly:AssemblyVersion("2.4.5.0")]
-[assembly:AssemblyProduct("Shwann/小帅子 2.4.5")]
+[assembly:AssemblyVersion("2.4.6.0")]
+[assembly:AssemblyProduct("Shwann/小帅子 2.4.6")]
 class Setup : Form {
  const string NameApp="Shwann/小帅子";
  const string Reg=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\ShwannStudio";
@@ -47,7 +47,7 @@ class Setup : Form {
  }
  [STAThread] static void Main(){
     root=Normalize(AppDomain.CurrentDomain.BaseDirectory);
-    if(MessageBox.Show("卸载Shwann/小帅子？账号、相册和备份会保留在以下目录。\n"+root,NameApp,MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+    if(MessageBox.Show("卸载 Shwann？采集原件保留在文档中的 Shwann\\智能采集 或所选目录。请先在智能采集 → 设置中备份收藏、标签和编辑副本。账号、索引、相册和备份保留在以下目录。\n"+root,NameApp,MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
     try{
       RemoveFiles();
       if(string.Equals(InstalledPath(),root,StringComparison.OrdinalIgnoreCase)){
@@ -68,7 +68,7 @@ class Setup : Form {
      using(var zip=new ZipArchive(stream,ZipArchiveMode.Read)){
        long total=0,done=0;
        foreach(var e in zip.Entries)total+=e.Length;
-       if(new DriveInfo(Path.GetPathRoot(root)).AvailableFreeSpace<total+50000000)throw new Exception("可用磁盘空间不足，需要约 550 MB。");
+       if(new DriveInfo(Path.GetPathRoot(root)).AvailableFreeSpace<total+50000000)throw new Exception("可用磁盘空间不足，至少需要 "+((total+50000000)/1048576+1)+" MB。");
        int last=-1;
        byte[] block=new byte[1024*1024];
        Directory.CreateDirectory(root);
@@ -100,10 +100,10 @@ class Setup : Form {
  }
  static void Register(){
    using(var k=Registry.CurrentUser.CreateSubKey(Reg)){
-     k.SetValue("DisplayName",NameApp);k.SetValue("DisplayVersion","2.4.5");
+     k.SetValue("DisplayName",NameApp);k.SetValue("DisplayVersion","2.4.6");
      k.SetValue("InstallLocation",root);k.SetValue("DisplayIcon",dest("studio.ico"));
      k.SetValue("UninstallString","\""+dest("Uninstall.exe")+"\"");
-     k.SetValue("EstimatedSize",485000,RegistryValueKind.DWord);
+     k.SetValue("EstimatedSize",945000,RegistryValueKind.DWord);
    }
    Shortcut(Environment.SpecialFolder.Programs);
  }
@@ -146,7 +146,7 @@ class Setup : Form {
       using(var pen=new Pen(Color.FromArgb(59,47,92),1.5f))for(int n=0;n<3;n++){int x=367+21*n,y=52-11*(n%2)-4*n;g.DrawBezier(pen,x-6,y,x-1,y,x,y+4,x,y+4);g.DrawBezier(pen,x,y+4,x,y+2,x+4,y-3,x+8,y-3);}
       using(var shade=new System.Drawing.Drawing2D.LinearGradientBrush(new Rectangle(0,0,442,189),Color.FromArgb(243,37,33,78),Color.FromArgb(0,37,33,78),0f))g.FillRectangle(shade,0,0,442,189);
       using(var icon=new Icon(FindForm().Icon,48,48))g.DrawIcon(icon,new Rectangle(32,30,44,44));
-      using(var f=Face(10,true))g.DrawString("SHWANN    /    STUDIO    2.4.5",f,Brushes.White,84,43);
+      using(var f=Face(10,true))g.DrawString("SHWANN    /    STUDIO    2.4.6",f,Brushes.White,84,43);
       using(var f=Face(23,true))g.DrawString("小帅子  ·  影像工作台",f,Brushes.White,29,82);
       using(var f=Face(10))g.DrawString("收藏灵感，剪出喜欢的每一帧。",f,Brushes.WhiteSmoke,34,139);
    }
@@ -166,13 +166,13 @@ class Setup : Form {
  }
  bool running=false;
  public Setup(){
-   Text=NameApp+" 2.4.5  安装向导";Font=Face(10);
+   Text=NameApp+" 2.4.6  安装向导";Font=Face(10);
    Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);BackColor=Color.White;
    StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;
    ClientSize=new Size(630,482);Controls.Add(new Poster(630,189));
    root=InstalledPath()??root;
    Controls.Add(Note("选择安装位置",29,205,300,39,14,ink,true));
-   var size=Note("建议预留 600 MB 空间",366,207,232,38,9,muted);size.TextAlign=ContentAlignment.MiddleRight;Controls.Add(size);
+   var size=Note("智能采集版 · 建议预留 1.5 GB",366,207,232,38,9,muted);size.TextAlign=ContentAlignment.MiddleRight;Controls.Add(size);
    var pathBox=new TextBox{Text=root,Location=new Point(34,261),Size=new Size(450,32),Font=Face(11),BorderStyle=BorderStyle.FixedSingle};
    var choose=Btn("浏览…",498,254,99,41,false);Controls.Add(pathBox);Controls.Add(choose);
    choose.Click+=(s,e)=>{

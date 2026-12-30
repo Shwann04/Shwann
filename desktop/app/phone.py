@@ -66,7 +66,7 @@ class Phone(BaseHTTPRequestHandler):
             self.send_header("Referrer-Policy","no-referrer")
             self.send_header("Content-Security-Policy","default-src 'self'; connect-src 'self' https://shwann.neighborlyhatch10.chatgpt.site; img-src 'self' https: blob: data:; media-src 'self' https: blob:; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'")
             self.send_header("Cache-Control","no-store" if "json" in mime else "no-cache")
-            if mime==STATIC['Shwann.apk']:self.send_header("Content-Disposition",'attachment; filename="Shwann-2.4.5-Android.apk"')
+            if mime==STATIC['Shwann.apk']:self.send_header("Content-Disposition",'attachment; filename="Shwann-2.4.6-Android.apk"')
             self.send_header("Content-Length",str(len(body)))
             self.end_headers()
             if self.command!="HEAD":self.wfile.write(body)

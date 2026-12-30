@@ -607,16 +607,22 @@ function applyData(data){
  size=data?.size||21;dark=!!data?.dark;query='';filter='all';bgImage=null;mediaItems=[]
 }
 let loading=null;
-async function hydrate(){
+async function hydrate(preview=false){
  const key=scope();if(key===lastScope&&loaded)return;
- if(loading?.key===key)return loading.promise;
- const task={key,promise:loadScope(key)};
+ if(loading?.key===key){
+  await loading.promise;
+  if(!preview&&!loaded&&scope()===key)return hydrate();
+  return
+ }
+ const task={key,promise:loadScope(key,preview)};
  loading=task;
  try{await task.promise}finally{if(loading===task)loading=null}
 }
-async function loadScope(key){
+async function loadScope(key,preview){
  loaded=false;lastScope=key;applyData();await queued;
  let data=await storage(key);
+ // A read-only home preview must not cache a made-up empty workspace.
+ if(preview&&!data)return;
  const changes=await storage(key,undefined,true);
  if(key!==scope()||lastScope!==key)return;
  if(!data)data={books:[{...imported,scroll:{},marks:[],key:'original-bridge'}]};
@@ -906,7 +912,7 @@ function savedPage(){
 }
 function profile(){
  const user=desk?document.getElementById('who').textContent:pocket()?.user?.name||L('本机空间','On this device');
- root.innerHTML='<div class="row between title"><h1>我的</h1><span class="badge">Shwann 2.4.5</span></div><div class="cols"><section class="panel"><h2 class="txt">'+esc(user)+'</h2><div class="stat">'+[[books.length,'书架藏书'],[marks().length,'阅读书签'],[works.length,'灵感作品']].map(([n,l],i)=>'<button data-stat="'+['shelf','marks','cards'][i]+'"><strong>'+n+'</strong><small>'+l+'</small></button>').join('')+'</div>'+
+ root.innerHTML='<div class="row between title"><h1>我的</h1><span class="badge">Shwann 2.4.6</span></div><div class="cols"><section class="panel"><h2 class="txt">'+esc(user)+'</h2><div class="stat">'+[[books.length,'书架藏书'],[marks().length,'阅读书签'],[works.length,'灵感作品']].map(([n,l],i)=>'<button data-stat="'+['shelf','marks','cards'][i]+'"><strong>'+n+'</strong><small>'+l+'</small></button>').join('')+'</div>'+
  '<button class="choice" id="profile">'+icon('me')+'<div>账号与设置<small>'+L('管理此设备的账号和登录状态','Workspace account and preferences')+'</small></div></button><button class="choice" id="language">'+icon('grid')+'<div>'+L('切换为 English','切换为中文')+'</div></button><button class="choice" id="prefs">'+icon('shelf')+'<div>阅读偏好<small>'+size+' px · '+(dark?L('夜读','Night'):L('日间','Day'))+'</small></div></button><button class="choice" id="help">'+icon('link')+'<div>使用帮助</div></button></section>'+
  '<section class="panel"><h2>数据与备份</h2><p>'+L('藏书、书签、草稿和作品保存在这台设备。卸载或清理数据前请先备份。更换设备后可手动导入，原工作台素材另行保存。','Books, bookmarks, drafts and cards stay on this device. Back up before clearing data. Media files are managed separately.')+'</p>'+
  '<div class="notice">'+L('明文备份包含画布、藏书、作品、提示词和 AI 历史。视频保留静帧，请另存原片。','This plain-text backup includes canvases, books, art, prompts and AI history. Keep source videos separately.')+'</div><div class="actions"><button class="primary" id="backup">导出备份</button><button class="light" id="restore">合并备份</button><input hidden type="file" accept=".json,application/json" id="json"></div><p id="exportStatus" role="status"></p><div class="rule"><h3>快速开始</h3><p>'+L('书籍中导入一本书，读到喜欢的章节加书签。在收藏里点「写感想」，配上照片，再导出一张图文卡。','Import a book, bookmark a chapter and write a reflection from Saved. Add a photo and export a card.')+'</p><button data-target="shelf" class="plain">打开书架</button></div></section></div>';
@@ -1036,7 +1042,7 @@ function drawNav(){
  '<button id="quickFind" class="railOnly" aria-label="'+label+'">'+searchIcon+'<span>'+label+'</span><kbd>Ctrl K</kbd></button>'+
  '<button class="railOnly" id="goCanvas">'+icon('create')+L('灵感画布','Canvas')+'</button>'+
   '<small class="railOnly railLabel">'+L('工作台','WORKSPACE')+'</small>'+
- navItems.map(([k,n])=>'<button data-view="'+k+'" class="'+(k==='create'?'center ':'')+(k===selected?'on':'')+'" aria-current="'+(k===selected?'page':'false')+'">'+icon(k)+'<span>'+L(n,labels[n])+'</span></button>').join('')+
+ navItems.map(([k,n])=>'<button data-view="'+k+'" class="'+(k==='create'?'center ':'')+(k===selected?'on':'')+'" aria-current="'+(k===selected?'page':'false')+'">'+(k==='media'?workbench.icons('home'):k==='create'?workbench.icons('add'):icon(k))+'<span>'+(k==='media'?L('首页','Home'):L(n,labels[n]))+'</span></button>').join('')+
  '<div class="railOnly railEnd"><button id="railHelp">'+icon('grid')+L('快捷操作','Shortcuts')+'</button>'+(themeButton()?'<button id="toneToggle"></button>':'')+'</div>';
  $('homeBrand').onclick=()=>go('media',true,false);
  $('quickFind').onclick=()=>commands();$('goCanvas').onclick=()=>go('canvas');
@@ -1188,6 +1194,7 @@ async function go(next,home=true,resume=true){
   }
   if(home&&!desk&&!lan){if(location.hash!=='#start')location.hash='start';else document.getElementById('logo')?.click()}
   if(home)window.scrollTo(0,0);
+  if(!lan&&host.isConnected)workbench.refresh();
   return
  }
  document.querySelectorAll('audio,video').forEach(x=>x.pause());
@@ -1305,7 +1312,7 @@ function wireControls(){
  for(const type of ['focusin','focusout'])ui.addEventListener(type,()=>requestAnimationFrame(focus),true);
  pageFocus()
 }
-const buildVersion='2.4.5';
+const buildVersion='2.4.6';
 const releaseURL='https://github.com/Shwann04/Shwann/releases/latest';
 const onlineSite=!desk&&!lan&&/^https?:$/.test(location.protocol)&&!window.Mobile&&!window.webkit?.messageHandlers?.shwann;
 const offlineCopy=!!document.getElementById('hubContents');
@@ -1397,6 +1404,7 @@ function enhancePage(){
 }
 
 
+// WORKBENCH_MODULE
 function install(){
  document.body.append(host);
  wireControls();mediaActions();muse.cinema();
@@ -1425,7 +1433,8 @@ function install(){
   if(window.webkit?.messageHandlers?.shwann){e.preventDefault();sendMessage('open',{url:a.href}).catch(()=>notify(L('请在浏览器打开','Open in browser')))}
   if(window.Mobile)a.target='_self'
  });
- drawNav()
+ drawNav();
+ if(!lan)workbench.install()
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install()
 })();

@@ -56,4 +56,9 @@ parse-key.txt
 *站主私密*
 .wanwan.lock
 
-!release-files/Shwann-2.4.5-Android.apk
+!release-files/Shwann-2.4.6-Android.apk
+desktop/harvest-lib/
+desktop/harvest-browser/
+
+# Local Taste Skill previews, screenshots and reports
+.taste-skill/

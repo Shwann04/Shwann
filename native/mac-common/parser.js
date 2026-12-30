@@ -27,11 +27,34 @@ function stateValues(html){
   }
   return values;
 }
-function media(v,n=0){
+// Reject explicitly marked variants, even when listed before the normal stream.
+// Keep signed playback URLs unchanged. Only Douyin's player can inspect playwm.
+function markedMedia(url){
+  return /\/(?:playwm|watermark)(?:\/|$)/i.test(url.pathname)||
+    [...url.searchParams].some(([k,v])=>/^(?:wm|water_?mark)$/i.test(k)&&/^(?:1|true)$/i.test(v));
+}
+function originalNoteImage(entry){
+  const raw=media(entry);
+  const id=entry?.fileId||entry?.traceId;
+  if(typeof id!=='string'||!/^[\w-]{16,100}$/.test(id)||!raw)return raw;
+  const u=new URL(raw);
+  // Only accept a matching ID in an actual public XHS preview.
+  if(!u.hostname.endsWith('.xhscdn.com')||u.pathname.split('!')[0].split('/').pop()!==id)return raw;
+  return 'https://sns-img-qc.xhscdn.com/'+id;
+}
+function media(v,n=0,inspectMarked=false){
   if(!v||n>8||!['string','object'].includes(typeof v))return '';
-  if(typeof v==='string')return /^(https?:)?\/\//i.test(v)?v.replace(/^(?:http:)?\/\//i,'https://'):'';
+  if(typeof v==='string'){
+    if(!/^(https?:)?\/\//i.test(v))return '';
+    const raw=v.replace(/^(?:http:)?\/\//i,'https://');
+    try{
+      const u=new URL(raw);
+      if(u.username||u.password||(!inspectMarked&&markedMedia(u)))return '';
+      return raw;
+    }catch{return ''}
+  }
   const a=Array.isArray(v)?v:['masterUrl','master_url','urlDefault','url','urlPre','url_list','urlList','infoList','backupUrls','backupUrl'].map(k=>v[k]);
-  for(const e of a){const u=media(e,n+1);if(u)return u}
+  for(const e of a){const u=media(e,n+1,inspectMarked);if(u)return u}
   return '';
 }
 // Keep the platform's first normal playback stream. Only reconstruct the standard
@@ -42,11 +65,11 @@ function preferredPlayback(video){
   for(const entry of [video?.play_addr,...rates.map(x=>x?.play_addr)]){
     const refs=Array.isArray(entry?.url_list)?entry.url_list:[entry];
     for(const v of refs.slice(0,16)){
-      const raw=media(v);if(!raw)continue;
+      const raw=media(v,0,true);if(!raw)continue;
       let u;try{u=new URL(raw)}catch{continue}
       if(u.username||u.password||u.port||u.protocol!=='https:')continue;
       const q=u.searchParams;
-      if(!/\/playwm(?:\/|$)/i.test(u.pathname)&&![...q].some(([k,v])=>/^(?:wm|water_?mark)$/i.test(k)&&/^(?:1|true)$/i.test(v)))return raw;
+      if(!markedMedia(u))return raw;
       if(normal||u.hostname!=='aweme.snssdk.com'||!/^\/aweme\/v1\/playwm\/?$/.test(u.pathname)||
          [...q.keys()].some(k=>!['video_id','line','ratio','logo_name','wm','watermark','water_mark'].includes(k))||q.getAll('video_id').length!==1)continue;
       const id=q.get('video_id');
@@ -84,7 +107,9 @@ function extractPage(html,kind,id){
       const note=notes[id||state.note?.firstNoteId]?.note||state.noteData?.data?.noteData||state.noteData?.data?.note||state.noteData?.note||(Object.keys(notes).length===1?Object.values(notes)[0]?.note:null)||state.noteData;
       if(!note || (id&&note.noteId&&note.noteId!==id))continue;
       const streams=note.video?.media?.stream||note.video?.stream||{};
-      const r=make(note.title||note.desc,[streams.h264,streams.h265,streams.av1,note.video?.masterUrl,note.video?.url],note.imageList?.[0],note.type==='video'?[]:note.imageList||note.images);
+      const list=note.imageList||note.images;
+      const photos=Array.isArray(list)?list.map(originalNoteImage):[];
+      const r=make(note.title||note.desc,[streams.h264,streams.h265,streams.av1,note.video?.masterUrl,note.video?.url],photos[0]||note.cover,note.type==='video'?[]:photos);
       if(r)return r;
     }else{
       for(const x of [state,...Object.values(state)]){

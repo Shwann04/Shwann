@@ -7,13 +7,15 @@ import path from 'node:path';
 const port=18245,origin='http://127.0.0.1:'+port;
 const {env}=localDatabase({locked:false});
 let rev,worker;
-const dir=path.resolve('../Shwann-2.4.5-本机体验');
-const meta=()=>JSON.parse(fs.readFileSync('releases.json','utf8'));
+const meta=JSON.parse(fs.readFileSync('releases.json','utf8').replace(/^\uFEFF/,''));
+const version=meta.android.name.match(/^Shwann-(\d+\.\d+\.\d+)-Android\.apk$/)?.[1];
+if(!version)throw Error('Invalid local release manifest');
+const dir=path.resolve('../Shwann-'+version+'-本机体验');
 function artifact(key){
- const entry=Object.entries(meta()).find(([os,f])=>key==='release/2.4.5/'+os+'/'+f.sha256);
+ const entry=Object.entries(meta).find(([os,f])=>key==='release/'+version+'/'+os+'/'+f.sha256);
  if(!entry)return null;
  const name=entry[1].name;
- if(!/^Shwann-2\.4\.5-[\w-]+\.(exe|dmg)$/.test(name))return null;
+ if(!name.startsWith('Shwann-'+version+'-')||!/^Shwann-[\d.]+-[\w-]+\.(exe|dmg)$/.test(name))return null;
  const file=path.join(dir,name);
  if(!fs.existsSync(file)||fs.statSync(file).size!==entry[1].size)throw Error('Local package unavailable');
  return {file,size:entry[1].size}

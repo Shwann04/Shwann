@@ -10,13 +10,14 @@ using System.Drawing;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 [assembly:AssemblyTitle("Shwann/小帅子")]
-[assembly:AssemblyVersion("2.4.5.0")]
-[assembly:AssemblyProduct("Shwann/小帅子 2.4.5")]
+[assembly:AssemblyVersion("2.4.6.0")]
+[assembly:AssemblyProduct("Shwann/小帅子 2.4.6")]
 class Studio : Form {
- const string title="Shwann/小帅子  2.4.5";
+ const string title="Shwann/小帅子  2.4.6";
  static string root=AppDomain.CurrentDomain.BaseDirectory;
  static Process server;
  static string opening,home;
+ static readonly string collectSession=Guid.NewGuid().ToString("N")+Guid.NewGuid().ToString("N");
  NotifyIcon tray;
  WebView2 view;
  bool exiting=false;
@@ -29,6 +30,7 @@ class Studio : Form {
     si.RedirectStandardInput=true;si.RedirectStandardOutput=true;si.RedirectStandardError=true;
     si.StandardOutputEncoding=Encoding.UTF8;si.StandardErrorEncoding=Encoding.UTF8;
     si.EnvironmentVariables["SHWANN_DESKTOP"]="1";
+    si.EnvironmentVariables["SHWANN_COLLECT_SESSION"]=collectSession;
     server=Process.Start(si);
     var err=new StringBuilder();
     server.ErrorDataReceived+=(s,e)=>{if(e.Data!=null && err.Length<512)err.AppendLine(e.Data);};
@@ -78,6 +80,11 @@ class Studio : Form {
        var env=await CoreWebView2Environment.CreateAsync(null,cache);
        await view.EnsureCoreWebView2Async(env);
        var browser=view.CoreWebView2;
+       browser.AddWebResourceRequestedFilter(home+"api/harvest/*",CoreWebView2WebResourceContext.All);
+       browser.WebResourceRequested+=(sender,args)=>{
+         if(args.Request.Method=="POST" && args.Request.Uri.StartsWith(home+"api/harvest/",StringComparison.Ordinal))
+           args.Request.Headers.SetHeader("X-Shwann-Desktop",collectSession);
+       };
        browser.Settings.AreHostObjectsAllowed=false;
        browser.Settings.IsWebMessageEnabled=false;
        browser.Settings.IsStatusBarEnabled=false;

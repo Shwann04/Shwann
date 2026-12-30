@@ -1,8 +1,12 @@
 from pathlib import Path
 import shutil,zipfile,hashlib,re
+import os
 src=Path('../../desktop').resolve()
+extras=Path(os.environ.get('SHWANN_HARVEST_PAYLOAD',src))
+if not (extras/'harvest-lib/playwright/driver/node.exe').is_file() or not list((extras/'harvest-browser').glob('*/**/chrome-headless-shell.exe')):
+ raise SystemExit('Missing collector runtime. See docs/harvest.md and run harvest_stage.py.')
 Path('../releases').mkdir(exist_ok=True)
-shutil.copyfile('../../release-files/Shwann-2.4.5-Android.apk','lan/Shwann.apk')
+shutil.copyfile('../../release-files/Shwann-2.4.6-Android.apk','lan/Shwann.apk')
 mobile=['hub.js','hub.css','mark.svg','coast.svg','index.html','mobile.js','mobile.css','parser.js','touch.png','icon192.png','icon512.png','manifest.webmanifest','sw.js']
 with zipfile.ZipFile('payload.zip','w',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
  for name in ['manage.py','Backup.bat','Restore.bat']:
@@ -23,9 +27,22 @@ with zipfile.ZipFile('payload.zip','w',zipfile.ZIP_DEFLATED,compresslevel=5) as 
   if name.endswith('.py'):compile(t,name,'exec')
   if name=='index.html': t=re.sub(r'<details>\s*<summary data-i18n="mcpSummary".*?</details>','',t,flags=re.S)
   z.writestr('app/'+name,t.encode('utf8'))
- z.writestr('share-edition','Shwann/小帅子 2.4.5')
+ z.writestr('share-edition','Shwann/小帅子 2.4.6')
  z.write('studio.ico')
  z.write('使用说明.txt')
+ z.write('harvest.lock','智能采集依赖版本.txt')
+ z.write('../../docs/harvest.md','智能采集使用说明.md')
+ z.write('../../THIRD_PARTY_NOTICES.md','第三方组件说明.md')
+ z.write('../../LICENSE','LICENSE.txt')
+ z.writestr('harvest-lib/Excel-MIT.txt',Path('../../LICENSE').read_text('utf8').replace('Copyright (c) 2026 Shwann04','openpyxl Copyright (c) 2010-2024 openpyxl.\net_xmlfile Copyright (c) 2010-2015 openpyxl.').encode('utf8'))
+ for name in ('harvest.py','harvest_dns.py','harvest_files.py','harvest_net.py','harvest_reader.py','harvest_store.py','harvest.js','harvest.css','workbench.css'):
+  f=src/'app'/name
+  if name.endswith('.py'):compile(f.read_text('utf8'),name,'exec')
+  z.write(f,'app/'+name)
+ for folder in ('harvest-lib','harvest-browser'):
+  for f in sorted((extras/folder).rglob('*')):
+   if not f.is_file() or '__pycache__' in f.parts or f.suffix.lower() in ('.pyc','.db','.log','.bak','.env','.sqlite3','.pem','.pfx','.key'):continue
+   z.write(f,f.relative_to(extras).as_posix())
  for root in ('runtime','media'):
   for f in sorted((src/root).rglob('*')):
    if not f.is_file() or set(f.parts)&{'__pycache__','docs','examples','tests','__pyinstaller'}:continue

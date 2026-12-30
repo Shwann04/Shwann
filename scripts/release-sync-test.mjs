@@ -46,7 +46,7 @@ try{
  const home=await get('/');
  assert.match(home,/GitHub 正式版 · v8\.0\.1/);
  assert.match(home,/Shwann 小帅子 8\.0\.1/);
- assert(!home.includes('2.4.5')&&!home.includes('{{'));
+ assert(!home.includes('2.4.6')&&!home.includes('{{'));
  for(const file of Object.values(info.files))assert(home.includes('href="'+file.url+'"'));
  for(const page of ['/app','/app/','/index.html']){
   const html=await get(page);

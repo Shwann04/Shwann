@@ -5,7 +5,7 @@ import {join,resolve,relative} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {allowed,compare,decision,release,testCandidate,withScratch} from './site-release.mjs';
 
-const live={version:'2.4.5',tag:'v2.4.5',commit:'1'.repeat(40),releaseId:1};
+const live={version:'2.4.6',tag:'v2.4.6',commit:'1'.repeat(40),releaseId:1};
 const raw={id:2,tag_name:'v2.5.0',published_at:'2026-12-25',draft:false,prerelease:false};
 const next={...release(raw),commit:'2'.repeat(40)};
 assert.equal(decision(next,live,live),'UPDATE');

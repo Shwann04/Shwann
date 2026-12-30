@@ -1,4 +1,4 @@
-"""Local 2.4.5 release checks. Run against scripts/dev.mjs with Playwright and FFmpeg."""
+"""Local 2.4.6 release checks. Run against scripts/dev.mjs with Playwright and FFmpeg."""
 import sys,os,subprocess,json,tempfile,struct
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect

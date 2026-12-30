@@ -22,7 +22,7 @@ import webbrowser
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 BACKUPS = ROOT / "backups"
-MEDIA = ("albums", "covers", "history", "queue")
+MEDIA = ("albums", "covers", "history", "queue", "harvest")
 EXPECTED = ("users", "albums", "album_items", "history", "settings", "couples")
 
 
@@ -183,6 +183,7 @@ def serve(args):
             before_upgrade()
             server.init_db()
             server.studio.start()
+            server.harvest.startup(DATA)
         url = f"http://127.0.0.1:{httpd.server_port}/"
         opening = f"{url}setup#{httpd.setup_token}" if first_run else url
         print(f"{'首次设置' if first_run else 'Shwann/小帅子已打开'}：{opening}\n管理后台：{url}admin（先用管理员账号登录）\n"
@@ -200,6 +201,7 @@ def serve(args):
         except KeyboardInterrupt:
             print("正在等待当前请求结束并关闭站点。", flush=True)
         finally:
+            server.harvest.shutdown()
             with server.phone.lock:
                 server.phone.stop()
             server.studio.shutdown()

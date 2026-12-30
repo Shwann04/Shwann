@@ -12,9 +12,13 @@ def walkthrough(browser, width, height, url):
     p = browser.new_page(viewport=dict(width=width, height=height), has_touch=phone,
                          is_mobile=phone, service_workers='block', offline=url.startswith('file:'))
     p.set_default_timeout(4200)
+    if phone:
+        # Chromium keeps the host Windows platform when only the viewport/touch flags change.
+        p.add_init_script("""Object.defineProperty(navigator, 'userAgentData',
+                             {value: {platform: 'Android', mobile: true}});""")
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)[:135]))
-    p.route('https://api.github.com/**', lambda r: r.fulfill(json={'tag_name':'v2.4.5'}))
+    p.route('https://api.github.com/**', lambda r: r.fulfill(json={'tag_name':'v2.4.6'}))
     p.goto(url + '#books')
     hub = p.locator('#shwann24')
 

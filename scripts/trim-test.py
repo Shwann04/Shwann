@@ -15,7 +15,7 @@ with sync_playwright() as pw:
   p.set_default_timeout(4000)
   errors=[]
   p.on("pageerror",lambda e:errors.append(str(e)[:130]))
-  p.route('https://api.github.com/**',lambda r:r.fulfill(json={'tag_name':'v2.4.5'}))
+  p.route('https://api.github.com/**',lambda r:r.fulfill(json={'tag_name':'v2.4.6'}))
   p.goto("http://127.0.0.1:18222/app")
   def el(s):return p.locator(s).first
   def shot(name):

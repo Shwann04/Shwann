@@ -29,15 +29,34 @@ const cases=[
   [{},'']
 ];
 const expected=cases.map(([,result])=>result);
+const fileId='1040g0publicimage123456789';
+const preview='https://sns-webpic-qc.xhscdn.com/path/'+fileId+'!h5_1080jpg?token=public';
+const originalPhoto='https://sns-img-qc.xhscdn.com/'+fileId;
+const ksClean='https://example.kwimgs.com/movie?wm=0&signature=exact';
+const variants=[{url:ksClean.replace('wm=0','water_mark=true')},{url:ksClean}];
 for(const file of ['worker/parser.js','native/common/parser.js','native/mac-common/parser.js','native/windows/lan/parser.js','desktop/app/mobile/parser.js']){
   const box=vm.createContext({URL,URLSearchParams});
   vm.runInContext(readFileSync(file,'utf8'),box,{filename:file});
   assert.deepEqual(cases.map(([v])=>box.preferredPlayback(v)),expected,file);
+  assert.equal(box.media(variants),ksClean,file);
+  assert.equal(box.media(variants[0]),'',file);
+  const image={url:preview,fileId};
+  assert.equal(box.originalNoteImage(image),originalPhoto,file);
+  assert.equal(box.originalNoteImage({...image,fileId:fileId+'x'}),preview,file);
+  const page=s=>'window.__INITIAL_STATE__='+JSON.stringify(s);
+  const note=box.extractPage(page({noteData:{imageList:[image]}}),'Xiaohongshu');
+  assert.equal(note.cover_url,originalPhoto,file);
+  assert.equal(note.image_list[0],originalPhoto,file);
+  assert.equal(box.extractPage(page({photo:{mainMvUrls:variants}}),'Kuaishou').video_url,ksClean,file);
 }
 const py=spawnSync(process.platform==='win32'?'python':'python3',['-B','-c',[
   'import sys,json',
   'sys.path.insert(0,"desktop/app")',
-  'from share_parser import preferred_playback',
+  'from share_parser import preferred_playback,original_note_image,address',
+  'preview,key,originalPhoto,variants,ksClean=json.loads(sys.argv[2])',
+  'assert original_note_image(dict(url=preview,fileId=key))==originalPhoto',
+  'assert original_note_image(dict(url=preview,fileId=key+"x"))==preview',
+  'assert address(variants)==ksClean and not address(variants[0])',
   'from mobile_media import CDN, PAGE, allowed, redirect_rule',
   'origin="https://v6-daily-colda.douyinvod.com/test"',
   'for target,kind,ok in json.load(sys.stdin)["redirects"]:',
@@ -45,7 +64,7 @@ const py=spawnSync(process.platform==='win32'?'python':'python3',['-B','-c',[
   ' except ValueError: assert not ok',
   ' else: assert ok',
   'print(json.dumps([preferred_playback(v) for v in json.loads(sys.argv[1])]))'
-].join('\n'),JSON.stringify(cases.map(([v])=>v))],{input:JSON.stringify({redirects:redirectCases()}),encoding:'utf8'});
+].join('\n'),JSON.stringify(cases.map(([v])=>v)),JSON.stringify([preview,fileId,originalPhoto,variants,ksClean])],{input:JSON.stringify({redirects:redirectCases()}),encoding:'utf8'});
 assert.equal(py.status,0,py.error?.message||py.stderr);
 assert.deepEqual(JSON.parse(py.stdout),expected);
 console.log('PASS',cases.length,'playback cases across 5 JS parsers and Windows Python, plus LAN redirects');

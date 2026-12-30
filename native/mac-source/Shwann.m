@@ -48,7 +48,7 @@ static NSString *safeName(NSString *raw) {
     CGRect rect={{0,0},{1000,720}};
     self.window=[[NSWindow alloc] initWithContentRect:rect styleMask:15 backing:2 defer:NO];
     self.window.releasedWhenClosed=NO;
-    self.window.title=@"Shwann · 小帅子 2.4.5";
+    self.window.title=@"Shwann · 小帅子 2.4.6";
     self.window.minSize=(CGSize){430,520};
     WKWebViewConfiguration *configuration=[WKWebViewConfiguration new];
     [configuration.userContentController addScriptMessageHandlerWithReply:self contentWorld:[WKContentWorld pageWorld] name:@"shwann"];
@@ -181,7 +181,11 @@ static NSString *safeName(NSString *raw) {
             if (!([mime hasPrefix:@"video/"]||([mime hasPrefix:@"image/"]&&![mime containsString:@"svg"])||[mime isEqualToString:@"application/octet-stream"])) {
                 reply(nil,@"Invalid media type");return;
             }
-            NSURL *target=[self tempFile:name];
+            // Extensionless artwork can be WebP even when the page suggests JPEG.
+            NSString *ext=@{@"image/webp":@"webp",@"image/png":@"png",@"image/jpeg":@"jpg",
+                            @"image/gif":@"gif",@"image/avif":@"avif",@"image/heic":@"heic",
+                            @"video/mp4":@"mp4",@"video/quicktime":@"mov",@"video/webm":@"webm"}[mime ?: @""];
+            NSURL *target=[self tempFile:ext ? [name.stringByDeletingPathExtension stringByAppendingPathExtension:ext] : name];
             if (!target || ![NSFileManager.defaultManager moveItemAtURL:tmp toURL:target error:NULL]) {reply(nil,@"Save failed");return;}
             [self share:target reply:reply];
         }

@@ -4,27 +4,33 @@
 
 [产品官网](https://shwann.neighborlyhatch10.chatgpt.site/) · [在线工作台](https://shwann.neighborlyhatch10.chatgpt.site/app#start) · [灵感画布](https://shwann.neighborlyhatch10.chatgpt.site/app#canvas) · [部署说明](docs/deployment.md) · [MIT 许可](LICENSE)
 
-[![Shwann 小帅子 2.4 · 把喜欢的，留在手边。紫色文件夹里装着书、日落视频、海浪照片和创作笔。](client/Shwann-2.4-wide.jpg)](docs/media/Shwann-2.4-wide.png)
+[![Shwann 小帅子 2.4.6 · 把喜欢的，留在手边。紫色文件夹里装着书、日落视频、海浪照片和创作笔。](client/Shwann-2.4-wide.jpg)](docs/media/Shwann-2.4-wide.png)
 
 <!-- downloads:start -->
-<p align="center"><strong>下载最新版 · v2.4.5</strong>　GitHub 下载无需邀请码</p>
+<p align="center"><strong>下载最新版 · v2.4.6</strong>　GitHub 下载无需邀请码</p>
 
 <p align="center">
-  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.5/Shwann-2.4.5-Setup-x64.exe"><img src="docs/download/windows.svg" alt="下载 Windows x64 安装包（EXE）" width="158" height="51"></a>
-  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.5/Shwann-2.4.5-Android.apk"><img src="docs/download/android.svg" alt="下载安卓安装包（APK）" width="158" height="51"></a>
-  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.5/Shwann-2.4.5-macOS-Universal.dmg"><img src="docs/download/macos.svg" alt="下载 macOS 通用安装包（DMG 测试版）" width="158" height="51"></a>
+  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.6/Shwann-2.4.6-Setup-x64.exe"><img src="docs/download/windows.svg" alt="下载 Windows x64 安装包（EXE）" width="158" height="51"></a>
+  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.6/Shwann-2.4.6-Android.apk"><img src="docs/download/android.svg" alt="下载安卓安装包（APK）" width="158" height="51"></a>
+  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.6/Shwann-2.4.6-macOS-Universal.dmg"><img src="docs/download/macos.svg" alt="下载 macOS 通用安装包（DMG 测试版）" width="158" height="51"></a>
 </p>
 
 <p align="center">
   <a href="https://shwann.neighborlyhatch10.chatgpt.site/app#start"><img src="docs/download/ios.svg" alt="iPhone / iPad 打开网页版" width="158" height="51"></a>
   <a href="https://shwann.neighborlyhatch10.chatgpt.site/app#start"><img src="docs/download/harmony.svg" alt="鸿蒙设备打开网页版" width="158" height="51"></a>
-  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.5/Shwann-2.4.5-Offline.html"><img src="docs/download/offline.svg" alt="下载离线网页版（HTML）" width="158" height="51"></a>
+  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.6/Shwann-2.4.6-Offline.html"><img src="docs/download/offline.svg" alt="下载离线网页版（HTML）" width="158" height="51"></a>
 </p>
 
-<p align="center"><a href="https://github.com/Shwann04/Shwann/releases/latest">版本说明</a>　·　<a href="#安装与使用">安装说明</a>　·　<a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.5/SHA256SUMS.txt">SHA-256 校验</a></p>
+<p align="center"><a href="https://github.com/Shwann04/Shwann/releases/latest">版本说明</a>　·　<a href="#安装与使用">安装说明</a>　·　<a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.6/SHA256SUMS.txt">SHA-256 校验</a></p>
 <!-- downloads:end -->
 
 iPhone、iPad 和鸿蒙设备可把网页版添加到主屏幕。离线 HTML 用浏览器打开，适合处理本机文件。官网的部分在线功能需要邀请码。
+
+## 2.4.6 紫蓝工作台
+
+在首页粘贴抖音、小红书、快手公开分享链接，一次最多 10 条。解析无需填写 API Key，优先使用平台公开提供的原图和正常播放源。画面本身的文字和标识可能保留，部分作品受平台访问限制。请只保存已获授权的内容。
+
+从「最近项目」回到画布、书架或 AI 创作，点星标置顶常用模板。手机支持系统分享和直接下载。Windows 客户端新增[智能采集](docs/harvest.md)，可以预览网页内容、导出结果，把摘录送到书架和画布。
 
 ## 创作亮点
 
@@ -130,7 +136,7 @@ node scripts/security-test.mjs
 
 本地服务运行时，可用装有 Playwright 和 Microsoft Edge 的测试环境执行 `python scripts/hub-test.py` 和 `python scripts/upgrade-test.py`，检查多端界面、2.4 数据升级、书签合并、四种卡片画幅、回收站和存储写入失败后的重试。
 
-在仓库根目录运行 `node scripts/build.mjs` 和 `node scripts/preview245.mjs` 后，可在本机访问 [灵感画布](http://127.0.0.1:18245/app#canvas)。体验服务器只监听回环地址，使用独立的临时数据库，不要求邀请码。预览中的电脑端下载需要同级目录保存对应的打包产物。请勿把本地体验服务器暴露到公网。
+在仓库根目录运行 `node scripts/build.mjs` 和 `node scripts/preview246.mjs` 后，可在本机访问 [灵感画布](http://127.0.0.1:18245/app#canvas)。体验服务器只监听回环地址，使用独立的临时数据库，不要求邀请码。预览中的电脑端下载需要同级目录保存对应的打包产物。请勿把本地体验服务器暴露到公网。
 
 运行 `python scripts/canvas-test.py` 前设置环境变量 `SHWANN_CANVAS_URL=http://127.0.0.1:18245/app`，准备 Python Playwright、Edge、WebKit 和 FFmpeg。
 

@@ -1,7 +1,9 @@
 import {experience} from './experience.js';
+import {collector} from './harvest.js';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const paths={
+  harvest:'M4 7V4h4M16 4h4v3M4 17v3h4M16 20h4v-3M3 12h18M8 8h8M8 16h5',
   home:'M3 10l9-8 9 8v11h-6v-7H9v7H3Z',
   library:'M3 6h7l2 2h9v12H3Z M3 6V4h7l2 2h7v2',
   jobs:'M9 5h12M9 12h12M9 19h12M2 5l1 1 3-3M2 12l1 1 3-3M2 19h3',
@@ -151,6 +153,7 @@ function cueEditor(asset,player,note){
 }
 
 export function createStudio(host){
+  const collection=collector(host,api,toast);
   const pane=$('new-panel'), rail=$('rail'), view=$('viewer'), finder=$('finder');
   let user=null,page='',epoch=0,assets=[],jobs=[],paused=false,filter='all',query='',order='new',cursor=0,scanner=false;
   let pinned=[],pendingFiles=[],sourceAsset=null,uploading=false,jobBusy=false,processing=0,playingId=0;
@@ -183,10 +186,10 @@ export function createStudio(host){
   function menu(){
     const group=(heading,keys)=>'<div class="group"><small>'+heading+'</small>'+keys.filter(visible).map(k=>
       '<button data-go="'+k+'" class="rail-link '+(k===page?'on':'')+'">'+icon(k)+labels[k]+(k==='jobs'?'<span id="job-count" hidden></span>':'')+'</button>').join('')+'</div>';
-    rail.innerHTML='<button class="logo" data-go="home"><img src="/mark.svg" alt=""><b>Shwann<small>小帅子　/　2.4.5</small></b></button>'+
+    rail.innerHTML='<button class="logo" data-go="home"><img src="/mark.svg" alt=""><b>Shwann<small>小帅子　/　2.4.6</small></b></button>'+
       '<div class="switchRooms">'+rooms.map(roomButton).join('')+'</div>'+
-      group('工作区',['home','library','jobs','history'])+group('创作工具',['link','image','video','audio','collage','code'])+group('我的空间',['space','duo','couple'])+
-      '<div class="railfoot"><i></i> 本地工作区 <span>v2.4.5</span></div>';
+      group('工作区',['home',...(collection.ready?['harvest']:[]),'library','jobs','history'])+group('创作工具',['link','image','video','audio','collage','code'])+group('我的空间',['space','duo','couple'])+
+      '<div class="railfoot"><i></i> 本地工作区 <span>v2.4.6</span></div>';
     counter();
   }
   function counter(){
@@ -198,6 +201,7 @@ export function createStudio(host){
     user=account;ui.enter(account);
     try{pinned=JSON.parse(localStorage.getItem('shwann-pins-'+user.id)||'[]');}catch{}
     menu();go('home');poll();
+    collection.check().then(ok=>{if(ok){labels.harvest='智能采集';menu();document.dispatchEvent(new Event('shwann:harvest-ready'))}});
     safe(async()=>{
       const prefs=await api('prefs');if(changed||user!==account||!prefs.theme)return;
       theme(prefs.theme==='night');pinned=prefs.pins||[];
@@ -213,7 +217,8 @@ export function createStudio(host){
     for(const media of document.querySelectorAll('audio,video'))media.pause();
     page=key;epoch++;ui.change(key);
     const isTool=['link','video','audio','image','couple'].includes(key);
-    const custom=['home','library','jobs','duo'].includes(key);
+    collection.leave();
+    const custom=['home','library','jobs','duo','harvest'].includes(key);
     $('app').dataset.page=page;$('page-name').textContent=labels[key];
     rail.querySelectorAll('[data-go]').forEach(el=>el.classList.toggle('on',el.dataset.go===key));
     document.querySelector('footer.note').hidden=true;
@@ -229,6 +234,7 @@ export function createStudio(host){
     else if(key==='collage')host.showCollage();
     else if(key==='history')host.loadHistory();
     else if(key==='home')home();
+    else if(key==='harvest')collection.show(pane);
     else if(key==='library')safe(library)();
     else if(key==='jobs')tasks();
     else if(key==='duo')safe(journal)();
@@ -283,21 +289,48 @@ export function createStudio(host){
   }
   function home(){
     const h=new Date().getHours(),greet=h<6?'夜深了':h<12?'早上好':h<18?'下午好':'晚上好';
-    pane.innerHTML='<div class="hero"><small>SHWANN　 /　 STUDIO 2.4.5</small><h2>'+greet+'，'+esc(user.name)+'</h2>'+
-      (visible('link')?'<p>直接粘贴分享文案，支持批量解析，无需 API Key。</p><form id="hero-form">'+icon('link')+'<input id="hero-url" placeholder="抖音、小红书、快手分享链接" aria-label="分享链接"><button class="primary">解析链接 '+icon('arrow')+'</button></form>':'<p>从本地素材开始，完成今天的创作。</p>'+nav('jobs','添加素材','primary'))+
-      '</div><div class="rowhead"><h3>常用工具</h3><button class="quiet" id="pin-tools">'+icon('settings')+' 自定义</button></div><div id="shortcuts"></div>'+
-      '<div class="rowhead"><h3>最近素材</h3>'+nav('library','查看全部 →','quiet')+'</div><div id="recent" class="grid-v"></div>'+
+    $('page-name').textContent=greet+'，'+user.name;
+    pane.innerHTML='<div class="hero wbHero"><div class="wbContent">'+
+      (visible('link')?'<h2>分享链接解析</h2><p>粘贴分享文案，支持批量解析，无需 API Key。</p><form id="hero-form">'+icon('link')+'<textarea id="hero-url" rows="1" maxlength="12000" required placeholder="抖音、小红书、快手分享链接" aria-label="分享链接"></textarea><button type="button" class="wbPaste">粘贴</button><button type="button" class="wbClear" hidden>清空</button><button class="primary">解析链接 '+icon('arrow')+'</button></form><div class="wbInfo" role="status"></div>':'<h2>从本地素材开始</h2>'+nav('jobs','添加素材','primary'))+
+      '</div></div><div id="wbHome"></div><div class="rowhead"><h3>常用工具</h3><button class="quiet" id="pin-tools">'+icon('settings')+' 自定义</button></div><div id="shortcuts"></div>'+
+      '<div class="rowhead" id="wbAssetHead"><h3>最近素材</h3>'+nav('library','查看全部 →','quiet')+'</div><div id="recent" class="grid-v"></div>'+
       '<div class="rowhead"><h3>后台任务</h3>'+nav('jobs','批量处理 →','quiet')+'</div><div id="mini-jobs"></div>';
     shortcuts();$('pin-tools').onclick=search;
-    if($('hero-form'))$('hero-form').onsubmit=e=>{
-      e.preventDefault();const txt=$('hero-url').value.trim();if(!go('link'))return;
-      $('link-text').value=txt;if(txt)host.parseLink();else $('link-text').focus();
-    };
+    if($('hero-form')){
+      const form=$('hero-form'),input=$('hero-url'),info=pane.querySelector('.wbInfo');
+      const english=()=>document.documentElement.lang==='en';
+      const paint=()=>{
+        const count=host.shareLinks(input.value).length;
+        form.classList.toggle('hasText',!!input.value);
+        form.querySelector('.wbClear').hidden=!input.value;
+        info.textContent=input.value.trim()?(count?(english()?'Identified '+count+' links':'已识别 '+count+' 条链接'):(english()?'Paste a supported share link':'请粘贴支持的作品链接')):(english()?'Public posts only · Prefer original media':'仅限公开作品 · 优先选用无平台水印的原始素材')
+      };
+      form.querySelector('.wbPaste').onclick=async()=>{
+        const before=input.value;
+        try{
+          const text=await navigator.clipboard.readText();
+          if(!form.isConnected||before!==input.value)return;
+          const next=before?before+'\n'+text:text;
+          if(next.length>input.maxLength){info.textContent=english()?'Paste in smaller batches':'文案较长，请分批粘贴';return}
+          input.value=next;paint()
+        }catch{input.focus();info.textContent=english()?'Press Ctrl + V to paste':'请按 Ctrl + V 粘贴'}
+      };
+      form.querySelector('.wbClear').onclick=()=>{input.value='';paint();input.focus()};
+      input.oninput=paint;input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit()}};
+      form.onsubmit=e=>{
+        e.preventDefault();const txt=input.value.trim(),count=host.shareLinks(txt).length;
+        if(!count||count>10){info.textContent=english()?'Paste 1–10 public work links':'请粘贴 1–10 条公开作品链接';input.focus();return}
+        if(!go('link'))return;
+        $('link-text').value=txt;host.parseLink()
+      };paint()
+    }
+    document.dispatchEvent(new CustomEvent('shwann:home',{detail:{target:$('wbHome'),visible,go,search,openAsset:safe(openAsset),collection}}));
     const n=epoch;
     safe(async()=>{await refreshAssets();if(n===epoch)renderRecent();})();
     renderJobs();
   }
   function renderRecent(){
+    document.dispatchEvent(new CustomEvent('shwann:assets',{detail:assets.slice(0,12)}));
     $('recent').innerHTML=assets.length?assets.slice(0,4).map(card).join(''):'<div class="blank"><i>'+icon('library')+'</i><div><b>第一份素材，从这里开始</b><p>上传本机文件，或将处理好的成品存进相册。</p></div>'+nav('library','导入素材','primary')+'</div>';
   }
   async function refreshAssets(){assets=(await api('assets')).items;}

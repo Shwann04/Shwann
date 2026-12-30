@@ -8,5 +8,5 @@ $compiler="$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $opts=@('/nologo','/target:winexe','/platform:x64','/optimize+','/win32icon:studio.ico','/reference:System.IO.Compression.dll','/reference:Microsoft.CSharp.dll')
 & $compiler @opts /define:REMOVE /resource:manifest.txt,files /out:Uninstall.exe Setup.cs
 if ($LASTEXITCODE -ne 0){throw 'uninstaller build failed'}
-& $compiler @opts /resource:Uninstall.exe,remove /resource:payload.zip,payload /resource:sha.txt,hash /out:..\releases\Shwann-2.4.5-Setup-x64.exe Setup.cs
+& $compiler @opts /resource:Uninstall.exe,remove /resource:payload.zip,payload /resource:sha.txt,hash /out:..\releases\Shwann-2.4.6-Setup-x64.exe Setup.cs
 if ($LASTEXITCODE -ne 0){throw 'installer build failed'}

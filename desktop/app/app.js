@@ -4241,6 +4241,6 @@ window.studio=createStudio({
   showAlbum:openSpace,showCollage:openCollage,
   setWorkspace,setFile,loadHistory,
   loadAssets:myAlbums,upload:uploadFilesToAlbum,openAlbum,
-  history:()=>historyItems, paintHistory,parseLink
+  history:()=>historyItems, paintHistory,parseLink,shareLinks
 });
 boot();

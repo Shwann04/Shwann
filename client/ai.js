@@ -386,10 +386,7 @@ const aiCenter=(()=>{
    '<p>'+L(filter?'没有匹配的记录。':'完成第一次创作后，结果会自动保存在这里。',filter?'No matches.':'Your first creation will appear here.')+'</p>';
   for(const el of list.querySelectorAll('[data-record]')){
    const r=rows.find(x=>x.id===el.dataset.record);
-   el.querySelector('.aiRecall').onclick=()=>{
-    out=r;mode=r.kind;idea=r.original||r.text;style=0;seed=String(r.seed??'');ratio=r.ratio;
-    render();$('aiResult').scrollIntoView({block:'nearest'})
-   };
+   el.querySelector('.aiRecall').onclick=()=>recall(r);
    el.querySelector('.aiDelete').onclick=()=>{
     openPanel(L('删除这条创作？','Delete this creation?'),'<p>'+L('不影响已制作的卡片或其他设备。','Existing cards and other devices are unaffected.')+'</p><button class="error" id="aiConfirm">'+L('确认删除','Delete')+'</button>');
     $('aiConfirm').onclick=()=>{
@@ -425,5 +422,14 @@ const aiCenter=(()=>{
    }
   }
  }
- return {entry,render,open,snapshot:()=>[...records],load,merge}
+ async function recall(r){
+  if(view!=='ai')await go('ai');
+  if(view!=='ai'||!records.includes(r))return;
+  out=r;mode=r.kind;idea=r.original||r.text;style=0;seed=String(r.seed??'');ratio=r.ratio;
+  render();$('aiResult')?.scrollIntoView({block:'nearest'})
+ }
+ // Do not display prompt text or source photos on the home screen.
+ const homeProjects=()=>records.slice(0,6).map(r=>({kind:'ai',title:tab()[r.kind],
+  img:r.kind==='draw'?r.photo:'',source:new Date(r.time).toLocaleDateString(lang()?'en':'zh-CN'),run:()=>recall(r)}));
+ return {entry,render,open,homeProjects,snapshot:()=>[...records],load,merge}
 })();

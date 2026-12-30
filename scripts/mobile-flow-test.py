@@ -23,7 +23,7 @@ def check(browser, width, height):
         localReads++;if(!window.payload)throw Error('denied');return window.payload
        }}})""")
     state = dict(locked=True, allowed=False, paused=False)
-    p.route('https://api.github.com/**',lambda r:r.fulfill(json={'tag_name':'v2.4.5'}))
+    p.route('https://api.github.com/**',lambda r:r.fulfill(json={'tag_name':'v2.4.6'}))
     p.route('**/api/access',lambda r:r.fulfill(json=state))
     def unlock(route):
         state['allowed']=True
@@ -141,7 +141,7 @@ def local_variants(browser):
         issues=[]
         page.on('pageerror',lambda err:issues.append(str(err)[:160]))
         page.set_default_timeout(5000)
-        page.route('https://api.github.com/**',lambda r:r.fulfill(json={'tag_name':'v2.4.5'}))
+        page.route('https://api.github.com/**',lambda r:r.fulfill(json={'tag_name':'v2.4.6'}))
         if kind=='android':
             page.add_init_script('window.Mobile={};')
         if kind=='mac':
@@ -179,9 +179,43 @@ def local_variants(browser):
         page.close()
 
 
+def touch_save(browser,platform):
+    phone=platform!='Windows'
+    p=browser.new_page(viewport={'width':390 if phone else 1280,'height':850},
+                       is_mobile=phone,has_touch=True,service_workers='block',accept_downloads=True)
+    p.set_default_timeout(6000)
+    try:
+        p.add_init_script("""Object.defineProperty(navigator,'userAgentData',{value:{platform:'%s'}});
+        Object.defineProperty(navigator,'userAgent',{value:'Mozilla/5.0 (%s)'});
+        Object.defineProperty(navigator,'canShare',{value:()=>true});
+        Object.defineProperty(navigator,'share',{value:async({files})=>{window.sharedSize=files[0].size}});"""%(platform,platform))
+        p.route('https://**/*',lambda r:r.abort())
+        p.route('**/api/access',lambda r:r.fulfill(json={'allowed':True,'locked':False,'paused':False}))
+        p.route('**/api/parse',lambda r:r.fulfill(json={'title':'Cover','image_list':['https://sns-img-qc.xhscdn.com/photo']}))
+        data=(root/'client/icon192.png').read_bytes()
+        p.route('**/api/download',lambda r:r.fulfill(body=data,content_type='image/png'))
+        p.goto(origin)
+        p.locator('#share').fill(red)
+        p.locator('#parse').click()
+        img=p.locator('#results .pictures button').first
+        img.wait_for()
+        with p.expect_download() as dl:
+            img.click()
+            if phone:
+                p.locator('#detail .primary').click()
+                assert p.evaluate('window.sharedSize')==len(data)
+                p.locator('#directSave').click()
+        assert dl.value.path().read_bytes()==data
+        if not phone:assert not p.locator('#detail').is_visible()
+        print(platform,'touch save and exact download contents OK',flush=True)
+    finally:p.close()
+
+
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='msedge',headless=True)
     for w,h in [(375,812),(320,660),(430,900),(1280,850)]:
         check(browser,w,h)
     local_variants(browser)
+    for platform in ['Windows','iPhone','Android','OpenHarmony']:
+        touch_save(browser,platform)
     browser.close()

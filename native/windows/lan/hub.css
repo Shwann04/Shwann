@@ -113,7 +113,7 @@ nav#nav button{font-size:14px;min-height:56px}
 #area .wrap{width:min(1080px,91%)}.palette button{font-size:14px;padding:7px 10px}
 @media (min-width:1000px){#area main{padding-top:48px}.title{margin-bottom:30px}}
 @media(max-width:520px){.hero .info{width:auto}.hero .cover{flex:none}#area .title{flex-wrap:wrap}#area .title h1{font-size:26px}.row .error{flex:none}.choice{padding:11px 10px}.stat small{font-size:12px}}
-/* 2.4.5 · workspaces */
+/* 2.4.6 · workspaces */
 #area{background:radial-gradient(ellipse 64% 380px at 85% 0,#eee8ff99,transparent),linear-gradient(150deg,#fffcfa,#f6f5fc 43%,#f4f5fa)}
 #area .wrap{padding-top:clamp(24px,4vw,46px)}
 #area .title{margin:0 0 22px;gap:12px;flex-wrap:wrap}
@@ -551,7 +551,7 @@ kbd{font:500 12px/1.6 system-ui,sans-serif;color:var(--mute);border:1px solid va
 .aiReview small{font-size:14px}
 #aiStudio .aiNote{font-size:14px}
 
-/* 2.4.5 · shared canvas and connected rooms */
+/* 2.4.6 · shared canvas and connected rooms */
 .mu{--muCard:#fff;--muField:#f6f5fb;--muRule:#e6e3f1;--muAccent:#6540da;--muHint:#68647d;--muTint:#f0ebff;color:var(--ink);font-size:14px;line-height:1.55;min-width:0}
 :host([night]) .mu,.dark .mu{--muCard:#262538;--muField:#1d1c30;--muRule:#413e5a;--muAccent:#bbaaff;--muHint:#c0bed8;--muTint:#3b305d;color:#f3f0ff}
 .mu *{min-width:0}

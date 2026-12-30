@@ -4,6 +4,7 @@ const dict={"画布":"Canvas","记忆":"Memories","伙伴":"Companion","截帧":
 let lang=(document.cookie.match(/(?:^|; )shwann_lang=(en|zh)\b/)?.[1]||localStorage.getItem("wanwan-lang"))==='en'?'en':'zh';
 document.documentElement.lang=lang==='en'?'en':'zh-CN';
 localStorage.setItem('wanwan-lang',lang);
+Object.assign(dict,{'分享链接解析':'Share links','粘贴分享文案，支持批量解析，无需 API Key。':'Batch parsing · No API key required.','抖音、小红书、快手分享链接':'Douyin, Xiaohongshu or Kuaishou link','仅限公开作品 · 优先选用无平台水印的原始素材':'Public posts · Original media preferred','粘贴':'Paste','解析链接':'Parse links','智能采集':'Collect','分享链接':'Share link'});
 const cache=new WeakMap(),attrCache=new WeakMap();
 const english=s=>{
   if(Object.prototype.hasOwnProperty.call(dict,s))return dict[s];

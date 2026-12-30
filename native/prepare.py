@@ -15,6 +15,7 @@ shared = ('hub.js', 'hub.css', 'studio.js', 'studio.css', 'cut.js',
 
 
 def resources():
+    yield client / 'workbench.css', desktop / 'workbench.css'
     # Copy to common first so native packaging also sees newly introduced files.
     for name in shared:
         yield client / name, common / name
@@ -29,12 +30,22 @@ def resources():
 
 def sync(check=False):
     stale = []
+    # Web and native parsing must agree on source selection before packaging.
+    parser = (project / 'worker' / 'parser.js').read_text('utf-8')
+    if parser not in (common / 'parser.js').read_text('utf-8'):
+        stale.append('native/common/parser.js (worker parser mismatch)')
+    core = parser.split('// Only use public video', 1)[0]
+    for folder in (desktop / 'mobile', here / 'windows' / 'lan'):
+        if core not in (folder / 'parser.js').read_text('utf-8'):
+            stale.append(str(folder.relative_to(project)) + '/parser.js (source selection mismatch)')
     # Native clients load a self-contained script, including in file:// WebViews.
     art = base64.b64encode((client / 'gallery.webp').read_bytes())
     gallery = (client / 'gallery.js').read_bytes().replace(b"'/gallery.webp'", b"'data:image/webp;base64," + art + b"'")
     hub = (client / 'hub.js').read_bytes().replace(b'// GALLERY_MODULE', gallery)
     hub = hub.replace(b'// AI_MODULE', (client / 'ai.js').read_bytes().replace(b'// AI_ONLINE_MODULE', (client / 'ai-online.js').read_bytes()))
     hub = hub.replace(b'// MUSE_MODULE', (client / 'muse.js').read_bytes())
+    art = base64.b64encode((client / 'workbench.webp').read_bytes())
+    hub = hub.replace(b'// WORKBENCH_MODULE', (client / 'workbench.js').read_bytes().replace(b'WORKBENCH_ART',art))
     count = 0
     for src, dest in resources():
         # Android assets are generated locally and absent on a clean checkout.
@@ -42,6 +53,12 @@ def sync(check=False):
             continue
         count += 1
         expected = hub if src == client / 'hub.js' else src.read_bytes()
+        if src == client / 'studio.css':
+            expected += b'\n' + (client / 'workbench.css').read_bytes()
+        if dest == desktop / 'hub.js':
+            bridge = (desktop / 'harvest_bridge.js').read_bytes()
+            assert b'function cinema(){' in expected
+            expected = expected.replace(b'function cinema(){', bridge+b'\n function cinema(){', 1)
         if dest.is_file() and expected == dest.read_bytes():
             continue
         if check:

@@ -48,6 +48,8 @@ __attribute__((objc_root_class))
 +(instancetype)characterSetWithCharactersInString:(NSString *)s;
 @end
 @interface NSString:NSObject
+@property(readonly) NSString *stringByDeletingPathExtension;
+-(NSString *)stringByAppendingPathExtension:(NSString *)extension;
 -(NSString *)stringByAppendingString:(NSString *)s;
 +(instancetype)stringWithContentsOfURL:(NSURL *)url encoding:(NSUInteger)encoding error:(NSError **)err;
 -(BOOL)writeToURL:(NSURL *)url atomically:(BOOL)flag encoding:(NSUInteger)encoding error:(NSError **)err;

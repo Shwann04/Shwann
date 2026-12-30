@@ -7,6 +7,7 @@ import codebox
 import share_parser
 import phone
 import studio
+import harvest
 import hashlib
 import io
 import ipaddress
@@ -46,6 +47,7 @@ PORT = int(os.environ.get("WANWAN_PORT", "8765"))
 LOCAL_CODE_ENABLED = os.environ.get("WANWAN_TRUST_LOCAL_CODE") == "1"
 PUBLIC_FILES = {"/hub.js", "/hub.css", "/locale.js", "/experience.js", "/experience.css", "/studio.css", "/studio.js", "/coast.svg", "/mark.svg", "/", "/index.html", "/admin.html", "/code.html", "/styles.css", "/app.js", "/dayu.png"}
 SETUP_LOCK = threading.Lock()
+PUBLIC_FILES.update({"/harvest.js","/harvest.css","/workbench.css"})
 DB_LOCK = threading.Lock()
 LOGIN_CODES = {}
 SESSION_NAME = "wanwan_studio" if (ROOT.parent / "share-edition").is_file() else "session"
@@ -1416,6 +1418,8 @@ class Handler(SimpleHTTPRequestHandler):
         if getattr(self.server, "setup_token", None):
             self._json(403, {"message": "请先完成首次设置。"})
             return
+        if path.startswith("/api/harvest/"):
+            return harvest.handle(self, path.split("/")[-1], DATA_ROOT)
         if path=="/api/phone":
             if self.command=="POST" and (self.headers.get("Origin")!="http://"+self.headers.get("Host","") or self.headers.get_content_type()!="application/json"):
                 return self._json(403,{"message":"请在本机管理手机入口"})
