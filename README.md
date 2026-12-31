@@ -7,21 +7,21 @@
 [![Shwann 小帅子 2.4.7 · 把喜欢的，留在手边。紫色文件夹里装着书、日落视频、海浪照片和创作笔。](client/Shwann-2.4-wide.jpg)](docs/media/Shwann-2.4-wide.png)
 
 <!-- downloads:start -->
-<p align="center"><strong>下载最新版 · v2.4.6</strong>　GitHub 下载无需邀请码</p>
+<p align="center"><strong>下载最新版 · v2.4.7</strong>　GitHub 下载无需邀请码</p>
 
 <p align="center">
-  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.6/Shwann-2.4.6-Setup-x64.exe"><img src="docs/download/windows.svg" alt="下载 Windows x64 安装包（EXE）" width="158" height="51"></a>
-  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.6/Shwann-2.4.6-Android.apk"><img src="docs/download/android.svg" alt="下载安卓安装包（APK）" width="158" height="51"></a>
-  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.6/Shwann-2.4.6-macOS-Universal.dmg"><img src="docs/download/macos.svg" alt="下载 macOS 通用安装包（DMG 测试版）" width="158" height="51"></a>
+  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.7/Shwann-2.4.7-Setup-x64.exe"><img src="docs/download/windows.svg" alt="下载 Windows x64 安装包（EXE）" width="158" height="51"></a>
+  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.7/Shwann-2.4.7-Android.apk"><img src="docs/download/android.svg" alt="下载安卓安装包（APK）" width="158" height="51"></a>
+  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.7/Shwann-2.4.7-macOS-Universal.dmg"><img src="docs/download/macos.svg" alt="下载 macOS 通用安装包（DMG 测试版）" width="158" height="51"></a>
 </p>
 
 <p align="center">
   <a href="https://shwann.neighborlyhatch10.chatgpt.site/app#start"><img src="docs/download/ios.svg" alt="iPhone / iPad 打开网页版" width="158" height="51"></a>
   <a href="https://shwann.neighborlyhatch10.chatgpt.site/app#start"><img src="docs/download/harmony.svg" alt="鸿蒙设备打开网页版" width="158" height="51"></a>
-  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.6/Shwann-2.4.6-Offline.html"><img src="docs/download/offline.svg" alt="下载离线网页版（HTML）" width="158" height="51"></a>
+  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.7/Shwann-2.4.7-Offline.html"><img src="docs/download/offline.svg" alt="下载离线网页版（HTML）" width="158" height="51"></a>
 </p>
 
-<p align="center"><a href="https://github.com/Shwann04/Shwann/releases/latest">版本说明</a>　·　<a href="#安装与使用">安装说明</a>　·　<a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.6/SHA256SUMS.txt">SHA-256 校验</a></p>
+<p align="center"><a href="https://github.com/Shwann04/Shwann/releases/latest">版本说明</a>　·　<a href="#安装与使用">安装说明</a>　·　<a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.7/SHA256SUMS.txt">SHA-256 校验</a></p>
 <!-- downloads:end -->
 
 iPhone、iPad 和鸿蒙设备可把网页版添加到主屏幕。离线 HTML 用浏览器打开，适合处理本机文件。官网的部分在线功能需要邀请码。
