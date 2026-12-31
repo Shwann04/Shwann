@@ -1,3 +1,4 @@
+// TRANSFERS_MODULE
 function splitLinks(text){
   const clean=text.replace(/\\([:./?&=_#%+~-])/g,'$1').replace(/&amp;/gi,'&').replace(/[\u200b\ufeff]/g,'');
   const pattern=/(?:^|[^a-z0-9_./@-])((?:https?:\/\/)?(?:[a-z0-9-]+\.)*(?:douyin|iesdouyin|kuaishou|gifshow|chenzhongtech|xiaohongshu|xhslink|rednote)\.com\/[a-z0-9_./?=&%+#~!$*:@-]+)/gi;
@@ -10,7 +11,7 @@ function bindShareForm({authorize,parse}){
  const form=$('links'),input=$('share'),results=$('results'),submit=$('parse'),paste=$('paste');
  const info=$('shareInfo'),stop=$('stopBatch');
  const L=(zh,english)=>en?english:zh;
- let generation=0,pasteTicket=0,running=false,reading=false,task,downloads;
+ let generation=0,pasteTicket=0,running=false,reading=false,task;
  let summary=null,notice=null;
  const platform=url=>{
   const host=new URL(url).hostname;
@@ -36,6 +37,7 @@ function bindShareForm({authorize,parse}){
   stop.hidden=!running;stop.textContent=L('停止','Stop');
   info.textContent=notice?notice():msg;
   info.dataset.error=invalid?'yes':'no';
+  window.shwannTransfers?.refresh();
   const hero=document.querySelector('#quickPaste');
   if(hero){
    hero.disabled=running||reading;
@@ -45,13 +47,15 @@ function bindShareForm({authorize,parse}){
  function invalidate(clear){
   generation++;pasteTicket++;reading=false;running=false;
   task?.abort();task=null;summary=null;notice=null;
-  if(clear){downloads?.abort();downloads=null;results.replaceChildren()}
+  if(clear)results.replaceChildren();
  }
  function change(){
-  invalidate(true);paint()
+  // Draft changes may cancel a pending parse. Only a reset or the next successful
+  // authorization replaces the results. Active transfers belong to the task list.
+  invalidate(false);paint()
  }
  form.onreset=()=>{
-  input.value='';change();
+  input.value='';invalidate(true);paint();
   window.dismissShare?.()
  };
  input.oninput=change;
@@ -94,12 +98,42 @@ function bindShareForm({authorize,parse}){
  function card(data,url){
   const marked=/\/playwm(?:\/|\?|$)|[?&](?:watermark|wm)=1(?:&|$)/i.test(data.video_url||'');
   window.shwannLog?.('parse',!!(data.video_url||data.image_list?.length));
-  const c=node('article',null,$('results'));c.className='card';node('b',data.title||data.platform,c);
+  const c=node('article',null,$('results'));c.className='card';
+  const title=String(data.title||data.platform||t(platform(url))).slice(0,600);
+  const caption=node('b',title,c);
+  if(title.length>40){
+   caption.className='sxCaption';
+   const expand=node('button',null,c);
+   expand.type='button';expand.className='sxExpand';
+   expand.sxLabel=()=>{
+    const visible=expand.getAttribute('aria-expanded')==='true';
+    caption.classList.toggle('sxBrief',!visible);
+    expand.textContent=visible?L('收起','Collapse'):L('展开文案','Show caption')
+   };
+   expand.setAttribute('aria-expanded','false');expand.sxLabel();
+   expand.onclick=()=>{expand.setAttribute('aria-expanded',String(expand.getAttribute('aria-expanded')!=='true'));expand.sxLabel()};
+  }
   if(marked)node('p',document.documentElement.lang==='en'?'Only a potentially watermarked version is available. Check before saving.':'平台仅提供可能含标识的版本，请预览后决定是否保存。',c);
   if(data.video_url){const v=node('video',null,c);v.controls=true;v.playsInline=true;v.preload='none';v.src=data.direct_video||data.video_url;if(data.cover_url)v.poster=data.cover_url}
-  if(data.image_list?.length){const g=node('div',null,c);g.className='pictures';data.image_list.forEach((u,i)=>saveButton(g,url,i,u,data.direct_images?.[i]||u))}
+  if(data.image_list?.length)window.shwannTransfers.gallery(c,url,data,title);
   const row=node('div',null,c);row.className='row';external(row,url,'open');
-  if(data.video_url)saveButton(row,url,-1,data.video_url,data.direct_video||data.video_url).className='primary';
+  if(window.ShwannCollect?.add){
+   let saved;
+   const collect=node('button',null,row);
+   collect.className='sxCollect';collect.type='button';
+   const paintLabel=()=>collect.textContent=saved?L('查看收藏','View saved'):L('收藏原帖','Save link');
+   collect.sxLabel=paintLabel;paintLabel();
+   collect.onclick=guard(async()=>{
+    if(saved)return window.ShwannCollect.show(saved.id);
+    collect.disabled=true;
+    try{
+     saved=await window.ShwannCollect.add({title,url,kind:'link',source:t(platform(url)),tags:[t(platform(url))]});
+     note(saved.restored?L('已从回收站恢复收藏','Restored from trash'):saved.duplicate?L('这条原帖已经收藏','Already saved'):L('已收藏原帖链接','Original link saved'));
+    }catch{note(L('未能保存链接，请检查本机存储','Could not save the link. Check device storage.'))}
+    finally{collect.disabled=false;paintLabel()}
+   })
+  }
+  if(data.video_url)saveButton(row,url,-1,data.video_url,data.direct_video||data.video_url,title).className='primary';
  }
  function failure(e,url){
   window.shwannLog?.('parse',false);
@@ -125,7 +159,7 @@ function bindShareForm({authorize,parse}){
    if(authorize&&!await authorize())return;
    if(id!==generation||form.hidden)return;
    if(!replace){
-    downloads?.abort();downloads=new AbortController();results.replaceChildren()
+    results.replaceChildren()
    }
    for(const [i,url] of items.entries()){
     if(id!==generation)return;
@@ -147,5 +181,5 @@ function bindShareForm({authorize,parse}){
   }
  }
  form.onsubmit=e=>{e.preventDefault();return run(splitLinks(input.value))};
- return {paint,quick:()=>pasteText(true),get signal(){return downloads?.signal}}
+ return {paint,quick:()=>pasteText(true)}
 }

@@ -439,6 +439,52 @@ let busy = null;
 let lang = localStorage.getItem("wanwan-lang") === "en" ? "en" : "zh";
 
 const EN = {
+  "搜索万物收藏":"Search collections",
+  "星标":"Starred",
+  "添加或移除星标":"Toggle star",
+  "加入万物收藏":"Add to collections",
+  "已加入万物收藏":"Added to collections",
+  "已在万物收藏":"Already in collections",
+  "已从回收站恢复":"Restored from trash",
+  "正在收藏…":"Saving…",
+  "收藏原帖":"Save original post",
+  "查看原帖":"Open original",
+  "重新解析此条":"Retry this post",
+  "重新解析中…":"Retrying…",
+  "按顺序打开原图，可用方向键切换":"Open images and navigate with the arrow keys",
+  "选中此图":"Select image",
+  "取消选中":"Deselect",
+  "上一张":"Previous",
+  "下一张":"Next",
+  "查看大图":"Preview image",
+  "下载此图":"Download image",
+  "还原大小":"Fit to window",
+  "查看原始尺寸":"Actual size",
+  "预览失败，可重新解析原帖。":"Preview unavailable. Try parsing the post again.",
+  "下载所选":"Download selected",
+  "下载所选 ZIP":"Download ZIP",
+  "所选放进相册":"Add selection to album",
+  "整组放进相册":"Add full set to album",
+  "已选":"Selected",
+  "全选":"Select all",
+  "取消全选":"Deselect all",
+  "图集下载":"Gallery downloads",
+  "图集下载记录":"Gallery download history",
+  "下载中":"Downloading",
+  "取消下载":"Cancel download",
+  "已提交浏览器":"Sent to browser",
+  "仅重试失败项":"Retry failed only",
+  "未完成":"Unfinished",
+  "重试未完成项":"Retry unfinished",
+  "单批超过 80 MB，剩余图片请分批下载。":"80 MB batch limit. Save remaining images in smaller batches.",
+  "清除记录":"Clear entry",
+  "正在处理上一批，完成后可继续下载。":"Wait for the current batch to finish before starting another.",
+  "复制失败，请选中标题手动复制。":"Could not copy. Select the title and copy it manually.",
+  "无法收藏，请检查本机可用空间后重试。":"Could not save. Check available storage and retry.",
+  "请粘贴 1–10 条公开作品链接":"Paste 1–10 public post links",
+  "请检查系统下载记录":"Check your browser downloads",
+  "请检查剩余未完成的链接。":"Check remaining posts below.",
+  "下载失败":"Download failed",
   "图片": "Images",
   "视频": "Video",
   "音频": "Audio",
@@ -1576,6 +1622,7 @@ function bumpWait(value) {
 }
 
 function startWait(label) {
+  for(const controller of activePostRetries)controller.abort();
   clearInterval(waitTimer);
   waitValue = 4;
   $("empty").hidden = true;
@@ -2904,6 +2951,315 @@ function safeTitle(title) {
   return (title || "media").replace(/[\\/:*?"<>|]/g, " ").trim().slice(0, 40) || "media";
 }
 
+// Keep batch downloads independent of the parser: updating #output must not
+// abort a transfer. A single ZIP avoids browser blocking of multiple downloads.
+const galleryLimit = 80 * 1024 * 1024;
+const gallerySuffix = new Map([['image/jpeg','jpg'],['image/webp','webp'],['image/png','png'],
+  ['image/gif','gif'],['image/avif','avif'],['image/bmp','bmp'],['image/heif','heif'],['image/heic','heic']]);
+const galleryCrcTable = Uint32Array.from({length:256}, (_,v) => {
+  for(let bit=0;bit<8;bit++)v=(v>>>1)^((v&1)?0xedb88320:0);
+  return v>>>0;
+});
+
+// Store original media without recompression. Names are generated here from
+// the ordinal and a known image type, never from a remote filename or path.
+function galleryZip(entries) {
+  const chunks=[],directory=[];
+  let offset=0,dirSize=0;
+  const now=new Date(),time=now.getHours()<<11|now.getMinutes()<<5|now.getSeconds()>>1;
+  const date=(now.getFullYear()-1980)<<9|(now.getMonth()+1)<<5|now.getDate();
+  function record(length) {
+    const view=new DataView(new ArrayBuffer(length));
+    return {bytes:view.buffer,u16:(p,n)=>view.setUint16(p,n,true),u32:(p,n)=>view.setUint32(p,n,true)};
+  }
+  for(const item of entries){
+    const name=new TextEncoder().encode(item.name);
+    const head=record(30);
+    head.u32(0,0x04034b50);head.u16(4,20);head.u16(6,0x800);
+    head.u16(10,time);head.u16(12,date);head.u32(14,item.crc);
+    head.u32(18,item.blob.size);head.u32(22,item.blob.size);head.u16(26,name.length);
+    const cd=record(46);
+    cd.u32(0,0x02014b50);cd.u16(4,20);
+    new Uint8Array(cd.bytes).set(new Uint8Array(head.bytes,4),6);
+    cd.u32(42,offset);
+    chunks.push(head.bytes,name,item.blob);directory.push(cd.bytes,name);
+    offset+=30+name.length+item.blob.size;dirSize+=46+name.length;
+  }
+  const end=record(22);
+  end.u32(0,0x06054b50);end.u16(8,entries.length);end.u16(10,entries.length);
+  end.u32(12,dirSize);end.u32(16,offset);
+  return new Blob([...chunks,...directory,end.bytes],{type:'application/zip'});
+}
+
+async function getGalleryImage(item,remaining,parent) {
+  const ctrl=new AbortController(),cancel=()=>ctrl.abort();
+  parent.addEventListener('abort',cancel,{once:true});
+  const timer=setTimeout(cancel,45000);
+  try {
+    const res=await fetch(mediaHref(item.url,'image'),{signal:ctrl.signal});
+    const type=(res.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase();
+    const ext=gallerySuffix.get(type);
+    const expected=Number(res.headers.get('Content-Length'));
+    if(res.status!==200||!ext||!res.body)throw Error(tr('素材下载失败'));
+    if(expected>remaining)throw Error(tr('单批超过 80 MB，剩余图片请分批下载。'));
+    const reader=res.body.getReader(),parts=[];
+    let bytes=0,crc=-1;
+    for(;;){
+      const {done,value}=await reader.read();if(done)break;
+      bytes+=value.length;
+      if(bytes>remaining)throw Error(tr('单批超过 80 MB，剩余图片请分批下载。'));
+      parts.push(value);
+      for(let i=0;i<value.length;i++)crc=galleryCrcTable[(crc^value[i])&255]^(crc>>>8);
+    }
+    if(!bytes||(expected&&bytes!==expected))throw Error(tr('素材下载失败'));
+    return {name:String(item.n).padStart(2,'0')+'.'+ext,crc:(crc^-1)>>>0,blob:new Blob(parts,{type})};
+  } finally {clearTimeout(timer);parent.removeEventListener('abort',cancel);ctrl.abort()}
+}
+
+function shareButton(label,action,style='sub') {
+  const button=document.createElement('button');
+  button.type='button';button.className=style;button.textContent=label;
+  button.addEventListener('click',action);
+  return button;
+}
+
+let activeGallery=null;
+function galleryTransfer(title,items) {
+  if(!items.length)return;
+  if(activeGallery){
+    activeGallery.group.open=true;
+    activeGallery.row.scrollIntoView({block:'center'});
+    activeGallery.hint.textContent='正在处理上一批，完成后可继续下载。';
+    return;
+  }
+  let group=$('desktop-downloads');
+  if(!group){
+    group=document.createElement('details');group.id='desktop-downloads';
+    const summary=document.createElement('summary');summary.textContent='图集下载记录';
+    group.append(summary);$('app').querySelector('header.top').after(group);
+  }
+  group.open=true;
+  const row=document.createElement('div'),desc=document.createElement('div');
+  row.className='desk-download';desc.className='desk-progress';desc.setAttribute('role','status');
+  const name=document.createElement('b'),hint=document.createElement('small');
+  name.textContent=title;name.dataset.raw='';
+  const state=document.createElement('div');
+  desc.append(name,state,hint);
+  const cancel=shareButton('取消下载',()=>ctrl.abort()),retry=shareButton('仅重试失败项',()=>{
+    if(activeGallery)return;
+    const pending=items.filter(i=>!sent.has(i.n));
+    if(pending.length)run(pending);
+  });
+  const clear=shareButton('清除记录',()=>{row.remove();if(group.childElementCount===1)group.remove()},'quiet');
+  row.append(desc,cancel,retry,clear);group.firstElementChild.after(row);
+  // Keep unfinished entries available for retries, even after newer saves.
+  for(const old of [...group.querySelectorAll('.desk-download[data-done]')].slice(9))old.remove();
+  row.scrollIntoView({block:'nearest'});
+  const sent=new Set();
+  let ctrl;
+  async function run(pending){
+    activeGallery={group,row,hint};
+    group.querySelectorAll('.desk-download button[data-retry]').forEach(b=>b.disabled=true);
+    ctrl=new AbortController();cancel.hidden=false;clear.hidden=retry.hidden=true;
+    hint.textContent='';
+    const batch=[];
+    let remaining=galleryLimit,error='';
+    try{
+      for(const [index,item] of pending.entries()){
+        if(ctrl.signal.aborted)break;
+        state.textContent=tr('下载中')+' '+(index+1)+' / '+pending.length;
+        try{
+          const file=await getGalleryImage(item,remaining,ctrl.signal);
+          batch.push({...file,n:item.n});remaining-=file.blob.size;
+        }catch(e){if(!ctrl.signal.aborted)error=e.name==='Error'?e.message:tr('素材下载失败')}
+      }
+      if(batch.length&&!ctrl.signal.aborted){
+        const file=batch.length===1?batch[0].blob:galleryZip(batch);
+        const suffix=batch.length===1?'-'+batch[0].name:'.zip';
+        const href=URL.createObjectURL(file),a=document.createElement('a');
+        a.download='Shwann-'+safeTitle(title).replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,'')+suffix;
+        a.href=href;document.body.append(a);
+        try{a.click();for(const image of batch)sent.add(image.n)}
+        finally{a.remove();setTimeout(()=>URL.revokeObjectURL(href),60000)}
+      }
+    }catch{error=tr('下载失败')}
+    finally{
+      const left=items.filter(i=>!sent.has(i.n));
+      if(!left.length)row.dataset.done='';
+      state.textContent=tr('已提交浏览器')+' '+sent.size+' / '+items.length+
+        (left.length?' · '+tr('未完成')+' '+left.map(i=>'#'+i.n).join(', '):'');
+      hint.textContent=ctrl.signal.aborted?tr('已取消。'):error||tr('请检查系统下载记录');
+      cancel.hidden=true;clear.hidden=false;retry.hidden=!left.length;
+      retry.textContent=ctrl.signal.aborted?'重试未完成项':'仅重试失败项';
+      group.querySelectorAll('.desk-download button[data-retry]').forEach(b=>b.disabled=false);
+      activeGallery=null;
+    }
+  }
+  retry.dataset.retry='';run(items);
+}
+
+function showShareGallery(card,images,title) {
+  const gallery=document.createElement('div'),bar=document.createElement('div');
+  gallery.className='gallery desk-images';
+  gallery.setAttribute('role','group');gallery.setAttribute('aria-label','按顺序打开原图，可用方向键切换');
+  bar.className='desk-select';
+  const count=document.createElement('span');count.setAttribute('role','status');
+  const counter=document.createElement('span'),caption=document.createElement('span');
+  caption.textContent='已选';count.append(caption,' ',counter);
+  const all=shareButton('全选',()=>{
+    const mark=chosen().length!==images.length;
+    tiles.forEach(({check})=>check.checked=mark);refresh();
+  },'quiet');
+  const download=shareButton('下载所选',()=>galleryTransfer(title,chosen()),'primary');
+  const items=images.map((url,i)=>({url,n:i+1}));
+  const chosen=()=>items.filter((_,i)=>tiles[i].check.checked);
+  let album=null;
+  function refresh(){
+    const n=chosen().length;
+    counter.textContent=n+' / '+images.length;
+    all.textContent=n===images.length?'取消全选':'全选';
+    download.disabled=!n;
+    download.textContent=n>1?'下载所选 ZIP':'下载所选';
+    if(album&&!album.disabled)album.textContent=n?'所选放进相册':'整组放进相册';
+  }
+  const tiles=items.map(({url,n},i)=>{
+    const tile=document.createElement('div'),label=document.createElement('label'),check=document.createElement('input');
+    check.type='checkbox';check.setAttribute('aria-label',tr('选中此图')+' '+n);
+    check.addEventListener('change',refresh);label.append(check);
+    const open=shareButton('',()=>preview(i),'desk-open');
+    open.setAttribute('aria-label',tr('查看大图')+' '+n);
+    const img=document.createElement('img');
+    img.loading='lazy';img.decoding='async';img.alt=title+' · '+n;
+    img.src=mediaHref(url,'image-'+n+'.jpg');open.append(img);
+    tile.append(open,label);gallery.append(tile);
+    return {open,check};
+  });
+  function preview(i) {
+    const original=tiles[i].open;
+    const modal=document.createElement('dialog'),stage=document.createElement('div'),img=document.createElement('img');
+    modal.className='desk-light';modal.setAttribute('aria-label',title);
+    stage.className='desk-stage';
+    const label=document.createElement('div');label.className='desk-caption';label.setAttribute('aria-live','polite');label.dataset.raw='';
+    const dismiss=shareButton('×',()=>modal.close(),'flat');dismiss.setAttribute('aria-label','关闭');
+    const prev=shareButton('上一张',()=>move(-1));
+    const next=shareButton('下一张',()=>move(1));
+    const choose=shareButton('',()=>{
+      tiles[i].check.checked=!tiles[i].check.checked;refresh();paintChoice();
+    });
+    const save=shareButton('下载此图',()=>{modal.close();galleryTransfer(title,[items[i]])},'primary');
+    const zoom=shareButton('查看原始尺寸',()=>magnify(!stage.classList.contains('natural')));
+    function magnify(on){
+      stage.classList.toggle('natural',on);zoom.textContent=on?'还原大小':'查看原始尺寸';
+      stage.scrollTo(0,0);
+    }
+    function paintChoice(){
+      const on=tiles[i].check.checked;
+      choose.textContent=on?'取消选中':'选中此图';
+      choose.setAttribute('aria-pressed',String(on));
+    }
+    const error=document.createElement('p');error.textContent='预览失败，可重新解析原帖。';
+    img.onerror=()=>{img.hidden=true;error.hidden=false};
+    function move(step){
+      i=(i+step+items.length)%items.length;
+      label.textContent=(i+1)+' / '+images.length+' · '+title;
+      img.hidden=false;error.hidden=true;img.alt=label.textContent;
+      img.src=tiles[i].open.firstChild.src;
+      magnify(false);paintChoice();
+    }
+    if(images.length===1)prev.hidden=next.hidden=true;
+    img.draggable=false;
+    let swipe=null;
+    stage.onpointerdown=e=>{swipe=stage.classList.contains('natural')?null:[e.clientX,e.clientY]};
+    stage.onpointercancel=()=>swipe=null;
+    stage.onpointerup=e=>{
+      if(!swipe)return;
+      const dx=e.clientX-swipe[0],dy=e.clientY-swipe[1];swipe=null;
+      if(Math.abs(dx)>48&&Math.abs(dx)>1.7*Math.abs(dy))move(dx<0?1:-1);
+    };
+    img.ondblclick=()=>zoom.click();
+    const head=document.createElement('div'),controls=document.createElement('div');
+    head.className='desk-controls';controls.className='desk-controls';
+    head.append(label,dismiss);stage.append(img,error);
+    controls.append(prev,next,zoom,choose,save);
+    modal.append(head,stage,controls);document.body.append(modal);
+    modal.onkeydown=e=>{
+      if(['ArrowLeft','ArrowRight'].includes(e.key)&&!stage.classList.contains('natural')){
+        e.preventDefault();e.stopPropagation();move(e.key==='ArrowRight'?1:-1);
+      }
+    };
+    modal.onclose=()=>{modal.remove();if(original.isConnected)original.focus({preventScroll:true})};
+    modal.onclick=e=>{if(e.target===modal)modal.close()};
+    move(0);modal.showModal();
+  }
+  bar.append(count,all,download);card.append(bar,gallery);refresh();
+  return {chosen,bind(btn){album=btn;refresh()}};
+}
+
+function sourcePost(data) {
+  const raw=typeof data?.source_url==='string'?data.source_url:'';
+  return raw&&shareLinks(raw)[0]===raw?raw:'';
+}
+
+function addPostActions(actions,data){
+  const url=sourcePost(data);
+  if(!url)return;
+  const source=document.createElement('a');source.href=url;source.target='_blank';
+  source.rel='noopener noreferrer';source.className='sub';source.textContent='查看原帖';actions.append(source);
+  if(!window.ShwannCollect?.add)return;
+  const collect=shareButton('收藏原帖',async()=>{
+    if(collect.disabled)return;
+    collect.disabled=true;collect.textContent='正在收藏…';
+    try{
+      const full=String(data.title||data.platform||new URL(url).hostname);
+      const title=full.length<=600?full:full.slice(0,180)+'…';
+      const note=[authorName(data.author),full===title?'':full].filter(Boolean).join('\n').slice(0,50000);
+      const result=await window.ShwannCollect.add({title,url,kind:'link',tags:[data.platform].filter(Boolean),
+        source:data.platform||new URL(url).hostname,note});
+      collect.textContent=result?.restored?'已从回收站恢复':result?.duplicate?'已在万物收藏':'已加入万物收藏';
+    }catch(e){
+      collect.textContent='收藏原帖';setStatus(tr('无法收藏，请检查本机可用空间后重试。'),true);
+    }finally{collect.disabled=false}
+  });
+  collect.classList.add('collect-post');actions.append(collect);
+}
+
+function failedPost(data){
+  const card=document.createElement('article');card.className='share-card post-failed';
+  const source=sourcePost(data);
+  const heading=document.createElement('b');heading.textContent=data.title||(source?new URL(source).hostname:tr('解析失败'));
+  const error=document.createElement('p');error.textContent=data.failure;error.setAttribute('role','status');
+  const actions=document.createElement('div');actions.className='file-actions';
+  card.append(heading,error,actions);
+  if(!source)return card;
+  const retry=shareButton('重新解析此条',async()=>{
+    if(busy||retry.disabled)return;
+    retry.disabled=true;retry.textContent='重新解析中…';
+    const abort=new AbortController();
+    activePostRetries.add(abort);
+    try{
+      const result=await requestParse(source,abort.signal);
+      if(!card.isConnected||abort.signal.aborted)return;
+      const replacement=buildShareCard(result);
+      card.replaceWith(replacement);rememberPost(result);
+      replacement.querySelector('button,a')?.focus({preventScroll:true});
+      setStatus($('output').querySelector('.post-failed')?tr('请检查剩余未完成的链接。'):tr('解析完成。直链会过期，请马上下载。'));
+    }catch(e){
+      if(!abort.signal.aborted)error.textContent=e.message||tr('解析失败');
+    }finally{
+      activePostRetries.delete(abort);retry.disabled=false;retry.textContent='重新解析此条';syncAccount();
+    }
+  },'primary');
+  actions.append(retry);addPostActions(actions,data);
+  return card;
+}
+const activePostRetries=new Set();
+
+function rememberPost(data) {
+  return saveHistory("分享链接解析", data.title || "", [data.title || ""], [], {
+    expiresAt: linkExpiry(),snapshot: linkSnapshot(data),
+  });
+}
+
 function showParsed(data) {
   showParsedList([data]);
 }
@@ -2922,6 +3278,7 @@ function showParsedList(list) {
 }
 
 function buildShareCard(data) {
+  if(data.failure)return failedPost(data);
   const videos = [];
   const seen = new Set();
   const pushVideo = (url) => {
@@ -2988,21 +3345,9 @@ function buildShareCard(data) {
     card.append(audioNode);
   }
 
+  let imageSelection;
   if (images.length) {
-    const gallery = document.createElement("div");
-    gallery.className = "gallery";
-    images.forEach((url, index) => {
-      const link = document.createElement("a");
-      const filename = `${safeTitle(title)}-${index + 1}.jpg`;
-      link.href = mediaHref(url, filename, true);
-      const img = document.createElement("img");
-      img.loading="lazy";img.decoding="async";
-      img.src = mediaHref(url, filename);
-      img.alt = title;
-      link.append(img);
-      gallery.append(link);
-    });
-    card.append(gallery);
+    imageSelection=showShareGallery(card,images,title);
   } else if (!videos.length && cover) {
     const frame = document.createElement("div");
     frame.className = "preview-frame";
@@ -3028,9 +3373,12 @@ function buildShareCard(data) {
   copy.className = "ghost";
   copy.textContent = tr("复制文案");
   copy.addEventListener("click", async () => {
-    await navigator.clipboard.writeText(title);
-    copy.textContent = tr("已复制");
+    try{
+      await navigator.clipboard.writeText(title);
+      copy.textContent = tr("已复制");
+    }catch{setStatus(tr("复制失败，请选中标题手动复制。"),true)}
   });
+  addPostActions(actions,data);
   actions.append(copy);
   if (audio && !videos.length) addAudioDownload(actions, audio, "", `${safeTitle(title)}.mp3`);
   if (cover) {
@@ -3053,7 +3401,14 @@ function buildShareCard(data) {
   if (pairs.length) {
     const slot = document.createElement("div");
     card.append(slot);
-    albumSaveBar(() => pairs, true).then((bar) => slot.replaceWith(bar));
+    albumSaveBar(() => {
+      const selected=imageSelection?.chosen();
+      return selected?.length?selected.map(item=>[item.url,safeTitle(title)+'-'+item.n+'.jpg']):pairs;
+    }, true).then((bar) => {
+      slot.replaceWith(bar);
+      const btn=bar.querySelector('button');
+      if(btn&&imageSelection)imageSelection.bind(btn);
+    }).catch(()=>{slot.textContent=lang==='en'?'Album unavailable':'暂时无法获取相册'});
   }
 
   if (!videos.length && !images.length && !cover && !audio) {
@@ -3080,6 +3435,7 @@ function splitShares(text) {
 
 function linkSnapshot(data) {
   const snapshot = JSON.stringify({
+    source_url: sourcePost(data),
     title: data.title || "",
     platform: data.platform || "",
     author: data.author || "",
@@ -3108,16 +3464,21 @@ async function requestParse(text, signal) {
     const message = payload.message || payload.msg || "解析失败";
     throw new Error(tr(message === "链接不可访问" ? "这条链接打不开。请从 App 里重新复制完整分享文案。" : message));
   }
-  return payload.data || {};
+  return {...payload.data,source_url:shareLinks(text)[0]||''};
 }
 
 async function parseLink() {
+  if(busy)return;
   const text = $("link-text").value.trim();
   if (!text) {
     setStatus(tr("先粘贴分享链接。"), true);
     return;
   }
-  const chunks = splitShares(text);
+  const chunks = shareLinks(text);
+  if(!chunks.length||chunks.length>10){
+    setStatus(tr('请粘贴 1–10 条公开作品链接'),true);
+    $('link-text').focus();return;
+  }
   busy = new AbortController();
   $("go").disabled = true;
   $("cancel").hidden = false;
@@ -3135,19 +3496,18 @@ async function parseLink() {
       try {
         const data = await requestParse(chunks[index], busy.signal);
         results.push(data);
-        saveHistory("分享链接解析", data.title || "", [data.title || ""], [], {
-          expiresAt: linkExpiry(),
-          snapshot: linkSnapshot(data),
-        });
+        rememberPost(data);
       } catch (error) {
         if (error.name === "AbortError") throw error;
         failures.push((chunks.length>1 ? (lang==="en"?"#"+(index+1)+" ":"第 "+(index+1)+" 条 · ") : "") + (error.message || tr("解析失败")));
+        results.push({source_url:chunks[index],failure:failures[failures.length-1]});
       }
     }
     stopWait(false);
     if (!results.length) throw new Error(failures[0] || tr("解析失败"));
     showParsedList(results);
-    if (failures.length) setStatus((lang==="en" ? results.length+" succeeded, "+failures.length+" failed. " : "已解析 "+results.length+" 条，失败 "+failures.length+" 条。") + failures.slice(0,3).join("  "),true);
+    const success=results.length-failures.length;
+    if (failures.length) setStatus((lang==="en" ? success+" succeeded, "+failures.length+" failed. " : "已解析 "+success+" 条，失败 "+failures.length+" 条。") + failures.slice(0,3).join("  "),true);
     else setStatus(chunks.length > 1
       ? tr(`解析完成 ${results.length} 条。直链大约两小时后失效。`)
       : tr("解析完成。直链会过期，请马上下载。"));
@@ -3302,7 +3662,10 @@ async function openHistory(item) {
     if (left <= 0) {
       $("empty").hidden = true;
       $("output").hidden = false;
-      $("output").innerHTML = `<div class="empty"><h2>${tr("直链已过期")}</h2><p>${tr("这条直链已经过期，请重新解析。")}</p></div>`;
+      let previous;
+      try{previous=JSON.parse(item.snapshot)}catch{}
+      if(sourcePost(previous))showParsed({...previous,failure:tr('这条直链已经过期，请重新解析。')});
+      else $("output").innerHTML = `<div class="empty"><h2>${tr("直链已过期")}</h2><p>${tr("这条直链已经过期，请重新解析。")}</p></div>`;
       $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
       return;
     }

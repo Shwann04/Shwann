@@ -220,21 +220,28 @@ function read(b,toc=false,term=''){
   $('quickMark').onclick=()=>$('mark').click();
   $('mark').onclick=()=>{if(b.marks.has(b.pos))b.marks.delete(b.pos);else b.marks.add(b.pos);persist().then(ok=>{if(!ok&&$('mark'))$('mark').textContent=L('未保存，请重试','Not saved. Retry')});$('quickMark').textContent=(b.marks.has(b.pos)?'◆':'◇')+' '+L('书签','Bookmark');$('mark').textContent=b.marks.has(b.pos)?'◆ 已加书签':'◇ 加书签'};
  const a=$('article');
- const quote=document.createElement('button');quote.id='quoteAction';quote.hidden=true;
+ const quote=document.createElement('button');quote.id='quoteAction';
+ const selectionBar=document.createElement('div');selectionBar.id='selectionBar';selectionBar.hidden=true;
+ const keep=document.createElement('button');keep.id='keepQuote';keep.textContent=L('收藏原句','Save excerpt');
+ selectionBar.append(quote);if(window.ShwannCollect)selectionBar.append(keep);
  const updateQuote=()=>{
   if(!a.isConnected)return;
   const choice=ui.getSelection?.()||document.getSelection();
   const text=choice?.toString().trim()||'';
   const inside=choice?.anchorNode&&(a.contains(choice.anchorNode)||choice.anchorNode===host);
-  quote.hidden=!inside||!text;quote.textContent=L('摘录成卡','Create quote')+(text.length>54?L(' · 前 54 字',' · First 54'):'');
+  selectionBar.hidden=!inside||!text;quote.textContent=L('摘录成卡','Create quote')+(text.length>54?L(' · 前 54 字',' · First 54'):'');
+  keep.onclick=()=>{
+   if(!text||!inside)return;
+   window.ShwannCollect.edit({kind:'note',title:ch.title,note:text,source:b.name+' · '+ch.title,tags:[L('书摘','Excerpt')]})
+  };
   quote.onclick=()=>{
    if(!text)return;
    const excerpt=text.slice(0,54).replace(/[\uD800-\uDBFF]$/,'');
    choice.removeAllRanges();modal.close();sendBook(b,b.pos,excerpt)
   }
  };
- quote.onpointerdown=e=>e.preventDefault();
- a.after(quote);
+ quote.onpointerdown=keep.onpointerdown=e=>e.preventDefault();
+ a.after(selectionBar);
  for(const name of ['keyup','pointerup','touchend','selectstart'])a.addEventListener(name,()=>setTimeout(updateQuote,25));
  a.addEventListener('click',updateQuote);
  const meter=document.createElement('progress');meter.max=1;meter.className='pageMeter';meter.setAttribute('aria-label',L('章节进度','Chapter progress'));
@@ -888,10 +895,17 @@ function savedPage(){
  '</section><section class="panel" data-group="links"><h2>正版书籍入口</h2>'+(savedSites.size?Array.from(savedSites,i=>'<button class="choice" data-site="'+i+'">'+icon('shelf')+'<div>《'+sites[i].name+'》<small>'+sites[i].site+'</small></div></button>').join(''):'<p>'+L('从书架收藏书籍入口。','Save publisher links from Books.')+'</p>')+'</section></div></div>';
  $('library').onclick=()=>original('library');
  gallery.saved();toolsSaved();previewWorks();const dest=$('mediaFav');
+ if(window.ShwannCollect){
+  const bar=document.createElement('div');bar.className='collectLaunch';
+  bar.innerHTML='<button type="button" id="collectionOpen">'+icon('saved')+'<span><b>'+L('万物收藏','Collections')+'</b><small>'+L('搜索链接、书摘、画布和本机素材','Search links, excerpts, canvases and files')+'</small></span>'+searchIcon+'</button><button type="button" id="collectionNew" class="primary">'+L('新建收藏','Add item')+'</button>';
+  root.querySelector('.title').after(bar);
+  $('collectionOpen').onclick=()=>window.ShwannCollect.open();
+  $('collectionNew').onclick=()=>window.ShwannCollect.edit()
+ }
  if(!desk&&typeof db==='function')db('getAll').then(rows=>{
   if(!dest.isConnected)return;
   const list=rows.filter(o=>o.fav);
-  dest.innerHTML=list.map((o,i)=>'<div class="row"><button class="choice" data-fav="'+i+'" data-name="'+esc(o.name)+'">'+icon('media')+'<div>'+esc(clip(o.name,26))+'</div></button>'+((o.type||o.blob?.type||'').startsWith('image/')?'<button class="light" data-use="'+i+'">做卡片</button>':'')+'</div>').join('')||'<p>'+L('从素材库打开文件后点收藏。','Open a file in Library and mark as favorite.')+'</p>';
+  dest.innerHTML=list.map((o,i)=>'<div class="row"><button class="choice" data-fav="'+i+'" data-name="'+esc(o.name)+'">'+icon('media')+'<div>'+esc(clip(o.name,26))+'</div></button>'+((o.type||o.blob?.type||'').startsWith('image/')?'<button class="light" data-use="'+i+'">做卡片</button>':'')+'</div>').join('')||'<p>'+L('从素材库打开文件后点星标。','Open a file in Library and mark as favorite.')+'</p>';
   $('findSaved').oninput();
   dest.querySelectorAll('[data-fav]').forEach(t=>t.onclick=async()=>{try{const f=list[t.dataset.fav];if(f.disk&&!f.vault){f.blob=await readLocalBlob(f);f.disk=false}await openFile(f)}catch{readError()}});
   dest.querySelectorAll('[data-use]').forEach(t=>t.onclick=async()=>{try{const f=list[t.dataset.use],file=f.vault?await Pocket.blob(f):f.disk?await readLocalBlob(f):f.blob;replaceDraft({line:'',by:'',tone:0,stamp:'',photo:await resized(file)})}catch{readError()}})
@@ -912,9 +926,9 @@ function savedPage(){
 }
 function profile(){
  const user=desk?document.getElementById('who').textContent:pocket()?.user?.name||L('本机空间','On this device');
- root.innerHTML='<div class="row between title"><h1>我的</h1><span class="badge">Shwann 2.4.6</span></div><div class="cols"><section class="panel"><h2 class="txt">'+esc(user)+'</h2><div class="stat">'+[[books.length,'书架藏书'],[marks().length,'阅读书签'],[works.length,'灵感作品']].map(([n,l],i)=>'<button data-stat="'+['shelf','marks','cards'][i]+'"><strong>'+n+'</strong><small>'+l+'</small></button>').join('')+'</div>'+
+ root.innerHTML='<div class="row between title"><h1>我的</h1><span class="badge">Shwann 2.4.7</span></div><div class="cols"><section class="panel"><h2 class="txt">'+esc(user)+'</h2><div class="stat">'+[[books.length,'书架藏书'],[marks().length,'阅读书签'],[works.length,'灵感作品']].map(([n,l],i)=>'<button data-stat="'+['shelf','marks','cards'][i]+'"><strong>'+n+'</strong><small>'+l+'</small></button>').join('')+'</div>'+
  '<button class="choice" id="profile">'+icon('me')+'<div>账号与设置<small>'+L('管理此设备的账号和登录状态','Workspace account and preferences')+'</small></div></button><button class="choice" id="language">'+icon('grid')+'<div>'+L('切换为 English','切换为中文')+'</div></button><button class="choice" id="prefs">'+icon('shelf')+'<div>阅读偏好<small>'+size+' px · '+(dark?L('夜读','Night'):L('日间','Day'))+'</small></div></button><button class="choice" id="help">'+icon('link')+'<div>使用帮助</div></button></section>'+
- '<section class="panel"><h2>数据与备份</h2><p>'+L('藏书、书签、草稿和作品保存在这台设备。卸载或清理数据前请先备份。更换设备后可手动导入，原工作台素材另行保存。','Books, bookmarks, drafts and cards stay on this device. Back up before clearing data. Media files are managed separately.')+'</p>'+
+ '<section class="panel"><h2>数据与备份</h2><p>'+L('卸载或换机前请备份本机资料。这里的备份不含万物收藏和素材库。请到「万物收藏 → 收藏管理」单独导出收藏，素材原件也请另存。','Back up before uninstalling or switching devices. This backup excludes collections and media. Export separately from Collections → Manage collection and keep the original media files.')+'</p>'+
  '<div class="notice">'+L('明文备份包含画布、藏书、作品、提示词和 AI 历史。视频保留静帧，请另存原片。','This plain-text backup includes canvases, books, art, prompts and AI history. Keep source videos separately.')+'</div><div class="actions"><button class="primary" id="backup">导出备份</button><button class="light" id="restore">合并备份</button><input hidden type="file" accept=".json,application/json" id="json"></div><p id="exportStatus" role="status"></p><div class="rule"><h3>快速开始</h3><p>'+L('书籍中导入一本书，读到喜欢的章节加书签。在收藏里点「写感想」，配上照片，再导出一张图文卡。','Import a book, bookmark a chapter and write a reflection from Saved. Add a photo and export a card.')+'</p><button data-target="shelf" class="plain">打开书架</button></div></section></div>';
  root.querySelectorAll('[data-stat]').forEach(button=>button.onclick=()=>{
   const dest=button.dataset.stat;
@@ -1082,6 +1096,7 @@ function commands(query=''){
  add('create','AI 创作中心','AI Studio',()=>go('ai'),'生图 反推 优化 prompt 历史 image');
   add('create','提示词画廊','Prompt gallery',()=>go('gallery'),'灵感 AI prompt 水仙 图片风格 提示词库');
  add('saved','我的收藏','Saved items',()=>go('saved'));
+ if(window.ShwannCollect)add('saved','万物收藏','Collections',()=>window.ShwannCollect.open(),'收集箱 智能搜索 搜素材 截图 链接 收藏夹');
  add('grid','素材库','Media library',()=>original('library'),'相册');
  add('me','本机备份与设置','Backup & settings',()=>go('me'));
  add('media','影视工作台','Media workspace',()=>go('media',true,false),'链接 解析');
@@ -1104,6 +1119,7 @@ function commands(query=''){
   const previous=keepSelection&&choices[at],scroll=hits.scrollTop;
   const q=input.value.trim().toLowerCase();at=0;
   choices=options.filter(o=>o.search.includes(q)).slice(0,40);
+  if(q&&window.ShwannCollect)choices.splice(Math.min(choices.length,3),0,{glyph:'saved',name:L('在全部收藏与素材中搜索「','Search collections for “')+clip(input.value.trim(),28)+L('」','”'),run:()=>window.ShwannCollect.open(input.value.trim())});
   if(previous)at=Math.max(0,choices.indexOf(previous));
   hits.innerHTML=choices.map((o,i)=>'<button data-run="'+i+'" class="hit'+(i===at?' current':'')+'">'+icon(o.glyph)+'<span>'+esc(clip(o.name,48))+'</span>'+nextArrow+'</button>').join('')||'<p class="empty">'+L('没有匹配项，试试其他关键词','No results. Try another search.')+'</p>';
   hits.scrollTop=keepSelection?scroll:0
@@ -1312,7 +1328,7 @@ function wireControls(){
  for(const type of ['focusin','focusout'])ui.addEventListener(type,()=>requestAnimationFrame(focus),true);
  pageFocus()
 }
-const buildVersion='2.4.6';
+const buildVersion='2.4.7';
 const releaseURL='https://github.com/Shwann04/Shwann/releases/latest';
 const onlineSite=!desk&&!lan&&/^https?:$/.test(location.protocol)&&!window.Mobile&&!window.webkit?.messageHandlers?.shwann;
 const offlineCopy=!!document.getElementById('hubContents');
@@ -1405,6 +1421,7 @@ function enhancePage(){
 
 
 // WORKBENCH_MODULE
+// COLLECT_BRIDGE
 function install(){
  document.body.append(host);
  wireControls();mediaActions();muse.cinema();
@@ -1434,7 +1451,7 @@ function install(){
   if(window.Mobile)a.target='_self'
  });
  drawNav();
- if(!lan)workbench.install()
+ if(!lan){installCollection();workbench.install()}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install()
 })();

@@ -18,7 +18,7 @@ def walkthrough(browser, width, height, url):
                              {value: {platform: 'Android', mobile: true}});""")
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)[:135]))
-    p.route('https://api.github.com/**', lambda r: r.fulfill(json={'tag_name':'v2.4.6'}))
+    p.route('https://api.github.com/**', lambda r: r.fulfill(json={'tag_name':'v2.4.7'}))
     p.goto(url + '#books')
     hub = p.locator('#shwann24')
 

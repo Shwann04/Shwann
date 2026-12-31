@@ -1,4 +1,4 @@
-# Shwann 2.4.6 Windows 智能采集
+# Shwann 2.4.7 Windows 智能采集
 
 需要 Windows x64 和可用的 Microsoft Edge WebView2 Runtime。无需手动安装 Python、Node、浏览器、模型或填写密钥。正式升级前先用原程序的 Backup.bat 备份工作台。仅在客户端内登录后，左侧工作区显示「智能采集」。
 

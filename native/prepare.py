@@ -46,15 +46,26 @@ def sync(check=False):
     hub = hub.replace(b'// MUSE_MODULE', (client / 'muse.js').read_bytes())
     art = base64.b64encode((client / 'workbench.webp').read_bytes())
     hub = hub.replace(b'// WORKBENCH_MODULE', (client / 'workbench.js').read_bytes().replace(b'WORKBENCH_ART',art))
+    hub = hub.replace(b'// COLLECT_BRIDGE', (client / 'collect-bridge.js').read_bytes())
+    combined = b'\n;'.join([(client / 'local-similarity.js').read_bytes(), (client / 'collect.js').read_bytes(), hub])
+    collect_css = (client / 'collect.css').read_bytes()
     count = 0
     for src, dest in resources():
         # Android assets are generated locally and absent on a clean checkout.
         if check and dest.parent == android and not android.exists():
             continue
         count += 1
-        expected = hub if src == client / 'hub.js' else src.read_bytes()
+        expected = combined if src == client / 'hub.js' else src.read_bytes()
+        if src == client / 'links.js':
+            expected = expected.replace(b'// TRANSFERS_MODULE', (client / 'transfers.js').read_bytes())
         if src == client / 'studio.css':
             expected += b'\n' + (client / 'workbench.css').read_bytes()
+            expected += b'\n' + (client / 'transfers.css').read_bytes() + b'\n' + collect_css
+        if src == client / 'workbench.css':
+            expected += b'\n' + collect_css
+        if src == client / 'hub.js' and dest.parent in (desktop / 'mobile', here / 'windows' / 'lan'):
+            # Legacy LAN viewer has neither a private collection vault nor a studio sheet.
+            expected = hub
         if dest == desktop / 'hub.js':
             bridge = (desktop / 'harvest_bridge.js').read_bytes()
             assert b'function cinema(){' in expected

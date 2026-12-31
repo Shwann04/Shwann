@@ -101,7 +101,7 @@ public final class MainActivity extends Activity {
               Intent i=getIntent();
               if(START.equals(url)&&Intent.ACTION_SEND.equals(i.getAction())){
                  String text=i.getStringExtra(Intent.EXTRA_TEXT);
-                 if(text!=null)v.evaluateJavascript("document.getElementById('share').value="+JSONObject.quote(text.substring(0,Math.min(12000,text.length()))),null);
+                 if(text!=null)v.evaluateJavascript("(function(text){const s=document.getElementById('share');s.value=text;s.dispatchEvent(new Event('input',{bubbles:true}));})("+JSONObject.quote(text.substring(0,Math.min(12000,text.length())))+")",null);
                  i.removeExtra(Intent.EXTRA_TEXT);
               }
           }
@@ -169,7 +169,11 @@ public final class MainActivity extends Activity {
     public final class Save {
        OutputStream stream; Uri current; int written;
        @JavascriptInterface public synchronized void begin(String name,String type)throws IOException{
-           abort();if(!("application/json".equals(type)&&("Shwann-Backup.json".equals(name)||(name!=null&&name.matches("Shwann-[0-9]{13}\\.shwann\\.json"))))&&!type.matches("(image|audio|video)/[a-zA-Z0-9.+_-]+"))throw new IOException();
+           abort();
+           if(name==null||type==null)throw new IOException();
+           boolean attachment="application/octet-stream".equals(type)&&name.matches("Shwann-[0-9]{13}\\.bin");
+           boolean backup="application/json".equals(type)&&("Shwann-Backup.json".equals(name)||"Shwann-Collection.json".equals(name)||name.matches("Shwann-[0-9]{13}\\.shwann\\.json"));
+           if(!attachment&&!backup&&!type.matches("(image|audio|video)/[a-zA-Z0-9.+_-]+"))throw new IOException();
            ContentValues values=new ContentValues();
            values.put(MediaStore.MediaColumns.DISPLAY_NAME,safeName(name));
            values.put(MediaStore.MediaColumns.MIME_TYPE,type);values.put(MediaStore.MediaColumns.IS_PENDING,1);
@@ -194,20 +198,63 @@ public final class MainActivity extends Activity {
            try{if(current!=null)getContentResolver().delete(current,null,null);}catch(Exception ignored){}current=null;
        }
        private long lastStart=0;private int starts=0;
+       private final Set<Long> sessionDownloads=new LinkedHashSet<>();
        @JavascriptInterface public synchronized boolean download(String url,String name){
+           return !enqueueDownload(url,name).isEmpty();
+       }
+       @JavascriptInterface public synchronized String enqueueDownload(String url,String name){
              long now=android.os.SystemClock.elapsedRealtime();
              if(now-lastStart>=60000){lastStart=now;starts=0;}
-             if(++starts>40)return false;
+             if(++starts>40)return "";
            try{
-             Uri src=Uri.parse(url);if(!valid(src)||!mediaHost(src.getHost()))return false;
+             Uri src=Uri.parse(url);if(!valid(src)||!mediaHost(src.getHost()))return "";
              DownloadManager.Request req=new DownloadManager.Request(src);
              String label=System.currentTimeMillis()+"-"+safeName(name);
              req.addRequestHeader("User-Agent",UA);
              req.setTitle(label).setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
              req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,label);
              String h=src.getHost();req.addRequestHeader("Referer",h.contains("xhscdn")?"https://www.xiaohongshu.com/":h.contains("imgs")?"https://www.kuaishou.com/":"https://www.douyin.com/");
-             ((DownloadManager)getSystemService(DOWNLOAD_SERVICE)).enqueue(req);return true;
-           }catch(Exception err){return false;}
+             long id=((DownloadManager)getSystemService(DOWNLOAD_SERVICE)).enqueue(req);
+             if(id<0)return "";
+             sessionDownloads.add(id);
+             if(sessionDownloads.size()>160)sessionDownloads.remove(sessionDownloads.iterator().next());
+             return Long.toString(id);
+           }catch(Exception err){return "";}
+       }
+       // Expose progress only for files submitted by this instance, never system paths or URLs.
+       @JavascriptInterface public synchronized String downloadUpdates(){
+           if(sessionDownloads.isEmpty())return "{}";
+           long[] ids=new long[sessionDownloads.size()];int i=0;
+           for(Long id:sessionDownloads)ids[i++]=id;
+           DownloadManager dm=(DownloadManager)getSystemService(DOWNLOAD_SERVICE);
+           JSONObject updates=new JSONObject();
+           try(android.database.Cursor cur=dm.query(new DownloadManager.Query().setFilterById(ids))){
+               if(cur==null)return "{}";
+               int key=cur.getColumnIndexOrThrow(DownloadManager.COLUMN_ID);
+               int state=cur.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS);
+               int received=cur.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR);
+               int total=cur.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES);
+               while(cur.moveToNext()){
+                   long id=cur.getLong(key);
+                   if(!sessionDownloads.contains(id))continue;
+                   int status=cur.getInt(state);
+                   String value;
+                   if(status==DownloadManager.STATUS_SUCCESSFUL)value="saved";
+                   else if(status==DownloadManager.STATUS_FAILED)value="failed";
+                   else if(status==DownloadManager.STATUS_PAUSED)value="paused";
+                   else if(status==DownloadManager.STATUS_RUNNING&&cur.getLong(total)>0)
+                       value="running:"+Math.min(99,Math.round(100.0*cur.getLong(received)/cur.getLong(total)));
+                   else value="pending";
+                   updates.put(Long.toString(id),value);
+               }
+               for(long id:ids){
+                   String keyString=Long.toString(id);
+                   if(!updates.has(keyString))updates.put(keyString,"unknown");
+                   String value=updates.optString(keyString);
+                   if("saved".equals(value)||"failed".equals(value)||"unknown".equals(value))sessionDownloads.remove(id);
+               }
+               return updates.toString();
+           }catch(Exception err){return "{}";}
        }
     }
 }

@@ -429,7 +429,7 @@ const aiCenter=(()=>{
   render();$('aiResult')?.scrollIntoView({block:'nearest'})
  }
  // Do not display prompt text or source photos on the home screen.
- const homeProjects=()=>records.slice(0,6).map(r=>({kind:'ai',title:tab()[r.kind],
+ const homeProjects=(limit=6)=>records.slice(0,limit).map((r,i)=>({kind:'ai',title:tab()[r.kind],id:r.id||r.time+'-'+i,time:r.time,content:r.text,
   img:r.kind==='draw'?r.photo:'',source:new Date(r.time).toLocaleDateString(lang()?'en':'zh-CN'),run:()=>recall(r)}));
  return {entry,render,open,homeProjects,snapshot:()=>[...records],load,merge}
 })();

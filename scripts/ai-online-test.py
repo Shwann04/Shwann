@@ -24,7 +24,7 @@ def exercise(br,width,manual=False):
  def status(route):route.fulfill(json={'allowed':granted,'locked':True,'paused':False})
  p.route('**/api/access',status)
  p.route('**/api/invite',lambda r:r.fulfill(json={'ok':True}))
- p.route('https://api.github.com/**',lambda r:r.fulfill(json={'tag_name':'v2.4.6'}))
+ p.route('https://api.github.com/**',lambda r:r.fulfill(json={'tag_name':'v2.4.7'}))
  def fake(route):
   req=route.request
   uri=urlparse(req.url)

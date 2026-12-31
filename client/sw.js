@@ -1,4 +1,4 @@
-const releaseVersion='2.4.6';
+const releaseVersion='2.4.7';
 const cacheName='shwann-web-REVISION',files=/*LIST*/[];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName);await cache.addAll(files);await self.skipWaiting();

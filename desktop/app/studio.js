@@ -186,10 +186,10 @@ export function createStudio(host){
   function menu(){
     const group=(heading,keys)=>'<div class="group"><small>'+heading+'</small>'+keys.filter(visible).map(k=>
       '<button data-go="'+k+'" class="rail-link '+(k===page?'on':'')+'">'+icon(k)+labels[k]+(k==='jobs'?'<span id="job-count" hidden></span>':'')+'</button>').join('')+'</div>';
-    rail.innerHTML='<button class="logo" data-go="home"><img src="/mark.svg" alt=""><b>Shwann<small>小帅子　/　2.4.6</small></b></button>'+
+    rail.innerHTML='<button class="logo" data-go="home"><img src="/mark.svg" alt=""><b>Shwann<small>小帅子　/　2.4.7</small></b></button>'+
       '<div class="switchRooms">'+rooms.map(roomButton).join('')+'</div>'+
       group('工作区',['home',...(collection.ready?['harvest']:[]),'library','jobs','history'])+group('创作工具',['link','image','video','audio','collage','code'])+group('我的空间',['space','duo','couple'])+
-      '<div class="railfoot"><i></i> 本地工作区 <span>v2.4.6</span></div>';
+      '<div class="railfoot"><i></i> 本地工作区 <span>v2.4.7</span></div>';
     counter();
   }
   function counter(){
@@ -248,7 +248,10 @@ export function createStudio(host){
   });
   document.addEventListener('keydown',e=>{
     if(!user||$('app').hidden)return;
-    if(!e.defaultPrevented&&!e.isComposing&&!$('app').inert&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!view.open)search();}
+    if(!e.defaultPrevented&&!e.isComposing&&!$('app').inert&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
+      if(document.querySelector('dialog[open]:not(#finder)'))return;
+      e.preventDefault();if(!view.open)search();
+    }
     if(view.open&&playingId&&['ArrowLeft','ArrowRight'].includes(e.key)&&!e.target.closest('input,textarea,audio,video,select')){
       const list=filtered(),i=list.findIndex(x=>x.id===playingId);
       if(i>=0&&list.length>1)openAsset(list[(i+(e.key==='ArrowRight'?1:-1)+list.length)%list.length].id);
@@ -266,6 +269,13 @@ export function createStudio(host){
       const sections=rooms.filter(([,zh,en])=>match(q,zh,en));
       $('matches').innerHTML=sections.map(roomButton).join('')+(q?hits.map(a=>'<button data-asset="'+a.id+'">'+icon(a.kind)+esc(a.name)+'<small>素材</small></button>').join(''):'')+
         results.map(t=>'<div class="flex"><button data-go="'+t.kind+'" data-tool-id="'+t.id+'">'+icon(t.kind)+esc(t.title)+'<small>'+labels[t.kind]+'</small></button><button title="固定或取消固定" data-pin="'+t.id+'" class="flat '+(pinned.includes(t.id)?'fav':'')+'">'+icon('star')+'</button></div>').join('');
+      if(window.ShwannCollect?.open){
+        const collect=document.createElement('button');collect.type='button';collect.id='find-collection';
+        collect.innerHTML=icon('star')+'<span>搜索万物收藏</span>';
+        collect.onclick=()=>{finder.close();window.ShwannCollect.open(q.trim())};
+        const suggested=$('matches').firstElementChild;
+        if(q.trim()&&suggested)suggested.after(collect);else $('matches').append(collect);
+      }
       if(q.trim()){
         const more=document.createElement('button');more.type='button';more.dataset.room='find';
         more.innerHTML=icon('search')+'<span>查找书籍和作品</span>';
@@ -336,12 +346,12 @@ export function createStudio(host){
   async function refreshAssets(){assets=(await api('assets')).items;}
   function card(a){
     return '<article class="tile"><button class="tile-open" data-asset="'+a.id+'"><div class="tile-pic">'+preview(a)+'<span>'+icon(a.kind)+types[a.kind]+'</span></div><b>'+esc(a.name)+'</b><small>'+esc(a.album)+' · '+esc(a.created_at.slice(0,10))+'</small></button>'+
-     '<button title="收藏或取消收藏" class="tile-star '+(a.favorite?'fav':'')+'" data-star="'+a.id+'">'+icon('star')+'</button></article>';
+     '<button title="添加或移除星标" aria-label="添加或移除星标" aria-pressed="'+!!a.favorite+'" class="tile-star '+(a.favorite?'fav':'')+'" data-star="'+a.id+'">'+icon('star')+'</button></article>';
   }
   pane.addEventListener('click',safe(async e=>{
     const b=e.target.closest('[data-star]');if(!b)return;
     const a=assets.find(x=>x.id===Number(b.dataset.star));
-    b.disabled=true;try{await api('meta',{id:a.id,favorite:!a.favorite});a.favorite=!a.favorite;b.classList.toggle('fav',a.favorite);if(page==='library'&&filter==='fav')paintAssets();}finally{b.disabled=false;}
+    b.disabled=true;try{await api('meta',{id:a.id,favorite:!a.favorite});a.favorite=!a.favorite;b.classList.toggle('fav',a.favorite);b.setAttribute('aria-pressed',String(a.favorite));if(page==='library'&&filter==='fav')paintAssets();}finally{b.disabled=false;}
   }));
   function filtered(){
     const counts=new Map();
@@ -364,7 +374,7 @@ export function createStudio(host){
     const n=epoch;
     pane.innerHTML='<div class="rowhead firstrow"><h2>我的素材 <small id="num-assets"></small></h2><div class="flex">'+nav('space','相册管理')+'<button class="primary" id="ingest">'+icon('upload')+' 导入素材</button></div></div>'+
       '<div class="tools-v"><input class="vinput" id="asset-search" type="search" placeholder="搜索文件、相册、日期、标签或文字"><select class="vinput" id="order"><option value="new">最近加入</option><option value="early">最早加入</option><option value="name">按名称</option></select></div>'+
-      '<div class="tabs-v">'+Object.entries({all:'全部',...types,fav:'收藏',today:'往年今日',dupes:'重复检测'}).map(([k,v])=>'<button data-filter="'+k+'" class="'+(filter===k?'selected':'')+'">'+v+'</button>').join('')+'</div><div id="assets" class="grid-v"></div><button id="more-assets" hidden class="sub">加载更多</button>';
+      '<div class="tabs-v">'+Object.entries({all:'全部',...types,fav:'星标',today:'往年今日',dupes:'重复检测'}).map(([k,v])=>'<button data-filter="'+k+'" class="'+(filter===k?'selected':'')+'">'+v+'</button>').join('')+'</div><div id="assets" class="grid-v"></div><button id="more-assets" hidden class="sub">加载更多</button>';
     $('asset-search').value=query;$('order').value=order;
     $('asset-search').oninput=e=>{query=e.target.value;paintAssets();};
     $('order').onchange=e=>{order=e.target.value;paintAssets();};
@@ -415,6 +425,29 @@ export function createStudio(host){
       '<input class="vinput" id="tag-edit" maxlength="120" placeholder="标签，例如 旅行、海边"><textarea class="vinput" rows="2" maxlength="6000" id="note-edit" placeholder="备注或文字稿，保存后可搜索"></textarea>'+
       '<div class="flex"><button class="primary" id="save-meta">保存信息</button><a class="sub" download="'+esc(a.name)+'" href="'+fileUrl(id)+'">'+icon('download')+'下载</a><button class="sub" id="to-job">本机转换</button>'+(visible(a.kind)?'<button class="sub" id="to-edit">用工具打开</button>':'')+(a.kind!=='image'&&visible('audio')?'<button class="sub" id="to-voice">本地听写</button>':'')+'</div>');
     $('tag-edit').value=a.tags;$('note-edit').value=a.note;
+    if(window.ShwannCollect?.add){
+      const collect=document.createElement('button');
+      collect.id='collect-asset';collect.type='button';collect.className='sub';collect.textContent='加入万物收藏';
+      $('save-meta').after(collect);
+      collect.onclick=safe(async()=>{
+        if(collect.disabled)return;
+        const owner=user, tags=$('tag-edit').value.split(/[,，、;；\s]+/).filter(Boolean),note=$('note-edit').value;
+        collect.disabled=true;collect.textContent='正在收藏…';
+        try{
+          const response=await fetch(fileUrl(id));
+          if(!response.ok)throw Error('文件不可用');
+          if(Number(response.headers.get('content-length'))>80*1024*1024)throw Error('单条不超过 80MB');
+          const blob=await response.blob();
+          if(!blob.size||!blob.type.startsWith(a.kind+'/'))throw Error('文件不可用');
+          if(owner!==user||owner.id!==host.current().account?.user?.id)return;
+          const result=await window.ShwannCollect.add({kind:a.kind,blob,title:a.name,name:a.name,
+            source:a.album,note,tags});
+          if(collect.isConnected)collect.textContent=result?.restored?'已从回收站恢复':result?.duplicate?'已在万物收藏':'已加入万物收藏';
+        }catch(error){
+          collect.textContent='加入万物收藏';throw error;
+        }finally{collect.disabled=false}
+      });
+    }
     if(a.kind==='video'||a.kind==='audio'){
       $('note-edit').rows=3;
       $('note-edit').placeholder='备注、听写文字或时间点，例如 [00:08.500] 出发';

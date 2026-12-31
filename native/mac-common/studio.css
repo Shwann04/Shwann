@@ -485,3 +485,236 @@ html.wb.dark,.wb body.night{--wb-ink:#fafaff;--wb-sub:#b9bfdf;--wb-muted:#dadff5
  .wb #start #links .wbBox #parse{padding-inline:10px;min-width:0}
  .wb #start #links.hasText .wbBox #parse{min-width:84px}
 }
+/* 2.4.7 – keep the main tasks within thumb reach without reducing tap targets. */
+.wb #wbHome .wbTemplates{margin:30px 0 15px}
+.wbTool.wb-collect svg{background:#eae5ff;color:#6840da}
+.wbTool.wb-folder svg{background:#e3efff;color:#226fe9}
+.wbTool.wb-create svg{background:#f5e7ff;color:#9b44d4}
+.wb #wbHome .wbTile .wbPin{width:44px;height:44px}
+.wb #wbHome .wbMeta small{overflow-wrap:anywhere}
+.wb #wbHome .wbList .wbMeta{min-width:0;flex:1}
+.wb #wbHome .wbList .wbTile button.wbProject{padding-right:48px}
+.wb #actions #transferTasks{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;flex:none}
+.wb #transferTasks span:not([hidden]){display:grid;place-items:center;position:absolute;top:-2px;right:-2px;border-radius:12px;min-width:18px;height:18px;color:#fff;background:#6245ce;font:600 11px/1 system-ui}
+.wb #transferTasks.attention span:not([hidden]){background:#b84220}
+.wb #start #links #wbSaveText:not([hidden]){display:inline-flex;align-items:center;margin-top:6px;padding:6px 14px;border:1px solid #ffffff9c;color:#fff;background:#33298455;min-height:44px;font-size:14px;box-shadow:none}
+.wb #wbQuick .wbTool span{line-height:1.35}
+@media(max-width:1120px){.wb #wbQuick .wb-cut{display:none}}
+@media(max-width:760px){
+ .wb #wbQuick .wb-pic{display:none}
+ .wb #start .wbHero .wbContent,.wb #new-panel .wbHero .wbContent{padding-block:18px 12px}
+ .wb #start>.wbHero,.wb #new-panel .wbHero{min-height:182px}
+ .wb #start .wbContent #heroCaption{margin:5px 0 17px;font-size:12px}
+ .wb #start #links #share::placeholder{font-size:13px}
+ .wb #wbHome .wbHeading{gap:5px 8px;margin-bottom:10px}
+ .wb #wbHome .wbHeading button,.wb #start #links .wbBox button,.wb #start #links .wbBox #parse,.wb #new-panel #hero-form button{min-height:44px;min-width:44px}
+ .wb #wbHome .wbModes button{width:44px}
+ .wb #wbHome .wbModes .wb-sort{margin-right:0}
+ .wb #wbHome .wbModes{gap:1px}
+ .wb #start #links .wbBox #paste{padding-inline:3px}
+ .wb body>header #actions{gap:3px}
+ .wb body>header #actions :is(#findTools,#language){width:44px;height:44px;min-width:44px}
+ .wb body>header #actions #transferTasks{border-radius:50%}
+ .wb #wbQuick{margin:18px -4px 19px}
+ .wb #wbQuick .wbTool{font-size:clamp(12px,3.16vw,14px);line-height:1.35}
+ .wb #wbHome .wbTemplates{margin-top:24px;font-size:18px}
+ .wb .wbGrid{gap:18px 12px}
+ .wb .wbList{gap:0}
+ .wb .wbMeta small{font-size:12px}
+}
+@media(max-width:374px){
+ .wb body>header #logo b{font-size:18px}
+ .wb #start #links .wbBox #parse{padding-inline:8px}
+ .wb #start #links #share::placeholder{font-size:12px}
+ .wb #start #links.hasText .wbBox #parse{min-width:58px}
+ .wb #wbQuick .wbTool svg{width:40px;height:40px}
+}
+@media(max-width:373px){
+ .wb:lang(en) #wbHome .wbHeading h2{font-size:16px}
+ .wb:lang(en) #wbHome .wbHeading .wbModes{gap:0}
+ .wb body>header #logo b{display:none}
+ .wb body>header #logo{min-width:40px;min-height:44px;justify-content:flex-start}
+ .wb body>header #actions #install{max-width:92px;font-size:12px;white-space:normal}
+}
+@media(min-width:374px) and (max-width:425px){
+ .wb body>header #logo b{font-size:19px}
+ .wb body>header #actions #theme{display:none}
+}
+
+/* Result gallery and session downloads. Reuse the workbench palette on all clients. */
+#results .sxTools,.sxLine,.sxViewNav,.sxActions,.sxTask{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#results .sxTools{color:var(--text);font-size:14px;margin:4px 0}
+#results .sxTools .sxQuiet,.sxPanel .sxQuiet,.sxViewer .sxQuiet{min-width:44px;min-height:44px;background:none;padding:6px;color:var(--wb-ac,var(--brand))}
+#results .sxGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(145px,100%),1fr));gap:10px;margin:0 0 12px}
+#results .sxTile{position:relative;min-width:0;isolation:isolate}
+#results .sxThumb{display:grid;place-items:center;border-radius:14px;width:100%;min-height:0;aspect-ratio:1;overflow:hidden;text-align:center;overflow-wrap:anywhere;background:var(--tint)}
+#results .sxThumb img{height:100%;width:100%;object-fit:cover;max-height:none}
+#results .sxSelected .sxThumb:after{position:absolute;content:'';inset:0;border-radius:inherit;box-shadow:inset 0 0 0 3px #6e54f3,inset 0 0 0 5px #f7f6ff;pointer-events:none}
+#results .sxTile .sxDownload,#results .sxTick{display:grid;place-items:center;position:absolute;background:transparent;border:0;box-shadow:none;padding:0;width:44px;height:44px;min-height:44px;margin:0;cursor:pointer}
+#results .sxTile .sxDownload{right:0;bottom:0;clip-path:polygon(34% 0,100% 0,100% 100%,0 100%,0 34%)}
+#results .sxTile .sxDownload svg{position:static;width:29px;height:29px;border-radius:9px;background:#1b153bbf;color:white;stroke:currentColor;fill:none;padding:5px}
+#results .sxTick{right:0;top:0;clip-path:polygon(0 0,100% 0,100% 100%,34% 100%,0 66%)}
+#results .sxTick input{appearance:none;display:grid;place-items:center;padding:0;margin:0;width:23px;height:23px;border-radius:50%;border:2px solid white;background:#14153b66;box-shadow:0 1px 6px #100a374a;cursor:pointer}
+#results .sxTick input:checked{background:#6144dd}
+#results .sxTick input:checked:after{content:'';width:10px;height:5px;border:solid white;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+#results .sxBatch,#sxActivity{min-height:46px;width:100%;margin:0 0 10px}
+#sxActivity{margin:14px 0 0;color:var(--wb-ac,var(--brand));background:var(--wb-soft,var(--tint))}
+#results .sxBatch,.sxPanel .primary,.sxViewer .primary{color:white;background:var(--wb-action,var(--cta))}
+#start #results article .row :is(button,a){min-height:44px;flex:1 1 76px;text-align:center}
+#results article.card{overflow-wrap:anywhere}
+#results .sxCaption{display:block;white-space:pre-line}
+#results .sxBrief{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#results .sxExpand{background:none;color:var(--wb-ac,var(--brand));padding-inline:0;min-height:44px}
+.sxViewer,.sxPanel{color:var(--wb-ink,var(--ink));background:var(--wb-paper,var(--paper));width:min(94vw,540px);max-height:90vh;max-height:90dvh;overscroll-behavior:contain}
+.sxViewer button,.sxPanel button{min-height:44px;min-width:44px;color:var(--wb-ac,var(--brand));background:var(--wb-soft,var(--tint))}
+.sxLine h2{margin:0}
+.sxLine :last-child{flex-shrink:0}
+.sxPanel .sxLine{position:sticky;top:-18px;padding-block:6px;background:var(--wb-paper,var(--paper));z-index:1}
+.sxOverview{font-size:14px;margin:3px 0 10px;color:var(--wb-sub,var(--text))}
+.sxActions{flex-wrap:wrap}
+.sxActions button{flex:1 1 auto}
+.sxTask{border-top:1px solid var(--line);padding:14px 0;min-width:0}
+.sxTask>div{min-width:0}
+.sxTask b{font-size:14px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sxTask small{display:block;color:var(--wb-sub,var(--text));font-size:13px;margin-top:3px}
+.sxTask .sxError{color:#ab3a24}
+.dark .sxTask .sxError{color:#ffb196}
+.sxTask>button{flex-shrink:0}
+.sxPanel .sxTask .sxLink{background:none;color:var(--wb-ac,var(--brand));font-size:13px;padding:4px 0;min-height:44px}
+.sxPanel>p{font-size:13px}
+.sxViewer{width:min(96vw,980px);max-height:96vh;max-height:96dvh;overflow-x:hidden;padding:12px 16px 16px}
+.sxViewer .sxLine b{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sxViewer .sxStage{position:relative;height:min(62vh,720px);height:max(96px,min(64dvh,calc(96dvh - 210px - env(safe-area-inset-bottom))));overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;background:#121222;color:white;border-radius:14px}
+.sxViewer .sxStage img{display:block;position:absolute;inset:0;width:100%;height:100%;max-height:none;border-radius:0;object-fit:contain;pointer-events:none;transform-origin:center}
+.sxViewer .sxPanning{cursor:grab}
+.sxViewer .sxPanning:active{cursor:grabbing}
+.sxViewNav{justify-content:center;gap:10px;margin-block:10px}
+.sxViewNav span{font-size:14px;font-variant-numeric:tabular-nums;text-align:center;min-width:56px}
+.sxViewNav button{padding:4px 10px}
+.sxViewNav button:first-child,.sxViewNav button:nth-child(3){font-size:24px;line-height:1}
+@media(max-width:620px){
+ #results article.card{padding:13px}
+ #results .sxGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #results .sxThumb{aspect-ratio:.9}
+ .sxViewer,.sxPanel{width:100%;max-width:100%;margin:auto 0 0;border:0;border-radius:23px 23px 0 0;padding:12px 14px calc(16px + env(safe-area-inset-bottom))}
+ .sxPanel .sxLine{top:-12px}
+ .sxActions button{padding-inline:9px}
+}
+@media(max-width:325px){#results .sxGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.sxViewer *,.sxPanel *,#results .sxGrid *{transition:none}}
+
+/* Local collections. Keep drawer rules isolated from host modal and tool styles. */
+body:has(#swCollect[open]){overflow:hidden}
+#swCollect{
+ --scText:var(--wb-ink,#202144);--scSub:var(--wb-sub,#606782);
+ --scPaper:var(--wb-paper,#fff);--scLine:var(--wb-line,#e4e6f5);
+ --scAccent:var(--wb-ac,#5b43db);--scTint:var(--wb-soft,#ebe8ff);
+ --scBG:var(--wb-back,#f6f7ff);--scAlert:#ad3a40;
+ position:fixed;inset:0;box-sizing:border-box;margin:auto;padding:0;
+ max-width:none;max-height:none;width:min(910px,94vw);height:min(810px,90vh);height:min(810px,90dvh);
+ border:1px solid var(--scLine);border-radius:24px;color:var(--scText);background:var(--scPaper);
+ box-shadow:0 24px 90px #10144a29;overflow:hidden;overscroll-behavior:contain;
+ font:15px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:0;text-align:left;
+}
+#swCollect[open],#swCollect .scBody{display:flex;flex-direction:column}
+#swCollect .scBody{flex:1;min-height:0;padding:14px 22px 0}
+#swCollect::backdrop{background:#13143577}
+html.dark #swCollect,body.night #swCollect{--scAlert:#ff9b9f}
+#swCollect *{box-sizing:border-box;min-width:0}
+#swCollect [hidden]{display:none!important}
+#swCollect svg{display:block;flex:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+#swCollect :is(button,a,input,select,textarea){appearance:auto;position:static;width:auto;height:auto;max-width:100%;margin:0;padding:0;line-height:1.45;box-shadow:none;text-transform:none;letter-spacing:0;font-family:inherit;border:0;border-radius:12px;background:transparent;color:inherit}
+#swCollect :is(button,a){min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;color:var(--scAccent);font-size:14px;font-weight:600;cursor:pointer;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation}
+#swCollect :is(button,a):disabled{opacity:.48;cursor:default}
+#swCollect :is(button,a):focus-visible,#swCollect :is(input,select,textarea):focus-visible{outline:2px solid var(--scAccent);outline-offset:-2px}
+#swCollect .scBar,#swCollect .scBatch,#swCollect .scFilters,#swCollect .scTabs,#swCollect .scSearch,#swCollect .scAttachment,#swCollect .scTags{display:flex;align-items:center;gap:8px;flex:none}
+#swCollect .scBar{min-height:46px;gap:10px}
+#swCollect .scBar h2{margin:0 auto 0 0;flex:1;font-size:20px;line-height:1.25;font-weight:725;color:var(--scText);overflow-wrap:anywhere}
+#swCollect .scBar .scIcon:first-child{margin-left:-7px}
+#swCollect button.scIcon{min-width:44px;height:44px;flex:none;display:grid;place-items:center;padding:5px;color:var(--scSub)}
+#swCollect button.scIcon svg[viewBox]{width:23px;height:23px}
+#swCollect button.scPrimary{background:var(--wb-action,linear-gradient(112deg,#704ce4,#4356df));color:#fff}
+#swCollect button.scSoft{background:var(--scTint);color:var(--scAccent)}
+#swCollect button.scDanger{color:var(--scAlert)}
+#swCollect button.scText{padding:6px;min-width:44px}
+#swCollect .scSearch{background:var(--scBG);border-radius:14px;padding:0 4px 0 14px;color:var(--scSub);margin:13px 0 10px;box-shadow:inset 0 0 0 1px var(--scLine)}
+#swCollect .scSearch:focus-within{box-shadow:inset 0 0 0 1.5px var(--scAccent)}
+#swCollect .scSearch input{flex:1;outline:none;min-height:48px;font-size:16px;color:var(--scText);appearance:none}
+#swCollect input[type=search]::-webkit-search-cancel-button{display:none}
+#swCollect .scTabs{gap:16px;margin-bottom:7px;border-bottom:1px solid var(--scLine)}
+#swCollect .scTabs button{padding:0 4px;min-height:44px;border-radius:0;border-bottom:2px solid transparent;color:var(--scSub)}
+#swCollect .scTabs [aria-pressed=true]{border-color:var(--scAccent);color:var(--scAccent)}
+#swCollect .scFilters{flex-wrap:nowrap;gap:8px}
+#swCollect .scFilters select{padding:5px 7px;min-height:44px;font-size:14px;font-weight:500;color:var(--scText);max-width:34%;text-overflow:ellipsis;flex:1 1 0;border:1px solid var(--scLine);background-color:var(--scPaper)}
+#swCollect .scBar.scCount{justify-content:space-between;font-size:13px;color:var(--scSub);min-height:42px}
+#swCollect .scRows,#swCollect .scInner{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-block:12px;padding-bottom:18px}
+#swCollect .scGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;align-items:start}
+#swCollect button.scItem{width:100%;padding:13px 8px;justify-content:flex-start;gap:12px;color:var(--scText);text-align:left;border-radius:0;border-top:1px solid var(--scLine);background:none;transition:background .14s}
+#swCollect button.scItem[aria-pressed=true]{background:var(--scBG)}
+#swCollect button.scItem>svg{width:18px;height:18px;color:var(--scSub)}
+#swCollect .scCopy{display:flex;flex-direction:column;flex:1;gap:3px}
+#swCollect .scCopy b,#swCollect .scCopy small{font-size:15px;line-height:1.45;color:var(--scText);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-weight:650}
+#swCollect .scCopy small{font-size:12px;color:var(--scSub);font-weight:400}
+#swCollect .scThumb{display:grid;place-items:center;flex:none;width:68px;height:68px;overflow:hidden;border-radius:14px;color:var(--scAccent);background:var(--scTint)}
+#swCollect .scThumb[data-kind=link]{background:#507ced20;color:var(--scAccent)}
+#swCollect .scThumb[data-kind=note]{background:#ed875620}
+#swCollect .scThumb svg{width:25px;height:25px;stroke-width:1.65}
+#swCollect .scThumb img{display:block;max-height:none;width:100%;height:100%;border:0;border-radius:0;object-fit:cover}
+#swCollect .scMark{height:24px;width:24px;flex:none;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--scSub)}
+#swCollect [aria-pressed=true] .scMark{color:#fff;background:#5b43db;border-color:#5b43db}
+#swCollect .scMark svg{width:16px;height:16px;stroke-width:2.5}
+#swCollect .scMore,#swCollect .scEmpty{grid-column:1/-1}
+#swCollect .scEmpty{padding:34px 12px 18px;display:flex;flex-direction:column;gap:11px;align-items:center;text-align:center;font-size:14px;color:var(--scSub)}
+#swCollect .scEmpty strong{font-size:17px;color:var(--scText)}
+#swCollect .scEmpty svg{color:var(--scAccent)}
+#swCollect .scEmpty>svg{width:36px;height:36px}
+#swCollect .scBatch{flex-wrap:wrap;justify-content:flex-end;padding:11px 0;border-top:1px solid var(--scLine)}
+#swCollect .scBatch button{min-height:46px}
+#swCollect .scInner{width:min(100%,680px);margin:0 auto;padding-top:12px;overflow-wrap:anywhere}
+#swCollect .scInner h3{font-size:18px;line-height:1.48;letter-spacing:0;margin:15px 0 5px;color:var(--scText);overflow-wrap:anywhere}
+#swCollect .scInner h3:first-child{margin-top:0}
+#swCollect .scInner>button{margin:6px 6px 6px 0}
+#swCollect .scInner .scLabel{display:block;margin:0 0 14px;color:var(--scText);font-size:14px}
+#swCollect .scLabel input,#swCollect .scLabel textarea{margin-top:5px;display:block;padding:10px 12px;min-height:47px;background:var(--scBG);border:1px solid var(--scLine);color:var(--scText);width:100%;font:inherit;font-size:16px}
+#swCollect .scLabel textarea{min-height:118px;resize:vertical}
+#swCollect .scRef,#swCollect .scInfo,#swCollect .scAttachment small{font-size:13px;color:var(--scSub);line-height:1.6;overflow-wrap:anywhere;display:block}
+#swCollect .scRef{margin:2px 0 8px}
+#swCollect .scInfo{margin:11px 0}
+#swCollect .scTags,#swCollect .scAttachment{flex-wrap:wrap;margin:10px 0}
+#swCollect .scTags button{padding:5px 10px}
+#swCollect .scNote{font-size:15px;color:var(--scText);line-height:1.74;white-space:pre-wrap;margin:12px 0;overflow-wrap:anywhere}
+#swCollect .scLink{display:flex;justify-content:flex-start;gap:10px;text-align:left;font-weight:500;margin:12px 0;background:var(--scBG);padding:12px;overflow-wrap:anywhere}
+#swCollect .scFeature:not(:empty){margin:14px 0}
+#swCollect .scFeature :is(video,audio,img),#swCollect .scFeature .scThumb img{display:block;width:100%;height:auto;object-fit:contain;max-height:42vh;max-height:42dvh;border-radius:13px}
+#swCollect .scFeature .scThumb{width:100%;height:auto}
+#swCollect .scMsg{flex:none;margin:4px 14px 10px;padding:9px 13px;color:var(--scAccent);background:var(--scTint);font-size:14px;border-radius:12px;overflow-wrap:anywhere}
+#swCollect .scMsg.scWarning{color:var(--scAlert);background:var(--scBG)}
+@media(hover:hover){#swCollect :is(button.scItem,button.scIcon):hover{background:var(--scBG)}}
+@media(max-width:720px){
+ #swCollect{width:100%;height:100vh;height:100dvh;inset:0;margin:0;max-width:100%;max-height:100%;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);border:0;border-radius:0}
+ #swCollect .scBody{padding:8px 16px 0}
+ #swCollect .scGrid{grid-template-columns:minmax(0,1fr)}
+ #swCollect .scBar{gap:5px}
+ #swCollect .scBar h2{font-size:18px}
+ #swCollect .scSearch{margin:10px 0 4px}
+ #swCollect .scTabs{justify-content:space-between;gap:4px}
+ #swCollect .scFilters{gap:6px}
+ #swCollect .scFilters select{font-size:13px;padding:4px 3px}
+ #swCollect button.scItem{padding:12px 1px;gap:10px}
+ #swCollect .scThumb{width:62px;height:62px;border-radius:12px}
+ #swCollect .scBatch{gap:6px;justify-content:space-between}
+ #swCollect .scBatch button{flex:1 1 auto;padding:5px 9px;min-width:44px;font-size:14px}
+}
+@media(max-width:360px){
+ #swCollect .scBody{padding:6px 10px 0}
+ #swCollect .scBatch button{font-size:13px;padding:4px 6px}
+ #swCollect .scSearch input{font-size:16px}
+ #swCollect .scTabs button{font-size:13px}
+}
+@media(max-height:500px){
+ #swCollect .scBody{overflow:auto;min-height:0}
+ #swCollect .scRows,#swCollect .scInner{flex:none;overflow:visible}
+ #swCollect .scSearch{margin:5px 0}
+ #swCollect .scMsg{font-size:13px;max-height:76px;overflow:auto}
+}
+@media(prefers-reduced-motion:reduce){#swCollect *{transition:none!important;animation:none!important}}

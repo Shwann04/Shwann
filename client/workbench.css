@@ -141,3 +141,58 @@ html.wb.dark,.wb body.night{--wb-ink:#fafaff;--wb-sub:#b9bfdf;--wb-muted:#dadff5
  .wb #start #links .wbBox #parse{padding-inline:10px;min-width:0}
  .wb #start #links.hasText .wbBox #parse{min-width:84px}
 }
+/* 2.4.7 – keep the main tasks within thumb reach without reducing tap targets. */
+.wb #wbHome .wbTemplates{margin:30px 0 15px}
+.wbTool.wb-collect svg{background:#eae5ff;color:#6840da}
+.wbTool.wb-folder svg{background:#e3efff;color:#226fe9}
+.wbTool.wb-create svg{background:#f5e7ff;color:#9b44d4}
+.wb #wbHome .wbTile .wbPin{width:44px;height:44px}
+.wb #wbHome .wbMeta small{overflow-wrap:anywhere}
+.wb #wbHome .wbList .wbMeta{min-width:0;flex:1}
+.wb #wbHome .wbList .wbTile button.wbProject{padding-right:48px}
+.wb #actions #transferTasks{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;flex:none}
+.wb #transferTasks span:not([hidden]){display:grid;place-items:center;position:absolute;top:-2px;right:-2px;border-radius:12px;min-width:18px;height:18px;color:#fff;background:#6245ce;font:600 11px/1 system-ui}
+.wb #transferTasks.attention span:not([hidden]){background:#b84220}
+.wb #start #links #wbSaveText:not([hidden]){display:inline-flex;align-items:center;margin-top:6px;padding:6px 14px;border:1px solid #ffffff9c;color:#fff;background:#33298455;min-height:44px;font-size:14px;box-shadow:none}
+.wb #wbQuick .wbTool span{line-height:1.35}
+@media(max-width:1120px){.wb #wbQuick .wb-cut{display:none}}
+@media(max-width:760px){
+ .wb #wbQuick .wb-pic{display:none}
+ .wb #start .wbHero .wbContent,.wb #new-panel .wbHero .wbContent{padding-block:18px 12px}
+ .wb #start>.wbHero,.wb #new-panel .wbHero{min-height:182px}
+ .wb #start .wbContent #heroCaption{margin:5px 0 17px;font-size:12px}
+ .wb #start #links #share::placeholder{font-size:13px}
+ .wb #wbHome .wbHeading{gap:5px 8px;margin-bottom:10px}
+ .wb #wbHome .wbHeading button,.wb #start #links .wbBox button,.wb #start #links .wbBox #parse,.wb #new-panel #hero-form button{min-height:44px;min-width:44px}
+ .wb #wbHome .wbModes button{width:44px}
+ .wb #wbHome .wbModes .wb-sort{margin-right:0}
+ .wb #wbHome .wbModes{gap:1px}
+ .wb #start #links .wbBox #paste{padding-inline:3px}
+ .wb body>header #actions{gap:3px}
+ .wb body>header #actions :is(#findTools,#language){width:44px;height:44px;min-width:44px}
+ .wb body>header #actions #transferTasks{border-radius:50%}
+ .wb #wbQuick{margin:18px -4px 19px}
+ .wb #wbQuick .wbTool{font-size:clamp(12px,3.16vw,14px);line-height:1.35}
+ .wb #wbHome .wbTemplates{margin-top:24px;font-size:18px}
+ .wb .wbGrid{gap:18px 12px}
+ .wb .wbList{gap:0}
+ .wb .wbMeta small{font-size:12px}
+}
+@media(max-width:374px){
+ .wb body>header #logo b{font-size:18px}
+ .wb #start #links .wbBox #parse{padding-inline:8px}
+ .wb #start #links #share::placeholder{font-size:12px}
+ .wb #start #links.hasText .wbBox #parse{min-width:58px}
+ .wb #wbQuick .wbTool svg{width:40px;height:40px}
+}
+@media(max-width:373px){
+ .wb:lang(en) #wbHome .wbHeading h2{font-size:16px}
+ .wb:lang(en) #wbHome .wbHeading .wbModes{gap:0}
+ .wb body>header #logo b{display:none}
+ .wb body>header #logo{min-width:40px;min-height:44px;justify-content:flex-start}
+ .wb body>header #actions #install{max-width:92px;font-size:12px;white-space:normal}
+}
+@media(min-width:374px) and (max-width:425px){
+ .wb body>header #logo b{font-size:19px}
+ .wb body>header #actions #theme{display:none}
+}

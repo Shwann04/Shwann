@@ -49,6 +49,7 @@ const Pocket=(()=>{
    try{await unseal(key,old.proof,keyname)}catch{throw Error('login')}
   }
   user=await read('people',keyname);session=key;
+  window.dispatchEvent(new Event('shwann:account'));
   await log(create?'signup':'signin');
  }
  async function get(k,empty){
@@ -101,7 +102,7 @@ const Pocket=(()=>{
   const f=arg.blob;
   if(f.size>limit)throw Error('size');
   const n=method==='add'?Date.now()*1024+(random(2)[0]*4):arg.id;
-  const meta=await seal(key,enc.encode(JSON.stringify({name:arg.name,fav:arg.fav,type:f.type,size:f.size})),id+'|meta|'+n);
+  const meta=await seal(key,enc.encode(JSON.stringify({name:arg.name,fav:arg.fav,type:f.type,size:f.size,savedAt:arg.savedAt})),id+'|meta|'+n);
   if(method==='put'){alive(u);await write('items',[id,n],{id:n,meta});return n}
   const body=await seal(key,await f.arrayBuffer(),id+'|body|'+n);
   const d=await dbOpen();alive(u);
@@ -121,5 +122,5 @@ const Pocket=(()=>{
   if(!user?.owner)throw Error('login');
   return {count:await tx('people',s=>s.count()),rows:(await tx('events',s=>s.getAll())).reverse()};
  }
- return {login,get,put,files,blob,admin,log,get user(){return user},async logout(){await log('logout');user=null;session=null}};
+ return {login,get,put,files,blob,admin,log,get user(){return user},async logout(){await log('logout');user=null;session=null;window.dispatchEvent(new Event('shwann:account'))}};
 })();

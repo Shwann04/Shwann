@@ -80,9 +80,30 @@ async function db(method,...args){
  return result;
 }
 async function browserDB(method,...args){
- const d=await database();try{return await new Promise((resolve,reject)=>{const tx=d.transaction('files',method==='getAll'?'readonly':'readwrite'),r=tx.objectStore('files')[method](...args);tx.oncomplete=()=>resolve(r.result);tx.onabort=tx.onerror=reject})}finally{d.close()}
+ const d=await database();
+ const run=params=>new Promise((resolve,reject)=>{
+  const tx=d.transaction('files',method==='getAll'?'readonly':'readwrite');
+  const request=tx.objectStore('files')[method](...params);
+  tx.oncomplete=()=>resolve(request.result);tx.onabort=()=>reject(tx.error||Error('storage'))
+ });
+ try{
+  try{
+   const rows=await run(args);
+   if(method==='getAll')for(const row of rows){
+    if(row.buffer247 instanceof ArrayBuffer){
+     row.blob=new Blob([row.buffer247],{type:row.type});delete row.buffer247
+    }
+   }
+   return rows
+  }catch(e){
+   const row=args[0];
+   if(!['add','put'].includes(method)||!(row?.blob instanceof Blob)||!['UnknownError','DataCloneError','NotSupportedError'].includes(e.name))throw e;
+   const {blob,...rest}=row;
+   return await run([{...rest,type:blob.type,buffer247:await blob.arrayBuffer()}])
+  }
+ }finally{d.close()}
 }
-async function storeFile(file,name){if(file.size>80*1024**2)throw Error();return db('add',{name,blob:file,fav:false})}
+async function storeFile(file,name){if(file.size>80*1024**2)throw Error();return db('add',{name,blob:file,fav:false,savedAt:Date.now()})}
 $('add').onclick=$('add2').onclick=()=>$('files').click();
 const libraryText=(zh,eng)=>en?eng:zh;
 let importing=false;
@@ -178,6 +199,10 @@ async function openFile(item){
   }finally{edit.disabled=false}
  });
  const actions=node('div',null,box);actions.className='mediaActions';
+ if(window.ShwannCollect){
+  const keep=node('button',libraryText('加入万物收藏','Add to collection'),actions);
+  keep.type='button';keep.onclick=()=>{if(owner===Pocket.user)window.ShwannCollect.edit({kind:type,title:item.name,name:item.name,blob,source:libraryText('素材库','Media library')})}
+ }
  button(item.fav?'unfav':'favorite',async()=>{
   await db('put',{...item,fav:!item.fav});
   $('detail').close();if(tab==='library')render();else if(window.shwannDesk.current==='album')window.shwannDesk.route('album')

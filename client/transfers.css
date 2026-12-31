@@ -1,0 +1,61 @@
+/* Result gallery and session downloads. Reuse the workbench palette on all clients. */
+#results .sxTools,.sxLine,.sxViewNav,.sxActions,.sxTask{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#results .sxTools{color:var(--text);font-size:14px;margin:4px 0}
+#results .sxTools .sxQuiet,.sxPanel .sxQuiet,.sxViewer .sxQuiet{min-width:44px;min-height:44px;background:none;padding:6px;color:var(--wb-ac,var(--brand))}
+#results .sxGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(145px,100%),1fr));gap:10px;margin:0 0 12px}
+#results .sxTile{position:relative;min-width:0;isolation:isolate}
+#results .sxThumb{display:grid;place-items:center;border-radius:14px;width:100%;min-height:0;aspect-ratio:1;overflow:hidden;text-align:center;overflow-wrap:anywhere;background:var(--tint)}
+#results .sxThumb img{height:100%;width:100%;object-fit:cover;max-height:none}
+#results .sxSelected .sxThumb:after{position:absolute;content:'';inset:0;border-radius:inherit;box-shadow:inset 0 0 0 3px #6e54f3,inset 0 0 0 5px #f7f6ff;pointer-events:none}
+#results .sxTile .sxDownload,#results .sxTick{display:grid;place-items:center;position:absolute;background:transparent;border:0;box-shadow:none;padding:0;width:44px;height:44px;min-height:44px;margin:0;cursor:pointer}
+#results .sxTile .sxDownload{right:0;bottom:0;clip-path:polygon(34% 0,100% 0,100% 100%,0 100%,0 34%)}
+#results .sxTile .sxDownload svg{position:static;width:29px;height:29px;border-radius:9px;background:#1b153bbf;color:white;stroke:currentColor;fill:none;padding:5px}
+#results .sxTick{right:0;top:0;clip-path:polygon(0 0,100% 0,100% 100%,34% 100%,0 66%)}
+#results .sxTick input{appearance:none;display:grid;place-items:center;padding:0;margin:0;width:23px;height:23px;border-radius:50%;border:2px solid white;background:#14153b66;box-shadow:0 1px 6px #100a374a;cursor:pointer}
+#results .sxTick input:checked{background:#6144dd}
+#results .sxTick input:checked:after{content:'';width:10px;height:5px;border:solid white;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+#results .sxBatch,#sxActivity{min-height:46px;width:100%;margin:0 0 10px}
+#sxActivity{margin:14px 0 0;color:var(--wb-ac,var(--brand));background:var(--wb-soft,var(--tint))}
+#results .sxBatch,.sxPanel .primary,.sxViewer .primary{color:white;background:var(--wb-action,var(--cta))}
+#start #results article .row :is(button,a){min-height:44px;flex:1 1 76px;text-align:center}
+#results article.card{overflow-wrap:anywhere}
+#results .sxCaption{display:block;white-space:pre-line}
+#results .sxBrief{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#results .sxExpand{background:none;color:var(--wb-ac,var(--brand));padding-inline:0;min-height:44px}
+.sxViewer,.sxPanel{color:var(--wb-ink,var(--ink));background:var(--wb-paper,var(--paper));width:min(94vw,540px);max-height:90vh;max-height:90dvh;overscroll-behavior:contain}
+.sxViewer button,.sxPanel button{min-height:44px;min-width:44px;color:var(--wb-ac,var(--brand));background:var(--wb-soft,var(--tint))}
+.sxLine h2{margin:0}
+.sxLine :last-child{flex-shrink:0}
+.sxPanel .sxLine{position:sticky;top:-18px;padding-block:6px;background:var(--wb-paper,var(--paper));z-index:1}
+.sxOverview{font-size:14px;margin:3px 0 10px;color:var(--wb-sub,var(--text))}
+.sxActions{flex-wrap:wrap}
+.sxActions button{flex:1 1 auto}
+.sxTask{border-top:1px solid var(--line);padding:14px 0;min-width:0}
+.sxTask>div{min-width:0}
+.sxTask b{font-size:14px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sxTask small{display:block;color:var(--wb-sub,var(--text));font-size:13px;margin-top:3px}
+.sxTask .sxError{color:#ab3a24}
+.dark .sxTask .sxError{color:#ffb196}
+.sxTask>button{flex-shrink:0}
+.sxPanel .sxTask .sxLink{background:none;color:var(--wb-ac,var(--brand));font-size:13px;padding:4px 0;min-height:44px}
+.sxPanel>p{font-size:13px}
+.sxViewer{width:min(96vw,980px);max-height:96vh;max-height:96dvh;overflow-x:hidden;padding:12px 16px 16px}
+.sxViewer .sxLine b{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sxViewer .sxStage{position:relative;height:min(62vh,720px);height:max(96px,min(64dvh,calc(96dvh - 210px - env(safe-area-inset-bottom))));overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;background:#121222;color:white;border-radius:14px}
+.sxViewer .sxStage img{display:block;position:absolute;inset:0;width:100%;height:100%;max-height:none;border-radius:0;object-fit:contain;pointer-events:none;transform-origin:center}
+.sxViewer .sxPanning{cursor:grab}
+.sxViewer .sxPanning:active{cursor:grabbing}
+.sxViewNav{justify-content:center;gap:10px;margin-block:10px}
+.sxViewNav span{font-size:14px;font-variant-numeric:tabular-nums;text-align:center;min-width:56px}
+.sxViewNav button{padding:4px 10px}
+.sxViewNav button:first-child,.sxViewNav button:nth-child(3){font-size:24px;line-height:1}
+@media(max-width:620px){
+ #results article.card{padding:13px}
+ #results .sxGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #results .sxThumb{aspect-ratio:.9}
+ .sxViewer,.sxPanel{width:100%;max-width:100%;margin:auto 0 0;border:0;border-radius:23px 23px 0 0;padding:12px 14px calc(16px + env(safe-area-inset-bottom))}
+ .sxPanel .sxLine{top:-12px}
+ .sxActions button{padding-inline:9px}
+}
+@media(max-width:325px){#results .sxGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.sxViewer *,.sxPanel *,#results .sxGrid *{transition:none}}

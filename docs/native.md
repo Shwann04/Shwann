@@ -26,7 +26,7 @@ py -3.12 -m venv .venv
 
 默认监听 `127.0.0.1:8765`。本机数据默认保存在 `desktop/app/data/`。请先备份再升级。视频转码和音频提取需要 FFmpeg 与 FFprobe。打包时将它们放到 `desktop/media/`，直接启动 Python 服务时请确保两个程序都在当前终端的 PATH 中。
 
-构建安装器还需 .NET Framework 4.x 的 x64 C# 编译器、WebView2 SDK 1.0.3537.50（解压 NuGet 包到 `native/windows/SDK/`），以及可独立运行的 Python 3.12 嵌入式环境（含 site-packages）放入 `desktop/runtime/`。请保留各组件的许可和来源文件。运行 `native/windows/build.ps1`，产物在 `native/releases/`。Windows 安装器内置 2.4.6 安卓包。请先执行 python native/prepare.py 同步各端共用的阅读、创意和收藏模块。
+构建安装器还需 .NET Framework 4.x 的 x64 C# 编译器、WebView2 SDK 1.0.3537.50（解压 NuGet 包到 `native/windows/SDK/`），以及可独立运行的 Python 3.12 嵌入式环境（含 site-packages）放入 `desktop/runtime/`。请保留各组件的许可和来源文件。运行 `native/windows/build.ps1`，产物在 `native/releases/`。Windows 安装器内置 2.4.7 安卓包。请先执行 python native/prepare.py 同步各端共用的阅读、创意和收藏模块。
 
 ## macOS 11+
 

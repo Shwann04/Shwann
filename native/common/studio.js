@@ -742,7 +742,7 @@ function paintLibrary(){
  const list=matches.filter(row=>mediaKind==='all'||row.blob.type.startsWith(mediaKind+'/'));
  favorite.classList.toggle('on',star);favorite.textContent=star?'★':'☆';
  favorite.setAttribute('aria-pressed',String(star));
- favorite.setAttribute('aria-label',L('仅看收藏','Favorites only'));
+ favorite.setAttribute('aria-label',L('仅看星标','Favorites only'));
  search.setAttribute('aria-label',search.placeholder);
  let filters=$('libraryChips');
  if(!filters){
@@ -763,7 +763,7 @@ function paintLibrary(){
   const empty=box(grid,'libraryBlank'),isEmpty=!libraryRows.length;
   el(empty,'div',null,'smallArt').innerHTML=art(isEmpty?'album':'studio');
   el(empty,'strong',isEmpty?L('从第一份素材开始','Start a collection'):L('没有符合条件的素材','No matching media'));
-  para(empty,isEmpty?L('导入照片、视频或音频，在这里预览和收藏。','Add photos, videos or audio to preview and favorite.'):L('可以清除关键词、类型和收藏筛选。','Try clearing the search and filters.'));
+  para(empty,isEmpty?L('导入照片、视频或音频，在这里预览和标星。','Add photos, videos or audio to preview and favorite.'):L('可以清除关键词、类型和星标筛选。','Try clearing the search and filters.'));
   btn(empty,isEmpty?L('选择文件','Choose files'):L('清除筛选','Clear filters'),()=>{
    if(isEmpty)$('files').click();else{clearFilters();paintLibrary();search.focus()}
   },'primary');

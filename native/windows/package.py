@@ -6,7 +6,7 @@ extras=Path(os.environ.get('SHWANN_HARVEST_PAYLOAD',src))
 if not (extras/'harvest-lib/playwright/driver/node.exe').is_file() or not list((extras/'harvest-browser').glob('*/**/chrome-headless-shell.exe')):
  raise SystemExit('Missing collector runtime. See docs/harvest.md and run harvest_stage.py.')
 Path('../releases').mkdir(exist_ok=True)
-shutil.copyfile('../../release-files/Shwann-2.4.6-Android.apk','lan/Shwann.apk')
+shutil.copyfile('../../release-files/Shwann-2.4.7-Android.apk','lan/Shwann.apk')
 mobile=['hub.js','hub.css','mark.svg','coast.svg','index.html','mobile.js','mobile.css','parser.js','touch.png','icon192.png','icon512.png','manifest.webmanifest','sw.js']
 with zipfile.ZipFile('payload.zip','w',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
  for name in ['manage.py','Backup.bat','Restore.bat']:
@@ -27,7 +27,7 @@ with zipfile.ZipFile('payload.zip','w',zipfile.ZIP_DEFLATED,compresslevel=5) as 
   if name.endswith('.py'):compile(t,name,'exec')
   if name=='index.html': t=re.sub(r'<details>\s*<summary data-i18n="mcpSummary".*?</details>','',t,flags=re.S)
   z.writestr('app/'+name,t.encode('utf8'))
- z.writestr('share-edition','Shwann/小帅子 2.4.6')
+ z.writestr('share-edition','Shwann/小帅子 2.4.7')
  z.write('studio.ico')
  z.write('使用说明.txt')
  z.write('harvest.lock','智能采集依赖版本.txt')

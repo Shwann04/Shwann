@@ -4,29 +4,38 @@
 
 [产品官网](https://shwann.neighborlyhatch10.chatgpt.site/) · [在线工作台](https://shwann.neighborlyhatch10.chatgpt.site/app#start) · [灵感画布](https://shwann.neighborlyhatch10.chatgpt.site/app#canvas) · [部署说明](docs/deployment.md) · [MIT 许可](LICENSE)
 
-[![Shwann 小帅子 2.4.6 · 把喜欢的，留在手边。紫色文件夹里装着书、日落视频、海浪照片和创作笔。](client/Shwann-2.4-wide.jpg)](docs/media/Shwann-2.4-wide.png)
+[![Shwann 小帅子 2.4.7 · 把喜欢的，留在手边。紫色文件夹里装着书、日落视频、海浪照片和创作笔。](client/Shwann-2.4-wide.jpg)](docs/media/Shwann-2.4-wide.png)
 
 <!-- downloads:start -->
-<p align="center"><strong>下载最新版 · v2.4.6</strong>　GitHub 下载无需邀请码</p>
+<p align="center"><strong>下载最新版 · v2.4.7</strong>　GitHub 下载无需邀请码</p>
 
 <p align="center">
-  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.6/Shwann-2.4.6-Setup-x64.exe"><img src="docs/download/windows.svg" alt="下载 Windows x64 安装包（EXE）" width="158" height="51"></a>
-  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.6/Shwann-2.4.6-Android.apk"><img src="docs/download/android.svg" alt="下载安卓安装包（APK）" width="158" height="51"></a>
-  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.6/Shwann-2.4.6-macOS-Universal.dmg"><img src="docs/download/macos.svg" alt="下载 macOS 通用安装包（DMG 测试版）" width="158" height="51"></a>
+  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.7/Shwann-2.4.7-Setup-x64.exe"><img src="docs/download/windows.svg" alt="下载 Windows x64 安装包（EXE）" width="158" height="51"></a>
+  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.7/Shwann-2.4.7-Android.apk"><img src="docs/download/android.svg" alt="下载安卓安装包（APK）" width="158" height="51"></a>
+  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.7/Shwann-2.4.7-macOS-Universal.dmg"><img src="docs/download/macos.svg" alt="下载 macOS 通用安装包（DMG 测试版）" width="158" height="51"></a>
 </p>
 
 <p align="center">
   <a href="https://shwann.neighborlyhatch10.chatgpt.site/app#start"><img src="docs/download/ios.svg" alt="iPhone / iPad 打开网页版" width="158" height="51"></a>
   <a href="https://shwann.neighborlyhatch10.chatgpt.site/app#start"><img src="docs/download/harmony.svg" alt="鸿蒙设备打开网页版" width="158" height="51"></a>
-  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.6/Shwann-2.4.6-Offline.html"><img src="docs/download/offline.svg" alt="下载离线网页版（HTML）" width="158" height="51"></a>
+  <a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.7/Shwann-2.4.7-Offline.html"><img src="docs/download/offline.svg" alt="下载离线网页版（HTML）" width="158" height="51"></a>
 </p>
 
-<p align="center"><a href="https://github.com/Shwann04/Shwann/releases/latest">版本说明</a>　·　<a href="#安装与使用">安装说明</a>　·　<a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.6/SHA256SUMS.txt">SHA-256 校验</a></p>
+<p align="center"><a href="https://github.com/Shwann04/Shwann/releases/latest">版本说明</a>　·　<a href="#安装与使用">安装说明</a>　·　<a href="https://github.com/Shwann04/Shwann/releases/download/v2.4.7/SHA256SUMS.txt">SHA-256 校验</a></p>
 <!-- downloads:end -->
 
 iPhone、iPad 和鸿蒙设备可把网页版添加到主屏幕。离线 HTML 用浏览器打开，适合处理本机文件。官网的部分在线功能需要邀请码。
 
-## 2.4.6 紫蓝工作台
+## 2.4.7 万物收藏与智能搜索
+
+在手机或电脑上打开「万物收藏」，把网页、笔记、照片和影音素材放在一起。试试输入 `海边 日落 #旅行`，用关键词和标签找回一张照片，再把它送入灵感画布。
+
+- 粘贴链接、文案或导入文件即可收藏。解析结果、书摘、画布和 AI 历史也能放进收藏，保留来源方便回看。
+- 在工作台查找关键词、标签或来源。电脑可按 `Ctrl+K`。筛选图片后，可在本机查找相似画面，确认后再决定如何整理。
+- 手机从首页打开下载任务，换一条链接后仍可查看当前会话的任务。图集支持滑动、缩放、选图和失败重试。
+- 收藏保存在当前设备。换机前从「万物收藏 → 收藏管理」单独导出，再在另一端导入。备份为明文，请妥善保存。单个附件最多 80 MB，单份备份上限 32 MB。大附件可在详情中另存，通用文件以 `.bin` 保存，确认来源可信后可恢复原名。
+
+## 紫蓝工作台
 
 在首页粘贴抖音、小红书、快手公开分享链接，一次最多 10 条。解析无需填写 API Key，优先使用平台公开提供的原图和正常播放源。画面本身的文字和标识可能保留，部分作品受平台访问限制。请只保存已获授权的内容。
 

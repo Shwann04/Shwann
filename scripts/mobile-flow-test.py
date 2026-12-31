@@ -23,7 +23,7 @@ def check(browser, width, height):
         localReads++;if(!window.payload)throw Error('denied');return window.payload
        }}})""")
     state = dict(locked=True, allowed=False, paused=False)
-    p.route('https://api.github.com/**',lambda r:r.fulfill(json={'tag_name':'v2.4.6'}))
+    p.route('https://api.github.com/**',lambda r:r.fulfill(json={'tag_name':'v2.4.7'}))
     p.route('**/api/access',lambda r:r.fulfill(json=state))
     def unlock(route):
         state['allowed']=True
@@ -141,7 +141,7 @@ def local_variants(browser):
         issues=[]
         page.on('pageerror',lambda err:issues.append(str(err)[:160]))
         page.set_default_timeout(5000)
-        page.route('https://api.github.com/**',lambda r:r.fulfill(json={'tag_name':'v2.4.6'}))
+        page.route('https://api.github.com/**',lambda r:r.fulfill(json={'tag_name':'v2.4.7'}))
         if kind=='android':
             page.add_init_script('window.Mobile={};')
         if kind=='mac':

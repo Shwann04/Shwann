@@ -9,8 +9,8 @@ using System.Diagnostics;
 using Microsoft.Win32;
 using System.Threading.Tasks;
 [assembly:AssemblyTitle("Shwann/小帅子")]
-[assembly:AssemblyVersion("2.4.6.0")]
-[assembly:AssemblyProduct("Shwann/小帅子 2.4.6")]
+[assembly:AssemblyVersion("2.4.7.0")]
+[assembly:AssemblyProduct("Shwann/小帅子 2.4.7")]
 class Setup : Form {
  const string NameApp="Shwann/小帅子";
  const string Reg=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\ShwannStudio";
@@ -100,7 +100,7 @@ class Setup : Form {
  }
  static void Register(){
    using(var k=Registry.CurrentUser.CreateSubKey(Reg)){
-     k.SetValue("DisplayName",NameApp);k.SetValue("DisplayVersion","2.4.6");
+     k.SetValue("DisplayName",NameApp);k.SetValue("DisplayVersion","2.4.7");
      k.SetValue("InstallLocation",root);k.SetValue("DisplayIcon",dest("studio.ico"));
      k.SetValue("UninstallString","\""+dest("Uninstall.exe")+"\"");
      k.SetValue("EstimatedSize",945000,RegistryValueKind.DWord);
@@ -146,7 +146,7 @@ class Setup : Form {
       using(var pen=new Pen(Color.FromArgb(59,47,92),1.5f))for(int n=0;n<3;n++){int x=367+21*n,y=52-11*(n%2)-4*n;g.DrawBezier(pen,x-6,y,x-1,y,x,y+4,x,y+4);g.DrawBezier(pen,x,y+4,x,y+2,x+4,y-3,x+8,y-3);}
       using(var shade=new System.Drawing.Drawing2D.LinearGradientBrush(new Rectangle(0,0,442,189),Color.FromArgb(243,37,33,78),Color.FromArgb(0,37,33,78),0f))g.FillRectangle(shade,0,0,442,189);
       using(var icon=new Icon(FindForm().Icon,48,48))g.DrawIcon(icon,new Rectangle(32,30,44,44));
-      using(var f=Face(10,true))g.DrawString("SHWANN    /    STUDIO    2.4.6",f,Brushes.White,84,43);
+      using(var f=Face(10,true))g.DrawString("SHWANN    /    STUDIO    2.4.7",f,Brushes.White,84,43);
       using(var f=Face(23,true))g.DrawString("小帅子  ·  影像工作台",f,Brushes.White,29,82);
       using(var f=Face(10))g.DrawString("收藏灵感，剪出喜欢的每一帧。",f,Brushes.WhiteSmoke,34,139);
    }
@@ -166,7 +166,7 @@ class Setup : Form {
  }
  bool running=false;
  public Setup(){
-   Text=NameApp+" 2.4.6  安装向导";Font=Face(10);
+   Text=NameApp+" 2.4.7  安装向导";Font=Face(10);
    Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);BackColor=Color.White;
    StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;
    ClientSize=new Size(630,482);Controls.Add(new Poster(630,189));

@@ -44,7 +44,11 @@ files['/hub.js'][1]=files['/hub.js'][1].replace('// AI_MODULE',()=>fs.readFileSy
 files['/hub.js'][1]=files['/hub.js'][1].replace('// MUSE_MODULE',()=>fs.readFileSync('client/muse.js','utf8').replace(/\r\n/g,'\n'));
 const workbench=fs.readFileSync('client/workbench.js','utf8').replace(/\r\n/g,'\n').replace('WORKBENCH_ART',fs.readFileSync('client/workbench.webp').toString('base64'));
 files['/hub.js'][1]=files['/hub.js'][1].replace('// WORKBENCH_MODULE',()=>workbench);
+const shared=name=>fs.readFileSync('client/'+name,'utf8').replace(/\r\n/g,'\n');
+files['/hub.js'][1]=shared('local-similarity.js')+'\n;'+shared('collect.js')+'\n;'+files['/hub.js'][1].replace('// COLLECT_BRIDGE',()=>shared('collect-bridge.js'));
+files['/links.js'][1]=files['/links.js'][1].replace('// TRANSFERS_MODULE',()=>shared('transfers.js'));
 files['/studio.css'][1]+='\n'+fs.readFileSync('client/workbench.css','utf8').replace(/\r\n/g,'\n').replaceAll("url('coast.svg')","url('/coast.svg')");
+files['/studio.css'][1]+='\n'+shared('transfers.css')+'\n'+shared('collect.css');
 // Stamp only application labels and update checks, never historical notes, installer URLs or parser literals.
 for(const name of ['/sw.js','/hub.js','/gate.js','/index.html','/admin.html']){
  files[name][1]=files[name][1].replace(/(releaseVersion='|buildVersion='|Shwann |SHWANN　\/　|CLOUD |小帅子　\/　|小帅子 · |<small>)(\d+\.\d+\.\d+(?:\.\d+)?)/g,

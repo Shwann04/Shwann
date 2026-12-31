@@ -1,13 +1,13 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const words={harmonyGuide:['请在华为浏览器打开工作台，在菜单中将网页添加到桌面。APK 仅适用于兼容安卓应用的设备。','Open the workspace in Huawei Browser and add it to the home screen from the menu. APK requires Android compatibility.'],productHome:['产品首页','Product home'],
- clear:['清空','Clear'],tour:['新手指引','Quick tour'],convert:['图片转换','Convert photo'],import:['导入素材','Import'],library:['素材库','Library'],privacy:['图片仅在本机处理。','Photos stay on this device.'],select:['选择照片','Select a photo'],format:['导出格式','Format'],width:['最长边','Longest side'],quality:['画质','Quality'],rotate:['旋转 90°','Rotate 90°'],flip:['水平翻转','Flip'],save:['放进素材库','Save to library'],export:['导出图片','Export photo'],local:['仅保存在此设备。卸载或清理网站数据前，请先导出原件。','Saved on this device only. Export originals before removing the app or clearing site data.'],search:['搜索素材名称','Search by filename'],install:['安装与使用','Install & use'],usage:['新手指引','Quick tour'],remove:['卸载','Remove'],home:['工作台','Home'],image:['图片','Photos'],more:['帮助','Help'],error:['操作未完成，请检查文件和可用空间。','Could not finish. Check the file and free storage.'],invalid:['请粘贴有效的公开作品链接。','Paste a valid public post link.'],down:['下载','Download'],open:['打开原链接','Original post'],pick:['请先选择一张照片。','Select an image first.'],done:['已保存','Saved'],none:['还没有匹配的素材。','No matching items yet.'],delete:['删除','Delete'],confirm:['确定从本机素材库删除？','Remove from this library?'],tooBig:['每个文件最大 80 MB。','Up to 80 MB per file.'],favorite:['收藏','Favorite'],unfav:['取消收藏','Unfavorite'],unsupported:['当前浏览器不支持此格式，请改用 JPEG 或 PNG。','Format unavailable. Choose JPEG or PNG.'],step:['知道了','Got it'],};
+ clear:['清空','Clear'],tour:['新手指引','Quick tour'],convert:['图片转换','Convert photo'],import:['导入素材','Import'],library:['素材库','Library'],privacy:['图片仅在本机处理。','Photos stay on this device.'],select:['选择照片','Select a photo'],format:['导出格式','Format'],width:['最长边','Longest side'],quality:['画质','Quality'],rotate:['旋转 90°','Rotate 90°'],flip:['水平翻转','Flip'],save:['放进素材库','Save to library'],export:['导出图片','Export photo'],local:['仅保存在此设备。卸载或清理网站数据前，请先导出原件。','Saved on this device only. Export originals before removing the app or clearing site data.'],search:['搜索素材名称','Search by filename'],install:['安装与使用','Install & use'],usage:['新手指引','Quick tour'],remove:['卸载','Remove'],home:['工作台','Home'],image:['图片','Photos'],more:['帮助','Help'],error:['操作未完成，请检查文件和可用空间。','Could not finish. Check the file and free storage.'],invalid:['请粘贴有效的公开作品链接。','Paste a valid public post link.'],down:['下载','Download'],open:['打开原链接','Original post'],pick:['请先选择一张照片。','Select an image first.'],done:['已保存','Saved'],none:['还没有匹配的素材。','No matching items yet.'],delete:['删除','Delete'],confirm:['确定从本机素材库删除？','Remove from this library?'],tooBig:['每个文件最大 80 MB。','Up to 80 MB per file.'],favorite:['星标','Star'],unfav:['取消星标','Unstar'],unsupported:['当前浏览器不支持此格式，请改用 JPEG 或 PNG。','Format unavailable. Choose JPEG or PNG.'],step:['知道了','Got it'],};
 
 Object.assign(words,{
  hero:['把喜欢的，留在手边。','Keep what inspires you.'],desc:['从一条分享链接开始，收藏你的灵感。','Turn shared links into your own collection.'],
  placeholder:['粘贴抖音、小红书或快手分享文案，支持多条链接','Paste one or more Douyin, Xiaohongshu or Kuaishou links'],link:['链接解析','Share links'],paste:['粘贴','Paste'],parse:['解析链接','Parse links'],
  dy:['抖音','Douyin'],red:['小红书','Xiaohongshu'],ks:['快手','Kuaishou'],get:['安装应用','Install'],send:['分享应用','Share'],tools:['常用工具','Tools'],
- resize:['修改尺寸和格式','Resize and convert'],addSub:['照片、视频和音频','Photos, video and audio'],libSub:['查看收藏和本地文件','Saved files and favorites'],
+ resize:['修改尺寸和格式','Resize and convert'],addSub:['照片、视频和音频','Photos, video and audio'],libSub:['查看星标和本地文件','Saved files and favorites'],
  pair:['电脑和手机共用一个网址','One link for every device'],pairText:['扫码打开，或把安装链接分享给朋友。','Scan the code or share the install link with friends.'],
  notice:['仅处理有权保存的公开作品。本机编辑不上传素材。在线 AI 每次发送前会先确认。','Only save content you have permission to use. Local edits stay here. Online AI asks before each request.'],
  privacyTitle:['数据与网络','Data and network'],details:['仅在解析或下载时把作品链接发送至云端，由云端访问原平台。抖音和快手的下载地址会在服务器内存中短暂复用，最长 90 秒。预览和下载可直接连接原平台，连接失败时可由云端中转下载。无需 API Key。素材库仅保存在当前浏览器或应用内，建议先安装再导入。\n\n链接失效、平台验证或地区限制可能导致解析失败。小于 80 MB 的支持格式可尝试在线保存，其他文件请用原平台允许的方式保存。','Only share links are sent to the cloud for lookup and download. Douyin and Kuaishou media addresses may be reused in server memory for up to 90 seconds. Previews and downloads can load directly from the source, with cloud fallback for failed connections. No API key is needed. Install before importing files. The library is specific to this browser or app.\n\nPlatform restrictions, verification or expired links may affect results. Online saves support compatible files up to 80 MB.'],
@@ -218,7 +218,7 @@ function directMedia(raw){
    return u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&(u.hostname==='v5-dy-ov-experiment.zjcdn.com'||/\.(?:douyinvod|douyinpic|kwimgs|yximgs)\.com$/i.test(u.hostname));
  }catch{return false}
 }
-async function fetchResult(path,data,parent,mediaUrl){
+async function fetchResult(path,data,parent,mediaUrl,progress){
  const ctrl=new AbortController(),cancel=()=>ctrl.abort();
  if(parent?.aborted)cancel();
  parent?.addEventListener('abort',cancel,{once:true});
@@ -249,6 +249,7 @@ async function fetchResult(path,data,parent,mediaUrl){
        bytes+=value.byteLength;
        if(bytes>max)throw Error('size');
        parts.push(value);
+       progress?.(bytes,expected);
        reset(23000);
      }
    }finally{reader.cancel().catch(()=>{})}
@@ -262,46 +263,31 @@ async function fetchResult(path,data,parent,mediaUrl){
 function external(host,url,key){
  const a=node('a',t(key),host,key);a.href=url;a.rel='noopener noreferrer';a.target='_blank';return a;
 }
-async function getFile(url,index,raw,signal){
+async function getFile(url,index,raw,signal,progress){
  if(directMedia(raw)){
-   try{return await fetchResult('download',{url,index},signal,raw)}
+   try{return await fetchResult('download',{url,index},signal,raw,progress)}
    catch(e){if(signal?.aborted||e.message!=='timeout')throw e}
  }
- return fetchResult('download',{url,index},signal);
+ return fetchResult('download',{url,index},signal,null,progress);
 }
-function saveButton(host,url,index,raw,preferred=raw){
- const btn=button('down',async()=>{
-   if(!navigator.onLine)return note(t('offline'));
-   if(btn.disabled)return;
-   const session=shareForm.signal;
-   btn.disabled=true;btn.setAttribute('aria-busy','true');
-   try{
-     if(!window.permitMedia||!await window.permitMedia(directMedia(preferred)))return;
-     if(session?.aborted||!btn.isConnected)return;
-     note(t('processing'));
-     const blob=await getFile(url,index,preferred,session);
-     if(session?.aborted||!btn.isConnected)return;
-     if(!blob.size||blob.size>80*1024**2)throw Error();
-     const filename='Shwann-'+Date.now()+'.'+(blob.type.split('/')[1]?.replace('jpeg','jpg')||'bin');
-     $('toast').hidden=true;
-     if(phoneSave){
-       const c=modal();node('h2',t('saveNow'),c);node('p',t('chooseFile'),c);
-       button('saveNow',()=>exportFile(blob,filename),c).className='primary';
-       if(shareableFile(blob,filename)){
-         const direct=node('button',en?'Download file':'直接下载文件',c);
-         direct.type='button';direct.id='directSave';direct.onclick=()=>downloadBlob(blob,filename)
-       }
-     }else downloadBlob(blob,filename);
-   }catch(e){
-     if(!btn.isConnected)return;
-     $('toast').hidden=true;const c=modal();
-     node('p',t(({wait:'waiting',timeout:'timeout',redBlocked:'redBlocked',private:'limited'})[e.message]||'manual'),c);
-     if(e.message==='timeout')button('retry',()=>{$('detail').close();btn.click()},c).className='primary';
-     const row=node('div',null,c);row.className='row';external(row,url,'open');external(row,raw,'direct');
-   }finally{btn.disabled=false;btn.removeAttribute('aria-busy')}
- },host);
- if(index>=0){delete btn.dataset.t;btn.textContent='';btn.ariaLabel=t('down')+' '+(index+1);const img=node('img',null,btn);img.loading='lazy';img.alt=String(index+1);img.src=raw;btn.insertAdjacentHTML('beforeend',icon('install'))}
- return btn;
+function saveButton(host,url,index,raw,preferred=raw,title=''){
+ return window.shwannTransfers.button(host,{url,index,raw,preferred,title});
+}
+// Called once per item. Approval still applies when a failed task is retried.
+async function submitTransfer({url,index,preferred,batch,signal,progress}){
+ if(!navigator.onLine)throw Error('offline');
+ if(!window.permitMedia||!await window.permitMedia(directMedia(preferred)))throw Error('permit');
+ if(signal.aborted)throw Error('cancelled');
+ const blob=await getFile(url,index,preferred,signal,progress);
+ if(signal.aborted)throw Error('cancelled');
+ if(!blob.size||blob.size>80*1024**2)throw Error('size');
+ const type=(blob.type||'').split(';')[0].toLowerCase();
+ if(!/^(?:video\/(?:mp4|webm|quicktime)|image\/(?:jpeg|png|webp|avif|gif|heic))$/.test(type))throw Error('manual');
+ const ext=type.split('/')[1].replace('jpeg','jpg').replace('quicktime','mov');
+ const name='Shwann-'+Date.now()+'-'+(index<0?'video':index+1)+'.'+ext;
+ if(phoneSave||batch)return {state:'ready',name,blob};
+ downloadBlob(blob,name);
+ return {state:'submitted',name};
 }
 const shareForm=bindShareForm({
  authorize:()=>window.allowCloud?.()??false,
